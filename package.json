@@ -1,0 +1,49 @@
+{
+  "name": "nightshift",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An AI on-call engineer that has to prove the fix.",
+  "engines": {
+    "node": "26.x"
+  },
+  "scripts": {
+    "dev": "next dev --hostname 0.0.0.0",
+    "build": "next build",
+    "start": "next start --hostname 0.0.0.0",
+    "preview": "next start --hostname 0.0.0.0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "smoke:live": "node --import tsx scripts/smoke-live.ts"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.2",
+    "@vercel/sandbox": "latest",
+    "@xyflow/react": "^12.10.0",
+    "lucide-react": "^0.468.0",
+    "motion": "^12.23.24",
+    "next": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "recharts": "^3.5.1",
+    "workflow": "latest",
+    "zod": "^4.1.13"
+  },
+  "overrides": {
+    "zod": "$zod",
+    "minimatch@10": "^11.0.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "latest",
+    "@tailwindcss/postcss": "^4.1.17",
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "prettier": "^3.10.1",
+    "tailwindcss": "^4.1.17",
+    "tsx": "latest",
+    "typescript": "latest",
+    "vitest": "latest"
+  }
+}

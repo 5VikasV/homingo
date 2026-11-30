@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.vercel/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+playwright-report/
+test-results/
+coverage/
+artifacts/
+.local-data/
+/.swc
+next-env.d.ts
+src/app/.well-known/workflow/
