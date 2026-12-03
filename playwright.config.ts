@@ -2,11 +2,11 @@ import { defineConfig, devices } from "@playwright/test";
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 const recording =
-  process.env.RECORD_DEMO === "1" ||
+  process.env.RECORD_SHOWCASE === "1" ||
   process.argv.some(
-    (arg, index, args) => arg === "--grep" && args[index + 1] === "@demo",
+    (arg, index, args) => arg === "--grep" && args[index + 1] === "@showcase",
   );
-if (recording) process.env.RECORD_DEMO = "1";
+if (recording) process.env.RECORD_SHOWCASE = "1";
 
 export default defineConfig({
   testDir: "./tests",

@@ -1,62 +1,69 @@
 # Architecture
 
-NIGHTSHIFT separates the investigator’s hypothesis from the verifier’s verdict. Its current product boundary is a controlled repair laboratory with synthetic transactions, not an unattended integration into arbitrary production infrastructure.
-
-## Two explicit modes
+NIGHTSHIFT separates an intervention from its verdict. The main experience is an account-free reference checkout running in the browser. The verifier checks resulting orders, charges, and prices against authoritative state rather than trusting the repair's name or a status code.
 
 ```mermaid
 flowchart LR
-  Visitor[Visitor] --> UI[Next.js workspace]
-  UI --> Guided[Guided application model]
-  Guided --> LocalChecks[Deterministic invariant checks]
-  UI --> API[Session and incident APIs]
-  API --> Flow[Vercel Workflow]
-  Flow --> Model[Groq investigator]
-  Model --> Tools[Bounded observation and patch tools]
-  Tools --> Sandbox[Vercel Sandbox application]
-  Sandbox --> Provider[Trusted payment and catalog API]
-  Flow --> Verifier[Independent workload verifier]
-  Verifier --> Sandbox
-  Provider --> DB[(Neon Postgres)]
-  Verifier --> DB
-  DB --> Report[Evidence and incident report]
-  Report --> UI
+  Landing[Landing and incident explanation] --> Workspace[Incident workspace]
+  Workspace --> Session[Session controller]
+  Session --> Policy[Declared repair policy]
+  Session --> Generator[Seeded workload generator]
+  Generator --> Suite[Requests + initial state + fault schedule]
+  Policy --> Kernel[Shared execution kernel]
+  Suite --> Kernel
+  Kernel --> Oracle[Business invariant checks]
+  Oracle --> Map[32-cell stress map]
+  Map --> Reducer[Bounded failure reduction]
+  Reducer --> Witness[Retained failing requests]
+  Witness --> Regression[Standalone Node regression test]
+  Kernel --> Regression
 ```
 
-**Guided lab** executes deterministic application logic in the browser. Its policies are predefined, and modeled delays are labeled. It is useful without credentials and has no inference cost. Its source comparison explains those policies; it is not a model-generated patch.
+## Routes and presentation
 
-**Live repair** requires configured cloud accounts. It runs requests against isolated application code, obtains a source proposal from the runtime model, and records the actual checks and source identity. Credentials, execution availability, and quotas are evaluated before starting a live run.
+- `/` is the presentation-led entrance, with the product explanation and a small client-side animated signal background.
+- `/workspace` holds the interactive incident session. Query parameters select a scenario and can create a fresh incident directly.
+- Landing and workspace styles are scoped separately. Shared typography and color tokens form the visual identity without globally scaling every element.
+- Raw records and source details belong in inspection views. The current outcome and next action remain central.
 
-## Experiment design
+The background is decorative: content and controls remain complete under reduced motion, without WebGL, or before the effect loads.
 
-An incident compares the broken baseline, a labeled naive control, and a repair candidate against the same request seed, initial state, and fault schedule. Candidate verification uses additional cases. The fault remains enabled: disabling an injector cannot count as repairing checkout behavior.
+## Execution model
 
-Payment acknowledgement loss is injected after ledger commit. A request can therefore fail from the caller’s perspective even though a charge exists. Increasing timeout resolves some delayed responses but cannot resolve a gateway-reported failure after commit. Stable operation identity allows retrying without charging again.
+`PolicySpec` declares the identity fields, key encoding, retry bounds, and cache behavior. It does not contain arbitrary executable user input.
 
-Cache experiments include tenants sharing product identifiers and prices varying by currency. Cold-cache-only checks are insufficient; warm entries and reversed population order must also be tested.
+`WorkloadSuite` separates the removable request list from authoritative records, starting cache entries, and the fault schedule. Each evaluation gets fresh execution state. Comparing policies therefore changes the intervention while retaining the experiment's conditions.
 
-## Trust boundaries
+The canonical JavaScript kernel is shared by browser execution and exported tests. The TypeScript layer adds metadata, fingerprints, workload generation, campaign coordination, and export formatting. Keeping one kernel prevents the downloaded reproducer from quietly checking a different implementation.
 
-| Component             | Allowed                                                                               | Excluded                                                                       |
-| --------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Visitor session       | Start and mutate its own run; inspect its report                                      | Mutating another visitor’s run                                                 |
-| Investigator          | Read exposed evidence and designated source; propose a bounded patch; request testing | Assigning the recovery verdict or editing the verifier                         |
-| Candidate application | Scoped catalog reads and payment operations for its experiment branch                 | Direct database credentials, ledger deletion, catalog edits, or fault controls |
-| Verifier              | Execute workloads; compare outputs with authoritative records; record checks          | Accepting a model’s confidence statement as recovery                           |
-| Workflow              | Reserve capacity, advance idempotent steps, persist evidence, expire resources        | Unbounded public inference or paid auto-upgrades                               |
+## Incidents and difficult repairs
 
-Application source hashes identify the version that was tested and promoted. External credentials stay server-side. Session mutations and resumed workflow steps use idempotency to avoid repeating side effects. Quota reservations are global, not reset by a new anonymous browser session.
+**Payments:** the gateway can lose an acknowledgement after a charge commits. A new identity on retry creates another charge. A delimiter-joined stable identity avoids that simple problem but can collide for different field tuples. Canonical tuple encoding keeps those operations distinct.
 
-## Measurements and limits
+**Pricing:** cached values depend on customer, currency, product, and price version. Missing identity fields can return the wrong price. Even including every field can be ambiguous if the chosen encoding allows cross-field collisions. The verifier compares returned values with the scoped authoritative catalog.
 
-- Guided p95 is a modeled application-time statistic; the UI labels the clock. Guided execution duration is measured separately.
-- Live request latency is wall-clock data for the controlled environment, not a claim about a production customer’s network.
-- Baseline duplicate charges remain incident impact. Patching code prevents new duplicates; rolling back code does not refund charges.
-- A successful experiment establishes the checks and workload that passed. It does not prove universal correctness or calibrate an LLM confidence percentage.
-- Active demo sessions provide the monitoring workload. Vercel Hobby is not being used to promise uninterrupted production monitoring.
+The declared provider contract is part of this reference system; it is not a claim about the replay semantics of every external payment service.
 
-## Deployment
+Valid alternative interventions are accepted. Disabling caching is a legitimate mitigation if the checked outcomes remain correct; rotating a namespace alone does not repair a product-only identity. A correct full key is not rejected merely because it uses a particular namespace.
 
-Use a standard Next.js Vercel project with Node.js 26. Keep the project on Hobby and configure server-side environment variables. Sandbox authentication should use the project-scoped Vercel mechanism. Run the live smoke test before enabling live entry points.
+## Campaign and reduction
 
-Completed reports belong in the application database rather than relying on Workflow retention. Stop or expire sandboxes promptly. A missing provider or exhausted allowance produces an explicit unavailable state; guided execution remains available under its own label.
+Each campaign contains four condition families and eight generated variations, for 32 evaluated workloads per policy. The conditions change relevant behavior, not just labels or amounts.
+
+Campaign work is bounded, cancellable, and yields progress from completed evaluations. A time-limited or cancelled campaign remains incomplete. Starting another incident must discard late results from an older operation.
+
+Reduction retains the selected failed invariant. It cannot silently remove the initial state or disable the fault. Concurrent request groups remain indivisible. The reducer reports the smallest reproducer found within its evaluation allowance; that statement does not claim a global minimum.
+
+The witness records its requests, conditions, source/runtime identity, before-and-after outcomes, and reduction budget. A strengthened repair must pass both that witness and its completed campaign before the workspace declares verified recovery.
+
+## Persistence and exports
+
+Browser history retains a bounded set of incidents and compact campaign summaries. Witnesses contain the necessary reproduction state; full campaign event streams are not retained indefinitely. Older session formats are handled without inferring stress-test results they never produced.
+
+The standalone `.mjs` artifact contains the same execution kernel plus serialized workload/policies and built-in Node assertions. It establishes that the original intervention fails the retained check and that the strengthened intervention passes it. The JSON and HTML receipts preserve the measured results and tested conditions. Embedded values must be escaped when creating HTML.
+
+All monetary records are reference data. A forward repair prevents subsequent incorrect outcomes in its tested workload; it does not reverse prior charges.
+
+## Optional server integration
+
+The repository also retains a separately gated integration using Vercel Workflow, Groq, Vercel Sandbox, and Neon. Its investigator, trusted provider, and independent HTTP verifier remain separated. The main website does not require those credentials or claim that this path has run. See [LIVE_INTEGRATION.md](LIVE_INTEGRATION.md).

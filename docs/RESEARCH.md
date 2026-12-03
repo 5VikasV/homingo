@@ -1,36 +1,41 @@
 # Research and related work
 
-Research checked against public primary sources on 30 November 2026. Vendor pages describe published capabilities; they are not independent evaluations of those products.
+Primary sources reviewed for the account-free redesign on 3 December 2026. Product pages establish advertised capabilities; they are not independent performance evaluations.
 
-## What already exists
+## Why the product needs a stronger signature
 
-| Source                                                                                | Relevant existing capability                                              | Decision for NIGHTSHIFT                                                                  |
-| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [Resolve AI](https://resolve.ai/product/overview)                                     | Incident investigation and remediation                                    | Do not pitch autonomous on-call as a new category.                                       |
-| [Traversal self-healing](https://www.traversal.com/agentic-capabilities/self-healing) | Candidate remediation and validation                                      | A proposed patch and green metric alone are insufficient.                                |
-| [incident.io Investigations](https://incident.io/investigations)                      | Parallel hypothesis investigation and adversarial pressure-testing        | Avoid adding agents merely to make the architecture sound novel.                         |
-| [Cleric: verifying production fixes](https://cleric.ai/blog/verifying-fixes)          | Independent auditing, generated checks, and examination of deeper defects | Verify the application’s state and business invariants outside the investigator.         |
-| [Sentry Seer](https://docs.sentry.io/product/ai-in-sentry/seer/)                      | Issue analysis and fix workflows                                          | Make the demonstration more inspectable than a generated explanation.                    |
-| [HolmesGPT](https://github.com/HolmesGPT/holmesgpt)                                   | Open-source investigation and tool integrations                           | Keep our implementation small enough for Vercel; do not reproduce a Kubernetes operator. |
+| Primary source                                                                                               | Published capability                                          | Implication                                                                               |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [Resolve AI](https://resolve.ai/product/overview)                                                            | Incident context, investigation, and remediation workflows    | Autonomous on-call is already an established category.                                    |
+| [Traversal](https://www.traversal.com/agentic-capabilities/self-healing)                                     | Candidate remediation branches and validation                 | A proposed change with a green status alone is insufficient differentiation.              |
+| [incident.io engineering](https://incident.io/blog/building-investigations-what-it-takes-to-build-an-ai-sre) | Parallel evidence gathering and adversarial hypothesis review | Multiple agents are an implementation approach, not a new customer benefit by themselves. |
+| [Cleric verification engineering](https://cleric.ai/blog/verifying-fixes)                                    | Independent verification and deeper defect checks             | The verifier should examine business state rather than an alert becoming quiet.           |
 
-The project’s proposed distinction is the combination of visitor-controlled incidents, actual experiment outcomes, deliberately labeled controls, transaction-level checks, and exportable evidence. It does not imply that no other product offers similar ideas.
+NIGHTSHIFT's positioning opportunity is a visitor-operated failure witness: find the defect surviving an apparently successful repair, reduce it to a small request sequence, and preserve that sequence as a future acceptance check. The surveyed pages do not foreground this exact interaction. That does not establish that competitors lack similar capabilities or that the underlying method is unprecedented.
 
-## Evaluation foundations
+## Technical foundation
 
-- [Microsoft AIOpsLab](https://github.com/microsoft/AIOpsLab) combines application workloads, fault injection, telemetry, and agent evaluation. NIGHTSHIFT borrows this structure in a smaller controlled testbed.
-- [Google SRE: Canarying Releases](https://sre.google/workbook/canarying-releases/) explains why meaningful comparisons need suitable metrics, attribution, and evaluation windows. We compare identical workloads and check correctness alongside HTTP outcomes.
-- [Stripe: advanced error handling](https://docs.stripe.com/error-low-level) describes ambiguous outcomes after network failure and the need to preserve idempotency when retrying. The demonstration uses a synthetic gateway and ledger, not Stripe accounts or real card payments.
-- [IBM: undo agents](https://research.ibm.com/blog/undo-agent-for-cloud) discusses reversible actions in cloud incident response. NIGHTSHIFT distinguishes reversible code promotion from irreversible historical side effects.
+[Property-based testing](https://fast-check.dev/docs/introduction/what-is-property-based-testing/) generates inputs around an invariant rather than relying only on selected examples, and reduces failing inputs into more useful counterexamples. NIGHTSHIFT applies those ideas through a small domain-specific generator and reducer, without installing a general property-testing framework in the browser.
 
-## Free deployment feasibility
+The challenger varies behavior as well as data: acknowledgement loss, repetitions, concurrency, customer identity, currency, version, and cache population. A new seed that only changes order numbers and prices would not establish broader coverage.
 
-- [Vercel Sandbox pricing](https://vercel.com/docs/sandbox/pricing): Hobby includes bounded usage and pauses creation after its allowance is exhausted. Check actual account access before promising live source execution.
-- [Vercel Workflow pricing](https://vercel.com/docs/workflows/pricing): Hobby includes workflow allowances; completed artifacts are persisted in the application database.
-- [Groq rate limits](https://console.groq.com/docs/rate-limits): free model token limits require a bounded agent loop and global capacity controls. Organization limits can differ.
-- [Neon pricing](https://neon.com/pricing): a free development database is available. Free quotas do not imply unlimited public use.
+A concrete surviving payment defect is a delimiter collision. The tuples `(tenant="north:eu", order="417")` and `(tenant="north", order="eu:417")` both become `north:eu:417` if the identity is built by colon joining. A scoped authoritative ledger reveals that these separate operations were conflated. Canonical tuple encoding preserves the field boundaries. This is a property of the declared reference provider, not a claim about every external payment API's behavior.
 
-## Competition requirements
+The reducer retains initial state, fault schedule, concurrent groups, and the same failed invariant. Its output is the smallest reproducer found within its budget rather than a proof of a globally minimal failure.
 
-The official [Homingo procedure](https://hackathon.homingo.co.in/how-it-works) requires a public GitHub repository and a short working demo video. A deployed website and deck are optional additions. The [Edition 01 page](https://hackathon.homingo.co.in/hackathons/edition-01) publishes a 6 December 2026, 11:59 PM IST cutoff.
+Further foundations:
 
-The [Automation track](https://hackathon.homingo.co.in/tracks) emphasizes measurable outcomes, retries/idempotency/edge cases, and observability. Published judging covers problem fit, technical depth, reliability/evaluation, product experience, and communication, without numeric weights on the inspected pages.
+- [Microsoft AIOpsLab](https://github.com/microsoft/AIOpsLab) combines application workloads, injected faults, telemetry, and evaluation. NIGHTSHIFT uses a smaller browser reference system with the same separation of intervention and observation.
+- [Google SRE: canarying releases](https://sre.google/workbook/canarying-releases/) motivates attributable comparisons and meaningful success metrics. HTTP success alone is not a sufficient financial or pricing invariant.
+- [Stripe advanced error handling](https://docs.stripe.com/error-low-level) explains why a missing acknowledgement leaves the caller uncertain whether an operation executed and why retries need a stable identity. NIGHTSHIFT uses a controlled provider rather than real card processing.
+- [IBM's undo-agent discussion](https://research.ibm.com/blog/undo-agent-for-cloud) establishes rollback as existing research and motivates distinguishing a reversed code change from compensation for earlier side effects.
+
+## Visual source and licensing
+
+The landing page adapts [React Bits Threads](https://reactbits.dev/backgrounds/threads) from the [official TypeScript registry](https://reactbits.dev/r/Threads-TS-TW.json). It is a decorative signal motif, not part of the verifier. Upstream [license conditions](https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md) and bundled font notices must accompany the adapted source.
+
+Manrope's font files and SIL Open Font License are published in the [Google Fonts source repository](https://github.com/google/fonts/tree/main/ofl/manrope). The font is served locally by the application.
+
+## Submission facts
+
+The official [Homingo procedure](https://hackathon.homingo.co.in/how-it-works) requires a public GitHub repository, setup instructions, and a short working video. A deployed website and deck are optional. The [Edition 01 page](https://hackathon.homingo.co.in/hackathons/edition-01) publishes the 6 December 2026, 11:59 PM IST cutoff. Required AI development-tool disclosure belongs in the repository; the product interface should remain focused on what visitors can do.

@@ -1,57 +1,56 @@
 # NIGHTSHIFT
 
-**An AI on-call engineer that has to prove the fix.**
+**Software breaks. Make the fix prove itself.**
 
-NIGHTSHIFT is an incident-response laboratory for the Homingo Hack Days B3 Automation problem. Break a small checkout system, inspect the evidence, compare repairs against the same workload, and challenge the result with a fresh test seed.
+NIGHTSHIFT is a browser-based repair verification workspace for Homingo Hack Days, problem B3 in the Automation track. Reproduce an incorrect customer outcome, compare repair strategies, then challenge the apparent fix with requests ordinary checks did not cover.
 
-The default deployment is the account-free **guided lab**. Live AI execution is an explicit, separately configured mode and requires its own successful infrastructure smoke test.
+The defining interaction is a failure hidden inside a plausible repair: the stress map discovers it, a reducer isolates a short reproducer, and an exported regression test keeps that failure in the next repair's acceptance checks.
 
-The central question is practical: **did the application recover, or did its dashboard merely turn green?**
+## The experience
 
-## What you can try
+- **A clear entrance:** an animated landing page explains the failure-to-recovery flow and opens an incident directly.
+- **Two consequential incidents:** payment retries can charge an order more than once; a shared pricing cache can return another customer's price.
+- **A repair that earns its result:** ordinary requests are followed by a campaign of 32 generated workloads across four condition families.
+- **An inspectable stress map:** each cell comes from an executed workload, with its conditions and violated business checks available for inspection.
+- **A small failure witness:** reduction removes unnecessary requests while retaining the same failed invariant, initial state, and fault schedule.
+- **A regression check to keep:** download a standalone Node test containing the execution kernel, workload, rejected policy, and strengthened policy.
 
-- **Payment retries:** a gateway loses an acknowledgement after committing a charge. Retrying with a new key can charge the customer twice. Increasing a timeout is an experimental control, not a sufficient repair.
-- **Tenant cache:** a product-only cache key leaks one tenant’s price into another tenant’s response. Correctness tests include warm caches, currencies, and reversed population order.
-- **Independent verification:** compare baseline, naive control, and candidate outcomes; inspect individual transactions and failed checks; challenge the repair with another seed.
-- **Incident artifacts:** inspect source changes, evidence, measured results, and export the incident report.
-
-## Running modes
-
-| Mode           | What executes                                                                                                                                        | What it establishes                                                             |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Guided lab     | A deterministic, executable application model in the browser, using predefined repair policies. No model calls. Injected delays use a modeled clock. | Reproducible failure mechanics, business invariants, and experiment comparison. |
-| Live AI repair | When configured, a server-side agent uses Groq, Vercel Sandbox, Workflow, and Neon to investigate and test a source change.                          | The outcome of the actual requests and checks recorded for that run.            |
-
-The UI identifies its mode. Guided execution must not be described as a live LLM investigation. A passing workload is evidence about the cases tested, not a guarantee for arbitrary production systems. All payments and tenants are synthetic.
+The reference checkout runs in the browser. Repair strategies are explicit executable policies; this account-free path does not call a runtime language model or connect to production customer systems. Timing introduced by the controlled gateway is modeled application time, while computation duration is measured. A passing campaign establishes the tested conditions rather than universal correctness.
 
 ## Run locally
 
-Prerequisites: Node.js 26 and npm. Docker is not used.
+Use Node.js 26 and npm. No container tooling, account, API key, or database is needed for the main experience.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. The guided lab does not require accounts or API keys.
+Open `http://localhost:3000`. The landing page is at `/`; the product is at `/workspace`.
 
-For live execution, free Groq, Neon, and Vercel accounts are required:
+To open a fresh payment incident directly:
 
-1. Connect the deployed project using `npx vercel link` and `npx vercel env pull`. This creates `.env.local` with a local `VERCEL_OIDC_TOKEN`; deployed execution uses Vercel project authentication. The documented access-token alternative is supported too.
-2. Add the entries from `.env.example` to `.env.local`, preserving its authentication values. Set `GROQ_API_KEY`, `DATABASE_URL`, and `APP_URL` to the public HTTPS deployment origin. Configure the corresponding server variables in Vercel too.
-3. Keep both live-mode flags false while checking the actual accounts. Run the infrastructure smoke test below.
-4. After it passes, set `NIGHTSHIFT_LIVE_SMOKE_PASSED=true` and `NIGHTSHIFT_LIVE_ENABLED=true` in the Vercel environment, then redeploy.
-5. Complete an actual live incident before describing end-to-end live repair as validated. The infrastructure smoke alone does not establish that result.
-
-The live database initializes its tables automatically; `database/schema.sql` documents them. Keep credentials out of the public repository and browser bundles. Do not enable paid plans or free trials to bypass a failed check.
-
-```bash
-npm run smoke:live
+```text
+http://localhost:3000/workspace?scenario=payments&start=incident
 ```
 
-Treat the live smoke test as a prerequisite to advertising live repair. Missing credentials or quota exhaustion must remain visible rather than silently switching modes.
+Use `scenario=cache` for the pricing incident.
 
-## Validation
+## How the challenge works
+
+An ordinary repair stabilizes an identity key by joining its fields with a delimiter. Normal requests can pass while different customer identities still produce an identical key. The challenger varies identifiers, retry patterns, concurrency, currencies, and cache state rather than merely changing prices under a new seed.
+
+The verifier compares actual ledger and catalog outcomes against authoritative records. It cannot declare success because a policy is named "strengthened." The reducer preserves the selected invariant and treats concurrent request groups as indivisible units. Its result is the smallest reproducer found within the bounded search, not a claim of global mathematical minimality.
+
+The resulting regression file runs independently:
+
+```bash
+node --test nightshift-regression-payments.mjs
+```
+
+The file checks that the rejected intervention fails the retained invariant and that the strengthened repair passes it. Historical duplicate charges remain incident impact; testing a forward repair does not refund them.
+
+## Validate
 
 ```bash
 npm test
@@ -61,41 +60,33 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-Scenario tests exercise multiple seeds and verify behavior rather than trusting a policy’s name. Browser tests cover the guided incident flow and a mobile viewport. Live provider execution is a separate check requiring configured accounts; an offline test pass does not imply that live cloud execution passed.
+The normal browser suite covers the landing-to-workspace flow, both scenarios, the stress map and witness, report downloads, persistence, and narrow viewports. A separate recording run is described in the [showcase script](docs/SHOWCASE_SCRIPT.md). Completed checks and execution limits are recorded in [VALIDATION.md](docs/VALIDATION.md).
 
-See the [validation record](docs/VALIDATION.md) for the checks actually completed and their limits.
+## Deploy to Vercel
 
-## Architecture
+Import the public repository into a standard Next.js Vercel project. Use root directory `./`, the default build command (`npm run build`), automatic dependency installation, and the Next.js output default. Leave environment variables empty for the account-free experience.
 
-The website uses Next.js and TypeScript. Guided experiments run locally. Live orchestration uses Vercel Workflow, source execution uses Vercel Sandbox, and durable incident evidence uses Neon Postgres. An investigator can propose application changes, but the authoritative payment ledger, catalog, and success verdict stay outside its editable environment.
+The optional server integration remains separately gated. It is not required for the main workspace and must not be described as validated without its own account-backed checks. See [LIVE_INTEGRATION.md](docs/LIVE_INTEGRATION.md).
 
-See [architecture and trust boundaries](docs/ARCHITECTURE.md), [research and related work](docs/RESEARCH.md), and the [demo script](docs/DEMO_SCRIPT.md).
+## Architecture and research
 
-## Free-tier policy
+The core is a dependency-free execution kernel shared by browser verification and downloaded Node tests. Seeded workload generation, reduction, campaign progress, cancellation, and artifact creation sit above it. The application shell uses Next.js, React, TypeScript, and scoped styling; animated signals use React Bits Threads and Motion.
 
-The intended deployment is Vercel Hobby with free Groq and Neon accounts. The application reserves live capacity before starting work and bounds inference and sandbox lifetime. Do not enable a paid plan to bypass a failed smoke test. Current provider allowances can change; check the linked official pricing and the actual account’s limits before a public demonstration.
+See [architecture](docs/ARCHITECTURE.md), [primary-source research](docs/RESEARCH.md), and the [submission checklist](docs/SUBMISSION.md).
 
-The configured default live budget is one active run, eight runs daily, two candidate revisions, six model calls, 16,000 total inference tokens per run, and an eight-minute sandbox deadline. Recorded or guided demonstrations remain labeled separately from live runs.
+## AI tools and library disclosure
 
-## Research basis
+The competition permits AI development tools and requires disclosure in the repository. This section is technical submission provenance rather than website copy.
 
-AI diagnosis, multi-agent investigation, and automated remediation are established capabilities. NIGHTSHIFT focuses on an inspectable experiment: a judge can inject a failure and test whether a proposed intervention restores customer-level correctness. [Cleric’s verification engineering](https://cleric.ai/blog/verifying-fixes) and [Microsoft AIOpsLab](https://github.com/microsoft/AIOpsLab) inform this approach. The project does not claim to be the first autonomous SRE system.
+- **Development assistant:** OpenAI Codex, used for research, implementation, tests, and documentation with delegated engineering tasks.
+- **Main runtime:** deterministic browser execution with declared repair strategies; no runtime language model is required.
+- **Optional runtime integration:** Groq-hosted `openai/gpt-oss-120b`, Vercel Sandbox, Vercel Workflow, and Neon Postgres. This is disabled until configured and checked.
+- **Application and interaction:** Next.js, React, TypeScript, Tailwind CSS, Lucide React, Motion, and React Bits Threads. Existing server/source inspection dependencies remain pinned in the lockfile.
+- **Typography:** bundled Manrope, subject to its SIL Open Font License.
+- **Verification and recording:** Vitest, Playwright, and FFmpeg.
 
-## AI tools, models, and libraries
-
-- **Development assistant:** OpenAI Codex, used for research, implementation, tests, and documentation with delegated coding tasks.
-- **Runtime model:** Groq-hosted `openai/gpt-oss-120b` in configured live mode. Guided mode uses no runtime model.
-- **Application:** Next.js, React, TypeScript, Tailwind CSS, Lucide React, Motion, React Flow, and Recharts.
-- **Live infrastructure:** Vercel Sandbox SDK, Vercel Workflow SDK, Neon serverless driver, and Zod.
-- **Validation:** Vitest and Playwright. Demo video conversion uses FFmpeg when available.
-- **Research:** public vendor documentation, engineering posts, benchmark repositories, and Homingo’s official rules; citations are collected in [RESEARCH.md](docs/RESEARCH.md).
-
-No production telemetry, real card details, customer data, Docker images, or paid services are needed for the guided demonstration. Dependency versions are pinned by `package-lock.json`.
+Preserve the upstream notices for adapted components and bundled fonts. Original project code is [MIT licensed](LICENSE); third-party assets retain their own license conditions.
 
 ## Submission
 
-Homingo requires a public GitHub repository with setup instructions and a short working demo video. The deployed website and deck are optional additions. The published deadline is **6 December 2026, 11:59 PM IST**. See the [submission checklist](docs/SUBMISSION.md) and [official procedure](https://hackathon.homingo.co.in/how-it-works).
-
-## License
-
-[MIT](LICENSE).
+Homingo requires a public GitHub repository with setup instructions and a short working video. A hosted website and deck are optional additions. The published cutoff is **6 December 2026, 11:59 PM IST**. [Official procedure](https://hackathon.homingo.co.in/how-it-works)

@@ -1,136 +1,401 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
 
-test("payment incident rejects the control and verifies a challenged repair", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
-    if (message.type() === "warning")
-      console.log(`[browser warning] ${message.text()}`);
-  });
-  await page.goto("/");
-  await expect(page.getByLabel("Service measurements")).toContainText("100%");
-  await expect(
-    page.getByTestId("rf__node-checkout").getByText("Checkout API"),
-  ).toBeVisible();
-  await page.screenshot({
-    path: "artifacts/qa/desktop-initial.png",
-    fullPage: true,
-  });
-  await page.getByTestId("scenario-payments").click();
-  await page.getByTestId("start-guided").click();
-  await expect(page.getByText(/guided lab/i).first()).toBeVisible();
-  await page.getByTestId("inject-incident").click();
-  await expect(page.getByTestId("run-phase")).toContainText(
-    /detected|incident/i,
-  );
-  await page.screenshot({
-    path: "artifacts/qa/desktop-incident.png",
-    fullPage: true,
-  });
-  await page.getByTestId("run-investigation").click();
-  await expect(page.getByTestId("run-phase")).toContainText(
-    /verified|recovered/i,
-    { timeout: 30_000 },
-  );
-  await page.getByRole("tab", { name: /experiments/i }).click();
-  await expect(page.getByTestId("experiment-control")).toContainText(
-    /reject|fail/i,
-  );
-  await expect(page.getByTestId("experiment-candidate")).toContainText(
-    /pass|verified/i,
-  );
-  await expect(
-    page.locator(".comparison-chart .recharts-surface"),
-  ).toBeVisible();
-  await page.screenshot({
-    path: "artifacts/qa/desktop-experiments.png",
-    fullPage: true,
-  });
-  await page.getByTestId("challenge-repair").click();
-  await expect(
-    page.getByText(/fresh seed.*all checks passed/i).first(),
-  ).toBeVisible({ timeout: 15_000 });
-  await page.reload();
-  await expect(page.getByTestId("run-phase")).toContainText(
-    /verified|recovered/i,
-  );
-  await page.getByTestId("incident-report").click();
-  await expect(
-    page.getByRole("heading", { name: /recovery receipt/i }),
-  ).toBeVisible();
-  await page.screenshot({
-    path: "artifacts/qa/desktop-report.png",
-    fullPage: true,
-  });
-  const [download] = await Promise.all([
-    page.waitForEvent("download"),
-    page.getByRole("button", { name: /download evidence json/i }).click(),
-  ]);
-  const downloadedPath = await download.path();
-  expect(downloadedPath).toBeTruthy();
-  const report = JSON.parse(await readFile(downloadedPath!, "utf8"));
-  expect(report.mode).toBe("guided");
-  expect(report.baseline.duplicateCharges).toBeGreaterThan(0);
-  expect(report.control.passed).toBe(false);
-  expect(report.verification.passed).toBe(true);
-  expect(report.candidate.sourceHash).toBe(report.verification.sourceHash);
-  expect(report.challenges).toHaveLength(1);
-  expect(report.disclosure).toContain("No AI calls");
-  expect(errors).toEqual([]);
-});
+const unwantedCopy = /\b(?:trial|demo|fake|codex|chatgpt)\b/i;
 
-test("tenant-cache incident repairs customer-level correctness", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await expect(page.getByLabel("Service measurements")).toContainText("100%");
-  await page.getByTestId("scenario-cache").click();
-  await page.getByTestId("start-guided").click();
-  await page.getByTestId("inject-incident").click();
-  await page.getByTestId("run-investigation").click();
-  await expect(page.getByTestId("run-phase")).toContainText(
-    /verified|recovered/i,
-    { timeout: 30_000 },
-  );
-  await page.getByRole("tab", { name: /experiments/i }).click();
-  await expect(page.getByTestId("experiment-candidate")).toContainText(
-    /pass|verified/i,
-  );
-});
+async function expectCleanCopy(page: Page) {
+  expect(await page.locator("body").innerText()).not.toMatch(unwantedCopy);
+  expect(await page.title()).not.toMatch(unwantedCopy);
+  const description = await page
+    .locator('meta[name="description"]')
+    .getAttribute("content");
+  expect(description ?? "").not.toMatch(unwantedCopy);
+}
 
-test("mobile layout exposes usable guided controls without horizontal overflow", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  await expect(page.getByLabel("Service measurements")).toContainText("100%");
-  await expect(page.getByTestId("start-guided")).toBeVisible();
-  await page.screenshot({
-    path: "artifacts/qa/mobile-initial.png",
-    fullPage: true,
-  });
-  await page.getByTestId("start-guided").click();
-  await expect(page.getByTestId("inject-incident")).toBeVisible();
-  await page.screenshot({
-    path: "artifacts/qa/mobile-ready.png",
-    fullPage: true,
-  });
+async function expectNoPageOverflow(page: Page) {
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth + 1,
     ),
   ).toBe(true);
+}
+
+async function openIncident(
+  page: Page,
+  scenario: "payments" | "cache" = "payments",
+) {
+  await page.goto(`/workspace?scenario=${scenario}&start=incident`);
+  await expect(page.getByTestId("workspace-phase")).toContainText(
+    "Failure detected",
+  );
+}
+
+async function findAndChallenge(page: Page) {
+  await page.getByTestId("find-repair").click();
+  await expect(page.getByTestId("workspace-phase")).toContainText(
+    "Initial checks passed",
+  );
+  await page.getByTestId("challenge-repair").click();
+  await expect(page.getByTestId("workspace-phase")).toContainText(
+    "Hidden failure found",
+    { timeout: 20_000 },
+  );
+  const map = page.getByTestId("stress-map");
+  await expect(map.locator('button[data-testid^="stress-cell-"]')).toHaveCount(
+    32,
+  );
+  expect(
+    await map.locator('button[data-status="failed"]').count(),
+  ).toBeGreaterThan(0);
+  await expect(page.getByTestId("failure-witness")).toContainText("2 requests");
+}
+
+async function strengthen(page: Page) {
+  await page.getByTestId("strengthen-repair").click();
+  await expect(page.getByTestId("workspace-phase")).toContainText(
+    "Recovery verified",
+    { timeout: 20_000 },
+  );
+  const map = page.getByTestId("stress-map");
+  await expect(map.locator('button[data-status="passed"]')).toHaveCount(32);
+  await expect(map.locator('button[data-status="failed"]')).toHaveCount(0);
+}
+
+test("landing explains the product and opens a real payment incident", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    /Software breaks/i,
+  );
+  const preview = page.getByTestId("landing-stress-map");
+  await expect(page.getByTestId("landing-preview-checks")).toContainText(
+    "Ordinary checks pass",
+    { timeout: 20_000 },
+  );
+  await expect(
+    preview.locator(
+      '[data-testid="landing-preview-cell"][data-status="passed"], [data-testid="landing-preview-cell"][data-status="failed"]',
+    ),
+  ).toHaveCount(32, { timeout: 20_000 });
+  await expect(preview.locator('[data-status="failed"]')).toHaveCount(8);
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(1500);
+  await page.screenshot({
+    path: "artifacts/qa/landing-desktop.png",
+    fullPage: true,
+  });
+  await expectCleanCopy(page);
+  await expectNoPageOverflow(page);
+  await page
+    .getByRole("link", { name: "How it works", exact: true })
+    .first()
+    .click();
+  await expect(page.locator("#how-it-works")).toBeVisible();
+  await page
+    .getByRole("link", { name: "Break a checkout", exact: true })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/workspace/);
+  await expect(page.getByTestId("workspace-phase")).toContainText(
+    "Failure detected",
+  );
+  expect(errors).toEqual([]);
 });
 
-test("records an honest guided walkthrough @demo", async ({ page }) => {
+test("payment repair reveals its hidden failure and exports a portable regression", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await openIncident(page);
+  await page.screenshot({
+    path: "artifacts/qa/workspace-incident.png",
+    fullPage: true,
+  });
+  await findAndChallenge(page);
+  await expectCleanCopy(page);
+  await page.screenshot({
+    path: "artifacts/qa/workspace-witness.png",
+    fullPage: true,
+  });
+  await page.getByRole("button", { name: "Inspect the source change" }).click();
+  await expect(page.getByRole("dialog")).toContainText("JSON.stringify");
+  await expectCleanCopy(page);
+  await page
+    .getByRole("button", { name: "Request evidence", exact: true })
+    .click();
+  expect(
+    await page.getByRole("dialog").locator("tbody tr").count(),
+  ).toBeGreaterThan(0);
+  await page
+    .getByRole("textbox", { name: "Filter request evidence" })
+    .fill("no-matching-observation");
+  await expect(page.getByRole("dialog").locator("tbody tr")).toHaveCount(0);
+  await page.getByRole("button", { name: "Clear evidence filter" }).click();
+  expect(
+    await page.getByRole("dialog").locator("tbody tr").count(),
+  ).toBeGreaterThan(0);
+  await expectCleanCopy(page);
+  await page.keyboard.press("Escape");
+  await page.getByTestId("incident-report").click();
+  const [failedReceipt] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download HTML receipt" }).click(),
+  ]);
+  const failedReceiptText = await readFile(
+    (await failedReceipt.path())!,
+    "utf8",
+  );
+  expect(failedReceiptText).not.toMatch(unwantedCopy);
+  expect(failedReceiptText).toContain("Hidden failure found");
+  expect(failedReceiptText).toContain('class="failed"');
+  await page.keyboard.press("Escape");
+  await strengthen(page);
+  await page.screenshot({
+    path: "artifacts/qa/workspace-verified.png",
+    fullPage: true,
+  });
+  await page.reload();
+  await expect(page.getByTestId("workspace-phase")).toContainText(
+    "Recovery verified",
+  );
+  await page.getByTestId("scenario-cache").click();
+  await expect(page.getByTestId("workspace-phase")).toContainText(
+    "Ready to investigate",
+  );
+  await page.getByRole("button", { name: "Incident history" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /Payment retries.*Recovery verified/ })
+    .click();
+  await expect(page.getByTestId("workspace-phase")).toContainText(
+    "Recovery verified",
+  );
+  await expect(
+    page.getByTestId("stress-map").locator('button[data-status="passed"]'),
+  ).toHaveCount(32);
+  await expectCleanCopy(page);
+  const [regression] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByTestId("save-regression").click(),
+  ]);
+  const regressionPath = test.info().outputPath(regression.suggestedFilename());
+  await regression.saveAs(regressionPath);
+  const regressionSource = await readFile(regressionPath, "utf8");
+  expect(regression.suggestedFilename()).toMatch(/\.mjs$/);
+  expect(regressionSource).not.toMatch(unwantedCopy);
+  const check = spawnSync(process.execPath, ["--test", regressionPath], {
+    encoding: "utf8",
+    timeout: 10_000,
+  });
+  expect(check.status, check.stdout + check.stderr).toBe(0);
+  await page.getByTestId("incident-report").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("dialog")).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  expect(
+    await page
+      .getByRole("dialog")
+      .evaluate((dialog) => dialog.contains(document.activeElement)),
+  ).toBe(true);
+  await page.keyboard.press("Tab");
+  expect(
+    await page
+      .getByRole("dialog")
+      .evaluate((dialog) => dialog.contains(document.activeElement)),
+  ).toBe(true);
+  await expectCleanCopy(page);
+  await page.screenshot({
+    path: "artifacts/qa/workspace-report.png",
+    fullPage: true,
+  });
+  const [receipt] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: /download evidence json/i }).click(),
+  ]);
+  const reportPath = await receipt.path();
+  const reportText = await readFile(reportPath!, "utf8");
+  expect(reportText).not.toMatch(unwantedCopy);
+  const report = JSON.parse(reportText);
+  expect(report.scenario).toBe("payments");
+  expect(report.phase).toBe("verified");
+  expect(report.candidateCampaign.completed).toBe(32);
+  expect(
+    report.candidateCampaign.cells.some(
+      (cell: { result: { passed: boolean } }) => !cell.result.passed,
+    ),
+  ).toBe(true);
+  expect(report.strengthenedCampaign.completed).toBe(32);
+  expect(
+    report.strengthenedCampaign.cells.every(
+      (cell: { result: { passed: boolean } }) => cell.result.passed,
+    ),
+  ).toBe(true);
+  expect(report.witnesses[0].reducedCount).toBe(2);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByTestId("incident-report")).toBeFocused();
+  await page.evaluate(() => {
+    const key = "nightshift:v2:current";
+    const record = JSON.parse(sessionStorage.getItem(key)!);
+    record.strengthenedCampaign.cells[0].result.passed = false;
+    sessionStorage.setItem(key, JSON.stringify(record));
+  });
+  await page.reload();
+  await expect(page.getByTestId("workspace-phase")).toContainText("Run paused");
+  expect(errors).toEqual([]);
+});
+
+test("pricing repair survives its challenge after a real identity collision", async ({
+  page,
+}) => {
+  await openIncident(page, "cache");
+  await findAndChallenge(page);
+  await strengthen(page);
+  await expectCleanCopy(page);
+});
+
+test("phone and tablet layouts retain readable controls without document overflow", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(1500);
+  await page.screenshot({
+    path: "artifacts/qa/landing-mobile.png",
+    fullPage: true,
+  });
+  await expectNoPageOverflow(page);
+  await page
+    .getByRole("link", { name: "Break a checkout", exact: true })
+    .first()
+    .click();
+  await expect(page.getByTestId("workspace-phase")).toContainText(
+    "Failure detected",
+  );
+  await findAndChallenge(page);
+  await page.screenshot({
+    path: "artifacts/qa/workspace-mobile.png",
+    fullPage: true,
+  });
+  await expectNoPageOverflow(page);
+  await strengthen(page);
+  await expectNoPageOverflow(page);
+  await page.setViewportSize({ width: 834, height: 1112 });
+  await expectNoPageOverflow(page);
+  await page.screenshot({
+    path: "artifacts/qa/workspace-tablet.png",
+    fullPage: true,
+  });
+});
+
+test("pausing a slow-start campaign cannot overwrite a newly selected incident", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const NativeWorker = window.Worker;
+    window.Worker = new Proxy(NativeWorker, {
+      construct(target, args) {
+        const worker = Reflect.construct(target, args) as Worker;
+        const send = worker.postMessage.bind(worker);
+        const stop = worker.terminate.bind(worker);
+        const timers = new Set<ReturnType<typeof setTimeout>>();
+        Object.defineProperty(worker, "postMessage", {
+          value(
+            message: unknown,
+            options?: Transferable[] | StructuredSerializeOptions,
+          ) {
+            if ((message as { type?: string })?.type === "campaign") {
+              const timer = setTimeout(() => {
+                timers.delete(timer);
+                Reflect.apply(send, worker, [message, options]);
+              }, 2000);
+              timers.add(timer);
+            } else Reflect.apply(send, worker, [message, options]);
+          },
+        });
+        Object.defineProperty(worker, "terminate", {
+          value() {
+            timers.forEach(clearTimeout);
+            timers.clear();
+            stop();
+          },
+        });
+        return worker;
+      },
+    });
+  });
+  await openIncident(page);
+  await page.getByTestId("find-repair").click();
+  await expect(page.getByTestId("workspace-phase")).toContainText(
+    "Initial checks passed",
+  );
+  await page.getByTestId("challenge-repair").click();
+  await page
+    .getByRole("button", { name: "Pause execution", exact: true })
+    .click();
+  await expect(page.getByTestId("workspace-phase")).toContainText("Run paused");
+  await page.getByTestId("scenario-cache").click();
+  await expect(page.getByTestId("workspace-phase")).toContainText(
+    "Ready to investigate",
+  );
+  // Let the delayed campaign finish: its events must not replace the new session.
+  await page.waitForTimeout(2500);
+  await expect(page.getByTestId("workspace-phase")).toContainText(
+    "Ready to investigate",
+  );
+  await expect(
+    page.getByTestId("stress-map").locator('button[data-status="unchecked"]'),
+  ).toHaveCount(32);
+});
+
+test("reduced motion and unavailable WebGL preserve the full entry flow", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+      value: function (this: HTMLCanvasElement, type: string) {
+        if (/^webgl/.test(type)) return null;
+        return Reflect.apply(original, this, [type]);
+      },
+    });
+  });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expectCleanCopy(page);
+  const launch = page
+    .getByRole("link", { name: "Break a checkout", exact: true })
+    .first();
+  await launch.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("workspace-phase")).toContainText(
+    "Failure detected",
+  );
+  await page.getByTestId("find-repair").click();
+  await expect(page.getByTestId("workspace-phase")).toContainText(
+    "Initial checks passed",
+  );
+  expect(errors).toEqual([]);
+});
+
+test("records the failure-to-regression showcase @showcase", async ({
+  page,
+}) => {
   test.skip(
-    process.env.RECORD_DEMO !== "1",
-    "Set RECORD_DEMO=1 to capture the submission walkthrough.",
+    process.env.RECORD_SHOWCASE !== "1",
+    "Enable the separate showcase recording run.",
   );
   test.setTimeout(180_000);
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -146,13 +411,14 @@ test("records an honest guided walkthrough @demo", async ({ page }) => {
           left: "50%",
           transform: "translateX(-50%)",
           zIndex: "100000",
-          padding: "14px 24px",
+          padding: "16px 25px",
           borderRadius: "12px",
-          background: "#16233bed",
-          color: "white",
-          font: "16px/1.5 system-ui, sans-serif",
-          boxShadow: "0 8px 28px #14213b20",
-          maxWidth: "900px",
+          background: "#fffffff2",
+          border: "1px solid #b7c9f5",
+          color: "#182b51",
+          font: "19px/1.5 system-ui, sans-serif",
+          boxShadow: "0 8px 30px #244f9020",
+          maxWidth: "980px",
           width: "max-content",
           textAlign: "center",
           pointerEvents: "none",
@@ -163,65 +429,74 @@ test("records an honest guided walkthrough @demo", async ({ page }) => {
     }, text);
   };
   await page.goto("/");
-  await expect(page.getByLabel("Service measurements")).toContainText("100%");
-  await caption("NIGHTSHIFT · An on-call engineer that has to prove the fix.");
-  await page.waitForTimeout(4000);
-  await page.getByTestId("scenario-payments").click();
-  await page.getByTestId("start-guided").click();
-  await caption(
-    "This is the guided executable lab. No LLM calls; synthetic transactions only.",
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.getByTestId("landing-preview-checks")).toContainText(
+    "Ordinary checks pass",
   );
-  await page.waitForTimeout(4000);
-  await page.getByTestId("inject-incident").click();
+  await page.waitForTimeout(1000);
+  await page.screenshot({ path: "artifacts/nightshift-cover.png" });
+  await caption("Software breaks. NIGHTSHIFT makes the fix prove itself.");
+  await page.waitForTimeout(8000);
+  await page
+    .getByRole("link", { name: "How it works", exact: true })
+    .first()
+    .click();
   await caption(
-    "A gateway loses its acknowledgement after committing a charge. Checkout retries.",
+    "Reproduce. Compare. Challenge. Verify. Keep the failure as a regression check.",
   );
   await page.waitForTimeout(7000);
-  await page.screenshot({
-    path: "artifacts/nightshift-incident.png",
-    fullPage: true,
-  });
-  await page.getByTestId("run-investigation").click();
+  await page
+    .getByRole("link", { name: "Break a checkout", exact: true })
+    .first()
+    .click();
+  await expect(page.getByTestId("workspace-phase")).toContainText(
+    "Failure detected",
+  );
   await caption(
-    "The lab executes a labeled naive control and a predefined repair against the same fault.",
+    "The reference checkout runs in your browser. A lost acknowledgement can charge one order twice.",
   );
-  await expect(page.getByTestId("run-phase")).toContainText(
-    /verified|recovered/i,
-    { timeout: 30_000 },
+  await page.waitForTimeout(10000);
+  await page.getByTestId("find-repair").click();
+  await expect(page.getByTestId("workspace-phase")).toContainText(
+    "Initial checks passed",
   );
-  await page.waitForTimeout(5000);
-  await page.getByRole("tab", { name: /experiments/i }).click();
-  await page.getByTestId("experiment-control").scrollIntoViewIfNeeded();
   await caption(
-    "HTTP was already green. A longer timeout avoids some retries, but duplicate charges remain.",
+    "A stable operation identity passes ordinary requests. A first passing repair is still a hypothesis.",
   );
-  await page.waitForTimeout(6000);
-  await page.getByTestId("experiment-candidate").scrollIntoViewIfNeeded();
-  await caption(
-    "The repair preserves the tenant-and-order key. The provider deduplicates retries.",
-  );
-  await page.waitForTimeout(5000);
-  await page.getByRole("tab", { name: /code changes/i }).click();
-  await caption(
-    "The known repair is inspectable. The report pins its source hash to the executed checks.",
-  );
-  await page.waitForTimeout(6000);
-  await page.screenshot({
-    path: "artifacts/qa/desktop-source.png",
-    fullPage: true,
-  });
+  await page.waitForTimeout(10000);
   await page.getByTestId("challenge-repair").click();
-  await caption(
-    "Challenge the repair with new generated cases. The gateway fault remains enabled.",
+  await expect(page.getByTestId("workspace-phase")).toContainText(
+    "Hidden failure found",
+    { timeout: 20_000 },
   );
-  await page.waitForTimeout(6000);
-  await page.screenshot({
-    path: "artifacts/nightshift-verified.png",
-    fullPage: true,
-  });
+  await page.getByTestId("stress-map").scrollIntoViewIfNeeded();
+  await caption(
+    "Every square is an executed workload. The stress campaign found conditions the first checks missed.",
+  );
+  await page.waitForTimeout(12000);
+  await page.getByTestId("failure-witness").scrollIntoViewIfNeeded();
+  await caption(
+    "The failure reduces to two requests: different customer orders accidentally share the same address.",
+  );
+  await page.waitForTimeout(14000);
+  await page.getByTestId("strengthen-repair").click();
+  await expect(page.getByTestId("workspace-phase")).toContainText(
+    "Recovery verified",
+    { timeout: 20_000 },
+  );
+  await page.getByTestId("stress-map").scrollIntoViewIfNeeded();
+  await caption(
+    "Structured identity passes the retained faulty requests and all 32 generated conditions.",
+  );
+  await page.waitForTimeout(12000);
+  await page.getByTestId("save-regression").click();
+  await caption(
+    "Keep the regression test. Its standalone kernel reproduces the rejected policy and checks the stronger repair.",
+  );
+  await page.waitForTimeout(10000);
   await page.getByTestId("incident-report").click();
   await caption(
-    "An inspectable receipt preserves evidence, tested source identity, and the results of each check.",
+    "The recovery receipt preserves the conditions, source identity, and observed business outcomes.",
   );
-  await page.waitForTimeout(7000);
+  await page.waitForTimeout(10000);
 });

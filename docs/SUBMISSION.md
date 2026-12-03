@@ -2,33 +2,39 @@
 
 Problem: **B3 — The AI on-call engineer**. Track: **Automation**.
 
-Published cutoff: **6 December 2026, 11:59 PM IST**. The team captain submits on the [participant dashboard](https://hackathon.homingo.co.in/me). Source: [official procedure](https://hackathon.homingo.co.in/how-it-works) and [Edition 01](https://hackathon.homingo.co.in/hackathons/edition-01).
+Published cutoff: **6 December 2026, 11:59 PM IST**. The team captain submits through the [participant dashboard](https://hackathon.homingo.co.in/me). Sources: [official procedure](https://hackathon.homingo.co.in/how-it-works) and [Edition 01](https://hackathon.homingo.co.in/hackathons/edition-01).
 
 ## Required
 
-- [ ] Public GitHub repository opens without authentication.
-- [ ] README explains the problem, running modes, setup, architecture, evaluation, and limitations.
-- [ ] Models, APIs, libraries, and AI development tools are disclosed.
-- [ ] Working demo video shows the actual system and correctly labels guided or live execution.
-- [ ] Video link opens without an access request.
-- [ ] Submission is saved in the dashboard before the deadline.
+- [ ] The public GitHub repository opens without authentication.
+- [ ] README explains the actual execution method, setup, architecture, evaluation, and limits.
+- [ ] AI development tools, runtime models where used, APIs, and libraries are disclosed.
+- [ ] A short working video shows the real incident, campaign, witness, and repair checks.
+- [ ] The video link opens without an access request.
+- [ ] The team captain saves the submission before the deadline.
 
-## Recommended additions
+## Website and evidence
 
-- [ ] Public Vercel website opens in a signed-out browser.
-- [ ] Both incident scenarios can be exercised in guided mode without accounts.
-- [ ] Live mode has passed the configured account smoke test before being advertised as available.
-- [ ] Exported report agrees with the visible request and transaction results.
-- [ ] Checks, build, and browser tests pass on the submitted commit.
-- [ ] No secrets, production customer data, private telemetry, or `.env.local` files appear in the public repository.
-- [ ] The submitted commit and video describe the same product behavior.
+- [ ] The public Vercel deployment opens in a signed-out browser.
+- [ ] Landing-to-workspace navigation and direct incident links work.
+- [ ] Both payment and pricing incidents run without account credentials.
+- [ ] Candidate stress failures and the reduced witness agree with executed results.
+- [ ] The strengthened policy passes its retained witness and completed campaign.
+- [ ] Exported regression tests run independently under Node.
+- [ ] JSON/HTML receipts agree with the visible results and identify tested conditions.
+- [ ] Desktop, tablet, phone, keyboard, and reduced-motion checks pass.
+- [ ] Credentials, private telemetry, build output, and local environment files are absent from the public repository.
+- [ ] The submitted commit, deployed site, and video describe the same product behavior.
+- [ ] The optional server integration is described separately and is not advertised as validated without account-backed checks.
 
 ## Short project description
 
-NIGHTSHIFT is an inspectable AI on-call repair laboratory. Visitors inject failures into a controlled checkout application and compare candidate interventions against the same workload. Independent business-level checks catch failures that HTTP dashboards can miss, including duplicate charges and cross-tenant pricing mistakes. Reports preserve the evidence, source identity, test outcomes, and uncertainty behind the recovery verdict.
+NIGHTSHIFT is a repair verification workspace that makes a fix prove itself. Visitors reproduce payment or pricing failures, test an apparent repair, and explore a stress map of generated conditions. When a repair still fails, NIGHTSHIFT reduces the incident to a small reproducible request sequence and turns it into a portable regression check. The verifier checks customer outcomes rather than trusting successful HTTP responses.
 
-Use the mode actually demonstrated when describing inference: guided mode executes predefined policies without an LLM; configured live mode calls the runtime model and executes candidate source in Vercel Sandbox.
+The main product runs an account-free reference system in the browser. Declared repair strategies, seeded conditions, independent checks, and exported evidence are executable. Do not describe this path as calling a runtime language model or operating arbitrary production systems.
 
-## Customer and next step
+## Initial customer
 
-The initial customer is a small SaaS team without a dedicated SRE group. The product hypothesis is that bounded, independently verified incident interventions can reduce manual investigation and make operational automation easier to trust. A next deployment would connect telemetry and approved remediation adapters for a specific application stack; this hackathon project does not claim those integrations already exist.
+A small SaaS team without a dedicated SRE group needs operational changes it can inspect and test. The product hypothesis is that a reproducible failure witness and a regression artifact can make repair decisions easier to trust and reduce repeated manual investigation. Connecting approved telemetry and remediation adapters for a specific application stack is a subsequent deployment, not a capability to invent in the submission.
+
+Use [SHOWCASE_SCRIPT.md](SHOWCASE_SCRIPT.md) to prepare the working video and [VALIDATION.md](VALIDATION.md) to report checks actually completed.

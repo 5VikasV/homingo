@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "An AI on-call engineer that has to prove the fix.",
+  "description": "Repair verification, reproducible failures, and regression checks that travel with the fix.",
   "engines": {
     "node": "26.x"
   },
@@ -20,13 +20,11 @@
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",
     "@vercel/sandbox": "latest",
-    "@xyflow/react": "^12.10.0",
     "lucide-react": "^0.468.0",
     "motion": "^12.23.24",
     "next": "latest",
     "react": "latest",
     "react-dom": "latest",
-    "recharts": "^3.5.1",
     "workflow": "latest",
     "zod": "^4.1.13"
   },
