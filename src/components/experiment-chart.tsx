@@ -21,8 +21,8 @@ export default function ExperimentChart({
       r.variant === "broken"
         ? "Incident"
         : r.variant === "control"
-          ? "Obvious fix"
-          : "Repair candidate",
+          ? "Control"
+          : "Repair",
     completion: Math.round(r.successRate),
     integrity: Math.round(
       (100 * r.checks.filter((c) => c.passed).length) /
@@ -31,10 +31,10 @@ export default function ExperimentChart({
   }));
   return (
     <div className="comparison-chart">
-      <ResponsiveContainer width="100%" height={190}>
+      <ResponsiveContainer width="100%" height={260}>
         <BarChart
           data={data}
-          margin={{ top: 8, right: 10, left: -22, bottom: 0 }}
+          margin={{ top: 12, right: 12, left: 0, bottom: 10 }}
           barGap={5}
         >
           <CartesianGrid
@@ -44,7 +44,9 @@ export default function ExperimentChart({
           />
           <XAxis
             dataKey="name"
-            tick={{ fontSize: 11, fill: "#6b7785" }}
+            tick={{ fontSize: 15, fill: "#6b7785" }}
+            height={55}
+            interval={0}
             axisLine={false}
             tickLine={false}
             dy={7}
@@ -52,7 +54,8 @@ export default function ExperimentChart({
           <YAxis
             domain={[0, 100]}
             tickFormatter={(v) => `${v}%`}
-            tick={{ fontSize: 10, fill: "#8b95a3" }}
+            tick={{ fontSize: 14, fill: "#8b95a3" }}
+            width={62}
             axisLine={false}
             tickLine={false}
           />
@@ -61,7 +64,7 @@ export default function ExperimentChart({
             contentStyle={{
               borderRadius: 10,
               border: "1px solid #e6eaef",
-              fontSize: 12,
+              fontSize: 17,
             }}
             formatter={(v, name) => [
               `${v}%`,

@@ -32,7 +32,16 @@ function ServiceNode({ data }: NodeProps) {
     Icon = icons[key];
   return (
     <div className={`service-node ${data.state}`}>
-      <Handle type="target" position={Position.Left} />
+      <Handle
+        type="target"
+        position={
+          data.kind === "gateway" ||
+          data.kind === "ledger" ||
+          data.kind === "cache"
+            ? Position.Top
+            : Position.Left
+        }
+      />
       <span className={`service-icon ${data.state}`}>
         <Icon size={19} strokeWidth={1.7} />
       </span>
@@ -43,7 +52,10 @@ function ServiceNode({ data }: NodeProps) {
           {String(data.subtitle)}
         </small>
       </div>
-      <Handle type="source" position={Position.Right} />
+      <Handle
+        type="source"
+        position={data.kind === "checkout" ? Position.Bottom : Position.Right}
+      />
     </div>
   );
 }
@@ -72,7 +84,7 @@ export default function ServiceMap({
       {
         id: "storefront",
         type: "service",
-        position: { x: 0, y: 84 },
+        position: { x: 0, y: 0 },
         data: {
           kind: "store",
           label: "Storefront",
@@ -83,7 +95,7 @@ export default function ServiceMap({
       {
         id: "checkout",
         type: "service",
-        position: { x: 257, y: 84 },
+        position: { x: 350, y: 0 },
         data: {
           kind: "checkout",
           label: "Checkout API",
@@ -94,7 +106,7 @@ export default function ServiceMap({
       {
         id: "gateway",
         type: "service",
-        position: { x: 514, y: 0 },
+        position: { x: 0, y: 170 },
         data: {
           kind: "gateway",
           label: scenario === "cache" ? "Catalog service" : "Payment gateway",
@@ -109,7 +121,7 @@ export default function ServiceMap({
       {
         id: "ledger",
         type: "service",
-        position: { x: 514, y: 168 },
+        position: { x: 350, y: 170 },
         data: {
           kind: scenario === "cache" ? "cache" : "ledger",
           label: scenario === "cache" ? "Price cache" : "Payment ledger",
@@ -147,7 +159,7 @@ export default function ServiceMap({
           edges={edges}
           nodeTypes={nodeTypes}
           fitView
-          fitViewOptions={{ padding: 0.14 }}
+          fitViewOptions={{ padding: 0.06 }}
           minZoom={0.4}
           maxZoom={1.3}
           nodesDraggable={false}

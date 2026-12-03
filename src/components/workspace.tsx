@@ -885,24 +885,6 @@ export default function Workspace() {
             </button>
           </section>
 
-          <div className="workspace-status">
-            <div>
-              <span className={`status-light ${isActive ? "alert" : ""}`} />
-              <span>
-                {phase === "verified"
-                  ? "The repair passed independent verification"
-                  : isActive
-                    ? "An incident is active in your isolated workspace"
-                    : "A small system. A real reliability question."}
-              </span>
-            </div>
-            <span className="mono subtle">
-              {run
-                ? `RUN ${run.id.slice(0, 8).toUpperCase()}`
-                : "NO PRODUCTION SYSTEMS CONNECTED"}
-            </span>
-          </div>
-
           <section className="metrics-grid" aria-label="Service measurements">
             <Metric
               label="HTTP success"
