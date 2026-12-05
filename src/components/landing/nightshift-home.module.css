@@ -1,11 +1,11 @@
 .page {
-  --ink: #eeede7;
-  --text: #b5b9b5;
-  --muted: #858e87;
-  --accent: #a7c69d;
-  --line: #2a302d;
+  --ink: #f0f5ff;
+  --text: #b5c4d6;
+  --muted: #8397ad;
+  --accent: #42a5ff;
+  --line: #24364a;
   --paper: #0b0e11;
-  --surface: #111619;
+  --surface: #0e1721;
   background: var(--paper);
   color: var(--ink);
   overflow: hidden;
@@ -25,17 +25,17 @@
   display: flex;
   gap: 32px;
   font-size: 14px;
-  color: #b9beb8;
+  color: #acbbca;
 }
 .header a:hover {
-  color: #d1e5c8;
+  color: #c8d6e5;
 }
 .headerAction {
   display: flex;
   gap: 24px;
   align-items: center;
   font-size: 14px;
-  border: 1px solid #525c51;
+  border: 1px solid #375676;
   padding: 10px 16px;
   border-radius: 4px;
 }
@@ -60,7 +60,7 @@
 .heroGlow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 83% 74%, #a7c69d0a, transparent 52%);
+  background: radial-gradient(ellipse at 83% 74%, #42a5ff0a, transparent 52%);
   z-index: -1;
 }
 .eyebrow {
@@ -80,7 +80,7 @@
   height: 5px;
   flex-shrink: 0;
   background: var(--accent);
-  box-shadow: 0 0 9px #a7c69d44;
+  box-shadow: 0 0 9px #42a5ff44;
 }
 .hero h1 {
   font-size: clamp(52px, 6.2vw, 94px);
@@ -100,7 +100,7 @@
 .heroDescription {
   font-size: 18px;
   line-height: 1.8;
-  color: #b9c0b9;
+  color: #aebccb;
   max-width: 540px;
 }
 .heroActions {
@@ -110,14 +110,14 @@
   margin-top: 32px;
 }
 .page :global(.ns-btn-primary) {
-  background: #b8d5ab;
-  color: #11190e;
+  background: #42a5ff;
+  color: #061426;
   border-radius: 4px;
   box-shadow: none;
   font-weight: 700;
 }
 .page :global(.ns-btn-primary):hover {
-  background: #cce5bf;
+  background: #80c6ff;
   transform: translateY(-2px);
 }
 .secondaryAction {
@@ -125,15 +125,15 @@
   align-items: center;
   gap: 10px;
   font-size: 14px;
-  color: #d3d9ce;
+  color: #cad3dd;
   white-space: nowrap;
 }
 .secondaryAction:hover {
-  color: #cce5bf;
+  color: #80c6ff;
 }
 .heroNote {
   font-size: 12px;
-  color: #79857b;
+  color: #637f9b;
   margin-top: 24px;
 }
 .heroFoot {
@@ -150,7 +150,7 @@
     10px/1.5 Consolas,
     monospace;
   letter-spacing: 1.1px;
-  color: #889589;
+  color: #768ea7;
   gap: 20px;
   z-index: 3;
 }
@@ -162,7 +162,7 @@
 }
 .heroFoot > a {
   font-size: 9px;
-  color: #b3beb0;
+  color: #a7b7c7;
 }
 .landscape {
   position: absolute;
@@ -188,14 +188,14 @@
   overflow: visible;
 }
 .originPath {
-  stroke: #a7c69d;
+  stroke: #42a5ff;
   stroke-width: 1;
 }
 .successPath {
-  color: #789675;
+  color: #42a5ff;
 }
 .failedPath {
-  color: #f2b65d;
+  color: #ff927f;
 }
 .pathBase {
   stroke: currentColor;
@@ -215,18 +215,18 @@
   opacity: 0.8;
 }
 .failureHalo {
-  fill: #f2b65d0d;
-  stroke: #f2b65d33;
+  fill: #ff927f0d;
+  stroke: #ff927f33;
   stroke-width: 1;
 }
 .failureDot {
-  fill: #f2b65d;
+  fill: #ff927f;
 }
 .pathAnnotation {
   position: absolute;
   transform: translate(-100%, 12px);
   text-align: right;
-  color: #f2b65d;
+  color: #ff927f;
   max-width: 250px;
   white-space: nowrap;
 }
@@ -246,12 +246,12 @@
 }
 .landscapeKey {
   position: absolute;
-  bottom: 2%;
+  top: -24px;
   right: 16%;
   font:
     8px Consolas,
     monospace;
-  color: #71836f;
+  color: #5e7994;
   letter-spacing: 1px;
   display: flex;
   align-items: center;
@@ -260,12 +260,12 @@
 .landscapeKey > span {
   width: 4px;
   height: 4px;
-  background: #a7c69d;
+  background: #42a5ff;
 }
 .landscapeKey b {
   font-weight: 400;
   margin-left: 15px;
-  color: #a4b09e;
+  color: #94a7ba;
 }
 @keyframes execution {
   to {
@@ -286,12 +286,12 @@
   font:
     10px/1.6 Consolas,
     monospace;
-  color: #879488;
+  color: #758da6;
   letter-spacing: 1.2px;
   margin-bottom: 60px;
 }
 .sectionIndex > span:last-child {
-  color: #59665c;
+  color: #3d5f82;
   font-size: 9px;
 }
 .differenceGrid {
@@ -310,11 +310,11 @@
 }
 .differenceCopy h2 span,
 .sectionHeading h2 span {
-  color: #8a9b88;
+  color: #7991aa;
 }
 .differenceCopy > p {
   font-size: 15px;
-  color: #a2ada2;
+  color: #94a7bb;
   line-height: 1.85;
   max-width: 480px;
 }
@@ -326,7 +326,7 @@
   align-items: center;
   gap: 27px;
   font-size: 13px;
-  color: #c3d9b8;
+  color: #b8c8d9;
   margin-top: 30px;
 }
 .textLink:hover {
@@ -349,7 +349,7 @@
   font:
     11px/1.8 Consolas,
     monospace;
-  color: #6b8265;
+  color: #5a738d;
 }
 .principles strong {
   font-size: 15px;
@@ -358,14 +358,14 @@
 .principles p {
   grid-column: 2;
   font-size: 13px;
-  color: #849184;
+  color: #718aa4;
   margin-top: 10px;
   line-height: 1.8;
   max-width: 280px;
 }
 .stressPreview {
-  border: 1px solid #303b30;
-  background: #101613;
+  border: 1px solid #223549;
+  background: #0c131a;
   font-size: 12px;
   position: relative;
   border-radius: 4px;
@@ -376,7 +376,7 @@
   align-items: center;
   gap: 12px;
   padding: 18px 20px;
-  border-bottom: 1px solid #293329;
+  border-bottom: 1px solid #1d2e3f;
   font:
     9px/1.6 Consolas,
     monospace;
@@ -386,13 +386,13 @@
   display: flex;
   gap: 9px;
   align-items: center;
-  color: #b3c1ad;
+  color: #a7b7c7;
 }
 .ordinaryPass {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #a7c69d;
+  color: #42a5ff;
   font-size: 8px;
   letter-spacing: 0;
 }
@@ -408,7 +408,7 @@
 }
 .previewMatrixRow > span {
   font-size: 10px;
-  color: #869483;
+  color: #728ba5;
 }
 .previewMatrixRow > div {
   display: grid;
@@ -421,34 +421,34 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #34412f;
+  border: 1px solid #24384c;
   border-radius: 2px;
-  background: #182017;
+  background: #121b25;
   padding: 0;
-  color: #89a578;
+  color: #768ea7;
 }
 .previewCell:hover {
-  border-color: #b5cba6;
+  border-color: #a6b8cb;
 }
 .previewCell.previewFail {
-  background: #32271a;
-  color: #f2b65d;
-  border-color: #66502c;
+  background: #291c25;
+  color: #ff927f;
+  border-color: #704047;
 }
 .previewCell.previewSelected {
-  outline: 1px solid #f2b65d;
+  outline: 1px solid #ff927f;
   outline-offset: 3px;
 }
 .previewResult {
   display: flex;
   align-items: center;
   gap: 14px;
-  border-top: 1px solid #293329;
+  border-top: 1px solid #1d2e3f;
   margin: 0 20px;
   padding: 18px 0;
 }
 .previewResultIcon {
-  color: #f2b65d;
+  color: #ff927f;
 }
 .previewResult strong {
   font-size: 11px;
@@ -456,19 +456,19 @@
 }
 .previewResult p {
   font-size: 10px;
-  color: #82917d;
+  color: #6d87a1;
   margin-top: 4px;
 }
 .previewLink {
   display: flex;
   justify-content: space-between;
-  border-top: 1px solid #293329;
+  border-top: 1px solid #1d2e3f;
   padding: 13px 20px;
-  color: #b3c3a9;
+  color: #a6b6c6;
   font-size: 11px;
 }
 .previewLink:hover {
-  background: #192117;
+  background: #121c26;
 }
 .howSection {
   border-top: 1px solid var(--line);
@@ -487,7 +487,7 @@
 .sectionHeading > p {
   max-width: 440px;
   font-size: 14px;
-  color: #929e91;
+  color: #8197ae;
   line-height: 1.85;
 }
 .howContent {
@@ -509,10 +509,10 @@
   background: transparent;
   padding: 20px 0;
   min-height: 94px;
-  color: #7e8a7d;
+  color: #68839f;
 }
 .howSteps > button:hover {
-  color: #c2cebb;
+  color: #b8c4d1;
 }
 .howSteps > button > div {
   flex: 1;
@@ -529,7 +529,7 @@
   max-width: 380px;
 }
 .howSteps > button.howStepActive {
-  color: #cbdac3;
+  color: #c3ceda;
 }
 .stepSymbol {
   width: 35px;
@@ -548,7 +548,7 @@
   min-height: 495px;
   border: 1px solid var(--line);
   border-radius: 4px;
-  background: #101513;
+  background: #0c1219;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -558,7 +558,7 @@
 .howVisualGrid {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(#72826925 0.7px, transparent 0.7px);
+  background-image: radial-gradient(#5c758f25 0.7px, transparent 0.7px);
   background-size: 19px 19px;
   mask-image: linear-gradient(#000, transparent 80%);
   pointer-events: none;
@@ -571,7 +571,7 @@
     9px Consolas,
     monospace;
   letter-spacing: 1.1px;
-  color: #7a8e72;
+  color: #64809c;
 }
 .loopGraphic {
   width: 310px;
@@ -593,21 +593,21 @@
   left: calc(50% - 31px);
   width: 62px;
   height: 62px;
-  color: #b7cdaa;
-  background: #182016;
-  border: 1px solid #36432e;
+  color: #aabbcd;
+  background: #111b25;
+  border: 1px solid #24384d;
   border-radius: 8px;
 }
 .loopPoint {
   position: absolute;
   display: grid;
   place-items: center;
-  background: #182016;
-  color: #78936d;
+  background: #111b25;
+  color: #64809c;
   width: 30px;
   height: 30px;
   border-radius: 4px;
-  border: 1px solid #33412d;
+  border: 1px solid #23374b;
 }
 .loopPointOne {
   left: 17%;
@@ -638,7 +638,7 @@
     8px Consolas,
     monospace;
   letter-spacing: 1.4px;
-  color: #7e9477;
+  color: #6b85a0;
 }
 .howVisualCaption h3 {
   font-size: 22px;
@@ -650,7 +650,7 @@
 }
 .howVisualCaption p {
   font-size: 12px;
-  color: #899782;
+  color: #738ca6;
   max-width: 340px;
   margin: auto;
   line-height: 1.8;
@@ -664,10 +664,10 @@
 .howProgress > span {
   width: 20px;
   height: 2px;
-  background: #303b2d;
+  background: #213447;
 }
 .howProgress > span.progressActive {
-  background: #a7c69d;
+  background: #42a5ff;
 }
 .scenarios {
   border-top: 1px solid var(--line);
@@ -689,13 +689,13 @@
   padding-right: 0;
 }
 .scenario:hover {
-  background: #a7c69d03;
+  background: #42a5ff03;
 }
 .scenarioTop {
   display: flex;
   gap: 15px;
   align-items: center;
-  color: #9bb190;
+  color: #8ca0b5;
 }
 .scenarioTop > span {
   flex: 1;
@@ -715,7 +715,7 @@
   margin-top: 28px;
 }
 .scenario > p {
-  color: #8e9c89;
+  color: #7b92aa;
   font-size: 14px;
   line-height: 1.85;
   margin-top: 20px;
@@ -725,7 +725,7 @@
   display: flex;
   align-items: center;
   gap: 28px;
-  color: #b6cfa9;
+  color: #a9bccf;
   font-size: 12px;
   margin-top: 28px;
 }
@@ -764,12 +764,12 @@
 .finalBranch > svg {
   width: 100%;
   height: 100%;
-  stroke: #9bb190;
+  stroke: #8ca0b5;
   stroke-width: 1;
 }
 .finalBranch circle {
-  fill: #f2b65d;
-  stroke: #f2b65d;
+  fill: #ff927f;
+  stroke: #ff927f;
 }
 .scope {
   display: flex;
@@ -777,7 +777,7 @@
   align-items: center;
   gap: 8px;
   font-size: 10px;
-  color: #6a7b65;
+  color: #487098;
   margin-top: 32px;
 }
 .footer {
@@ -791,7 +791,7 @@
   align-items: start;
 }
 .footer p {
-  color: #6e7d69;
+  color: #5a738c;
   font-size: 12px;
   margin-top: 14px;
 }
@@ -799,7 +799,7 @@
   display: flex;
   gap: 26px;
   font-size: 11px;
-  color: #9fac97;
+  color: #8da1b6;
   padding-top: 6px;
 }
 .footer > span {
@@ -808,7 +808,7 @@
     9px Consolas,
     monospace;
   letter-spacing: 1px;
-  color: #53614f;
+  color: #385878;
 }
 @media (min-width: 1600px) {
   .landscape {
@@ -1009,7 +1009,7 @@
   .landscapeKey {
     font-size: 6px;
     right: 15%;
-    bottom: 0;
+    top: -14px;
   }
   .heroFoot {
     left: 22px;

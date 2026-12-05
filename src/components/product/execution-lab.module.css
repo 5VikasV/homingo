@@ -1,11 +1,11 @@
 .lab {
-  --lab-bg: #0b0e11;
-  --lab-panel: #101519;
-  --lab-line: #2b3335;
-  --lab-text: #eeede7;
-  --lab-muted: #9ca7a5;
-  --lab-sage: #a7c69d;
-  --lab-amber: #f2b65d;
+  --lab-bg: #070d19;
+  --lab-panel: #0d1626;
+  --lab-line: #233851;
+  --lab-text: #eef5ff;
+  --lab-muted: #91a9c8;
+  --lab-sage: #42a5ff;
+  --lab-amber: #ff927f;
   color: var(--lab-text);
   background: var(--lab-bg);
   min-width: 0;
@@ -25,7 +25,7 @@
 .eyebrow {
   font: 11px/1.6 monospace;
   letter-spacing: 1.5px;
-  color: #9ca7a5;
+  color: #91a9c8;
   text-transform: uppercase;
 }
 .labHeading h1 {
@@ -37,11 +37,11 @@
 }
 .labHeading h1 em {
   font-style: normal;
-  color: #a7c69d;
+  color: #42a5ff;
 }
 .labHeading p {
   max-width: 590px;
-  color: #9ca7a5;
+  color: #91a9c8;
   font-size: 16px;
   line-height: 1.8;
 }
@@ -53,22 +53,22 @@
   padding-top: 8px;
   font: 10px/1.7 monospace;
   letter-spacing: 1px;
-  color: #a7c69d;
+  color: #42a5ff;
 }
 .engineLabel > span {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #a7c69d;
-  box-shadow: 0 0 13px #a7c69d55;
+  background: #42a5ff;
+  box-shadow: 0 0 13px #42a5ff55;
 }
 .controls {
   display: flex;
   gap: 20px;
   align-items: flex-end;
   flex-wrap: wrap;
-  border-top: 1px solid #2b3335;
-  border-bottom: 1px solid #2b3335;
+  border-top: 1px solid #233851;
+  border-bottom: 1px solid #233851;
   padding: 20px 0;
 }
 .controls label {
@@ -77,22 +77,22 @@
   gap: 8px;
   font: 10px/1.6 monospace;
   letter-spacing: 1.2px;
-  color: #9ca7a5;
+  color: #91a9c8;
 }
 .controls input,
 .controls select {
   font: 14px/1.5 monospace;
   letter-spacing: 0;
-  color: #eeede7;
-  background: #151b1e;
-  border: 1px solid #38413f;
+  color: #eef5ff;
+  background: #111c2e;
+  border: 1px solid #344b66;
   border-radius: 3px;
   min-height: 43px;
   padding: 9px 12px;
   width: 190px;
 }
 .controls input[aria-invalid="true"] {
-  border-color: #f2b65d;
+  border-color: #ff927f;
 }
 .controls select {
   padding-right: 25px;
@@ -106,7 +106,7 @@
   min-height: 43px;
   font-size: 13px;
   font-weight: 600;
-  border: 1px solid #a7c69d;
+  border: 1px solid #42a5ff;
   border-radius: 3px;
   padding: 10px 17px;
   line-height: 1.5;
@@ -115,25 +115,25 @@
     border-color 0.2s;
 }
 .primaryButton {
-  color: #0b0e11;
-  background: #a7c69d;
+  color: #061426;
+  background: #42a5ff;
 }
 .primaryButton:hover:not(:disabled) {
-  background: #bdd4b5;
-  border-color: #bdd4b5;
+  background: #80c6ff;
+  border-color: #80c6ff;
 }
 .secondaryButton {
-  color: #cbd4cf;
-  border-color: #3b4742;
-  background: #141b1a;
+  color: #cbdcf2;
+  border-color: #38506b;
+  background: #101c30;
 }
 .secondaryButton:hover:not(:disabled) {
-  background: #1d2922;
-  border-color: #71836e;
+  background: #142c47;
+  border-color: #6e8dad;
 }
 .seedError {
   width: 100%;
-  color: #f2b65d;
+  color: #ff927f;
   font-size: 13px;
 }
 .runSummary {
@@ -144,7 +144,7 @@
   gap: 26px;
   flex-wrap: wrap;
   font-size: 12px;
-  border-bottom: 1px solid #2b3335;
+  border-bottom: 1px solid #233851;
 }
 .runSummary > div {
   display: flex;
@@ -153,22 +153,22 @@
 }
 .runSummary strong {
   font: 16px/1.2 monospace;
-  color: #eeede7;
+  color: #eef5ff;
 }
 .runSummary > div > span {
-  color: #9ca7a5;
+  color: #91a9c8;
 }
 .runStatus {
   margin-left: auto;
-  color: #9ca7a5;
+  color: #91a9c8;
   letter-spacing: 1px;
   font: 10px/1.7 monospace;
 }
 .branchMap {
   min-width: 0;
   position: relative;
-  border-bottom: 1px solid #2b3335;
-  background: radial-gradient(ellipse at 25% 50%, #19221b33, transparent 70%);
+  border-bottom: 1px solid #233851;
+  background: radial-gradient(ellipse at 25% 50%, #10243d33, transparent 70%);
 }
 .emptyMap {
   padding: 80px 24px 75px;
@@ -179,7 +179,7 @@
   align-items: center;
 }
 .emptyMap > svg {
-  color: #a7c69d;
+  color: #42a5ff;
   margin-bottom: 20px;
 }
 .emptyMap h3 {
@@ -191,11 +191,11 @@
   font-size: 14px;
   max-width: 470px;
   line-height: 1.8;
-  color: #9ca7a5;
+  color: #91a9c8;
   margin: 14px 0 28px;
 }
 .emptyMap > span {
-  color: #687874;
+  color: #6682a3;
   font: 10px/1.8 monospace;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -204,7 +204,7 @@
   padding: 22px 30px 0;
   display: flex;
   justify-content: space-between;
-  color: #72817b;
+  color: #728ca9;
   letter-spacing: 1px;
   font: 10px/1.8 monospace;
 }
@@ -219,12 +219,12 @@
   overflow: visible;
 }
 .trunk {
-  stroke: #4b5d50;
+  stroke: #4a7299;
   fill: none;
   stroke-width: 1;
 }
 .origin {
-  fill: #a7c69d;
+  fill: #42a5ff;
 }
 .branch {
   cursor: pointer;
@@ -245,10 +245,10 @@
   font: 10px monospace;
 }
 .branchPassed {
-  color: #a7c69d;
+  color: #42a5ff;
 }
 .branchFailed {
-  color: #f2b65d;
+  color: #ff927f;
 }
 .branch.branchSelected > path,
 .branch:hover > path,
@@ -273,12 +273,12 @@
   stroke-width: 12;
 }
 .branch > .failureCross {
-  stroke: #0b0e11;
+  stroke: #070d19;
   stroke-width: 1.1;
   opacity: 1;
 }
 .branch:focus-visible > circle {
-  stroke: #eeede7;
+  stroke: #eef5ff;
   stroke-width: 2;
 }
 .runningPath {
@@ -291,7 +291,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 20px;
-  color: #9ca7a5;
+  color: #91a9c8;
   font: 11px/1.7 monospace;
 }
 .mapLegend > span {
@@ -302,14 +302,14 @@
 .mapLegend i {
   width: 15px;
   height: 1px;
-  background: #a7c69d;
+  background: #42a5ff;
 }
 .mapLegend > span:nth-child(2) i {
-  background: #f2b65d;
+  background: #ff927f;
 }
 .mapLegend > span:last-child {
   margin-left: auto;
-  color: #72817b;
+  color: #728ca9;
 }
 .branchActions {
   display: flex;
@@ -324,39 +324,39 @@
 .policyView {
   display: flex;
   gap: 0;
-  border: 1px solid #2b3335;
+  border: 1px solid #233851;
   border-radius: 3px;
 }
 .policyView button {
   padding: 10px 17px;
-  color: #9ca7a5;
+  color: #91a9c8;
   font-size: 12px;
   line-height: 1.7;
 }
 .policyView button + button {
-  border-left: 1px solid #2b3335;
+  border-left: 1px solid #233851;
 }
 .policyView button[aria-pressed="true"] {
-  color: #eeede7;
-  background: #1b2520;
+  color: #eef5ff;
+  background: #112740;
 }
 .textButton {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #a7c69d;
+  color: #42a5ff;
   font-size: 12px;
   line-height: 1.6;
 }
 .textButton:hover {
-  color: #eeede7;
+  color: #eef5ff;
 }
 .branchPicker {
   display: flex;
   align-items: center;
   gap: 16px;
   position: relative;
-  color: #9ca7a5;
+  color: #91a9c8;
   font: 12px/1.6 monospace;
   padding-bottom: 22px;
 }
@@ -365,10 +365,10 @@
   max-width: 730px;
   min-width: 0;
   appearance: none;
-  background: #151b1e;
-  color: #eeede7;
+  background: #111c2e;
+  color: #eef5ff;
   padding: 12px 35px 12px 14px;
-  border: 1px solid #38413f;
+  border: 1px solid #344b66;
   border-radius: 3px;
   font: 12px/1.5 monospace;
 }
@@ -377,7 +377,7 @@
   pointer-events: none;
 }
 .selectedBranch {
-  border-top: 1px solid #2b3335;
+  border-top: 1px solid #233851;
 }
 .selectedHeading {
   display: flex;
@@ -398,22 +398,22 @@
   margin: 6px 0;
 }
 .selectedHeading p {
-  color: #9ca7a5;
+  color: #91a9c8;
   font-size: 13px;
   line-height: 1.8;
 }
 .selectedHeading > code {
   margin-left: auto;
-  color: #72817b;
+  color: #728ca9;
   font-size: 12px;
 }
 .inspector {
-  --lab-text: #eeede7;
-  --lab-muted: #9ca7a5;
-  color: #eeede7;
-  border: 1px solid #2b3335;
+  --lab-text: #eef5ff;
+  --lab-muted: #91a9c8;
+  color: #eef5ff;
+  border: 1px solid #233851;
   border-radius: 3px;
-  background: #0e1316;
+  background: #0a1422;
   min-width: 0;
   overflow: hidden;
 }
@@ -423,7 +423,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  border-bottom: 1px solid #2b3335;
+  border-bottom: 1px solid #233851;
 }
 .inspectorHeading h3 {
   font-size: 22px;
@@ -437,25 +437,25 @@
 .comparison {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-bottom: 1px solid #2b3335;
+  border-bottom: 1px solid #233851;
 }
 .comparison > button {
   padding: 19px 24px;
   text-align: left;
   min-width: 0;
-  background: #101619;
+  background: #0d1728;
   border-bottom: 2px solid transparent;
 }
 .comparison > button + button {
-  border-left: 1px solid #2b3335;
+  border-left: 1px solid #233851;
 }
 .comparison > button[aria-pressed="true"] {
-  border-bottom-color: #a7c69d;
-  background: #1b241e;
+  border-bottom-color: #42a5ff;
+  background: #112740;
 }
 .comparison > button > span {
   display: block;
-  color: #c3cdc6;
+  color: #c2d4ed;
   font-size: 13px;
 }
 .comparison strong {
@@ -467,14 +467,14 @@
   font-weight: 400;
 }
 .comparison small {
-  color: #83918b;
+  color: #7e97b3;
   font: 10px/1.7 monospace;
 }
 .passText {
-  color: #a7c69d;
+  color: #42a5ff;
 }
 .failText {
-  color: #f2b65d;
+  color: #ff927f;
 }
 .error {
   margin: 18px 0;
@@ -482,9 +482,9 @@
   align-items: flex-start;
   gap: 10px;
   padding: 16px 20px;
-  border-left: 2px solid #f2b65d;
-  background: #f2b65d09;
-  color: #e3c28f;
+  border-left: 2px solid #ff927f;
+  background: #ff927f09;
+  color: #efb9a6;
   font-size: 13px;
   line-height: 1.8;
 }
@@ -500,11 +500,11 @@
   gap: 12px;
   padding: 30px 24px;
   font-size: 13px;
-  color: #9ca7a5;
+  color: #91a9c8;
 }
 .muted {
   font-size: 13px;
-  color: #9ca7a5;
+  color: #91a9c8;
   line-height: 1.8;
 }
 .inspector > .muted {
@@ -515,14 +515,14 @@
   align-items: center;
   justify-content: space-between;
   padding: 13px 20px;
-  border-bottom: 1px solid #2b3335;
+  border-bottom: 1px solid #233851;
   gap: 12px;
   font-size: 12px;
-  color: #9ca7a5;
+  color: #91a9c8;
 }
 .timelineToolbar b {
   font-weight: 500;
-  color: #eeede7;
+  color: #eef5ff;
 }
 .timelineToolbar > div {
   display: flex;
@@ -539,10 +539,10 @@
 }
 .timelineToolbar code {
   font-size: 11px;
-  color: #c3cdc6;
+  color: #c2d4ed;
 }
 .timelineToolbar .jumpFailure {
-  color: #f2b65d;
+  color: #ff927f;
   font-size: 11px;
   margin-left: 9px;
 }
@@ -558,9 +558,9 @@
   max-height: 590px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-right: 1px solid #2b3335;
+  border-right: 1px solid #233851;
   scrollbar-width: thin;
-  scrollbar-color: #3d4e42 transparent;
+  scrollbar-color: #365b7a transparent;
 }
 .eventList li {
   position: relative;
@@ -568,7 +568,7 @@
 .eventList li:not(:last-child)::after {
   content: "";
   width: 1px;
-  background: #2b3930;
+  background: #253e5a;
   left: 24px;
   top: 27px;
   bottom: -15px;
@@ -585,15 +585,15 @@
   border-left: 2px solid transparent;
 }
 .eventList button[aria-current="step"] {
-  background: #1c2721;
-  border-left-color: #a7c69d;
+  background: #122a45;
+  border-left-color: #42a5ff;
 }
 .eventList button[data-violation="true"] {
-  color: #f2b65d;
+  color: #ff927f;
 }
 .eventList button[data-violation="true"][aria-current="step"] {
-  background: #f2b65d0a;
-  border-left-color: #f2b65d;
+  background: #ff927f0a;
+  border-left-color: #ff927f;
 }
 .eventPoint {
   width: 11px;
@@ -601,21 +601,21 @@
   padding-top: 4px;
   position: relative;
   z-index: 1;
-  color: #f2b65d;
+  color: #ff927f;
 }
 .eventPoint > span {
   width: 5px;
   height: 5px;
   border-radius: 50%;
   display: block;
-  background: #6f8974;
+  background: #6b91b8;
   margin: 2px 3px;
-  box-shadow: 0 0 0 4px #0e1316;
+  box-shadow: 0 0 0 4px #0a1422;
 }
 .eventList small {
   display: block;
   font: 10px/1.7 monospace;
-  color: #82928b;
+  color: #7f9ab8;
 }
 .eventList strong {
   display: block;
@@ -647,7 +647,7 @@
 }
 .eventTitle > p {
   font: 11px/1.7 monospace;
-  color: #82928b;
+  color: #7f9ab8;
   overflow-wrap: anywhere;
 }
 .violationNotice {
@@ -655,9 +655,9 @@
   display: flex;
   gap: 10px;
   padding: 13px;
-  background: #f2b65d0a;
-  border: 1px solid #f2b65d33;
-  color: #f2b65d;
+  background: #ff927f0a;
+  border: 1px solid #ff927f33;
+  color: #ff927f;
   border-radius: 2px;
   font-size: 12px;
   line-height: 1.8;
@@ -670,26 +670,26 @@
   display: block;
 }
 .violationNotice span {
-  color: #b8aa91;
+  color: #c8a9a6;
   font-size: 11px;
 }
 .detailTabs {
   display: flex;
   gap: 22px;
   padding: 0 24px;
-  border-bottom: 1px solid #2b3335;
+  border-bottom: 1px solid #233851;
 }
 .detailTabs button {
   font: 11px/1.8 monospace;
   text-transform: capitalize;
   padding: 10px 0;
-  color: #82928b;
+  color: #7f9ab8;
   border-bottom: 1px solid transparent;
   margin-bottom: -1px;
 }
 .detailTabs button[aria-selected="true"] {
-  border-bottom-color: #a7c69d;
-  color: #eeede7;
+  border-bottom-color: #42a5ff;
+  color: #eef5ff;
 }
 .detailContent {
   padding: 20px 24px;
@@ -699,7 +699,7 @@
   scrollbar-width: thin;
 }
 .detailContent pre {
-  color: #c8d3c9;
+  color: #c8dcf3;
   font: 11px/1.9 monospace;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -708,12 +708,12 @@
   display: flex;
   gap: 23px;
   flex-wrap: wrap;
-  color: #82928b;
+  color: #7f9ab8;
   font: 10px/1.8 monospace;
   margin-bottom: 22px;
 }
 .stateCounts b {
-  color: #eeede7;
+  color: #eef5ff;
   font-size: 18px;
   font-weight: 400;
   margin-right: 4px;
@@ -730,31 +730,31 @@
 }
 .tableScroll caption {
   text-align: left;
-  color: #b1c2b3;
+  color: #a6c4e6;
   font-size: 11px;
   padding: 0 0 9px;
 }
 .tableScroll th {
-  color: #82928b;
+  color: #7f9ab8;
   font: 9px/1.8 monospace;
   letter-spacing: 0.5px;
   text-transform: uppercase;
   padding: 9px 10px 9px 0;
-  border-top: 1px solid #2b3335;
-  border-bottom: 1px solid #2b3335;
+  border-top: 1px solid #233851;
+  border-bottom: 1px solid #233851;
   font-weight: 400;
 }
 .tableScroll td {
   padding: 9px 10px 9px 0;
-  color: #c4cec6;
-  border-bottom: 1px solid #222c28;
+  color: #c4d6ef;
+  border-bottom: 1px solid #1a304b;
   vertical-align: top;
   max-width: 220px;
   overflow-wrap: anywhere;
 }
 .tableScroll small {
   display: block;
-  color: #82928b;
+  color: #7f9ab8;
   margin-top: 3px;
 }
 .tableScroll code {
@@ -762,9 +762,9 @@
 }
 .responseStatus {
   display: inline-block;
-  color: #a7c69d;
+  color: #42a5ff;
   font: 10px/1.8 monospace;
-  border: 1px solid #3c4f3d;
+  border: 1px solid #355d7f;
   padding: 3px 7px;
   margin-bottom: 15px;
 }
@@ -778,24 +778,24 @@
   gap: 10px;
   font-size: 12px;
   line-height: 1.8;
-  color: #9ca7a5;
+  color: #91a9c8;
   padding-bottom: 17px;
 }
 .checkList li > svg {
   margin-top: 3px;
 }
 .checkList li.failText {
-  color: #f2b65d;
+  color: #ff927f;
 }
 .checkList strong {
   font-weight: 500;
 }
 .checkList p {
-  color: #82928b;
+  color: #7f9ab8;
   font-size: 11px;
 }
 .inspectorFooter {
-  border-top: 1px solid #2b3335;
+  border-top: 1px solid #233851;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -806,7 +806,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #82928b;
+  color: #7f9ab8;
   font-size: 10px;
 }
 .inspectorFooter > div {
@@ -823,7 +823,7 @@
   font-size: 11px;
 }
 .configDetails {
-  border-top: 1px solid #2b3335;
+  border-top: 1px solid #233851;
 }
 .configDetails summary {
   display: flex;
@@ -833,7 +833,7 @@
   list-style: none;
   cursor: pointer;
   font: 11px/1.8 monospace;
-  color: #9ca7a5;
+  color: #91a9c8;
   padding: 14px 20px;
 }
 .configDetails summary::-webkit-details-marker {
@@ -848,21 +848,21 @@
   max-height: 400px;
   overflow: auto;
   font: 11px/1.8 monospace;
-  color: #a7c69d;
+  color: #42a5ff;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .scopeNote {
-  border-top: 1px solid #2b3335;
+  border-top: 1px solid #233851;
   padding: 13px 20px;
-  color: #82928b;
+  color: #7f9ab8;
   font-size: 11px;
   line-height: 1.8;
 }
 .exportMessage {
   padding: 15px 20px;
-  border-top: 1px solid #2b3335;
-  color: #c2d7b9;
+  border-top: 1px solid #233851;
+  color: #8bcaff;
   font-size: 12px;
   line-height: 1.8;
 }
@@ -870,15 +870,15 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 40px 0 22px;
-  border-top: 1px solid #2b3335;
+  border-top: 1px solid #233851;
 }
 .labMethod > span {
   padding: 22px 0;
-  color: #72817b;
+  color: #728ca9;
   font: 10px/1.8 monospace;
 }
 .labMethod b {
-  color: #c6d1c8;
+  color: #c5d9f1;
   font:
     15px/1.8 var(--font-manrope),
     sans-serif;
@@ -1075,7 +1075,7 @@
   .eventList {
     max-height: 245px;
     border-right: none;
-    border-bottom: 1px solid #2b3335;
+    border-bottom: 1px solid #233851;
   }
   .eventList button {
     padding: 10px 14px 10px 18px;

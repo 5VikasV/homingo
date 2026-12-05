@@ -77,7 +77,7 @@ export default function ExecutionLandscape() {
             </g>
           );
         })}
-        <circle cx="100" cy="290" r="3" fill="#a7c69d" />
+        <circle cx="100" cy="290" r="3" fill="#42a5ff" />
       </svg>
       {results.map(
         (result, i) =>

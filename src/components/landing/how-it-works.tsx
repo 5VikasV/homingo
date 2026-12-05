@@ -130,12 +130,12 @@ export default function HowItWorks() {
           <svg viewBox="0 0 350 280" fill="none">
             <path
               d="M80 140C80 55 275 55 275 140C275 225 80 225 80 140Z"
-              stroke="#343d3d"
+              stroke="#293c52"
               strokeWidth="1.5"
             />
             <path
               d="M80 140C80 55 275 55 275 140C275 225 80 225 80 140Z"
-              stroke="#a7c69d"
+              stroke="#42a5ff"
               strokeWidth="2"
               strokeDasharray="75 530"
               pathLength="600"
@@ -143,7 +143,7 @@ export default function HowItWorks() {
             />
             <path
               d="M108 140C108 85 248 85 248 140C248 195 108 195 108 140Z"
-              stroke="#262e2e"
+              stroke="#1d2e43"
             />
           </svg>
           <span className={styles.loopCenter}>
