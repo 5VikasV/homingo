@@ -102,3 +102,17 @@ Three additional browser checks passed against `https://homingo-olive.vercel.app
 Account evidence is retained locally at `artifacts/adversarial-live-payments.json` and `artifacts/adversarial-live-cache.json`; deployed screenshots are under `artifacts/qa/deployed-*`. The older public payment record `dda0bb4a-4e06-4a29-aa83-df7e96d0464c` remained completed and verified against its recorded v2 kernel, with current-version status explicitly false. No new account starts are needed to inspect these saved records.
 
 The final release checks establish 108 passing unit tests, 17 optimized-production functional browser tests and three deployed browser checks. The preserved optional Sandbox source-repair path was not newly account-tested by this upgrade.
+
+## PARADOX release verification — 5 December 2026
+
+The additive PARADOX engine preserves the current checkout runtime and both archived receipt paths. It adds controlled interventions, observed upstream verification, independently checked simulated service state, bounded repair search, withheld checks, metamorphic relations and portable evidence.
+
+- `npm test`: 140 checks passed; one account test remains opt-in.
+- `npm run build`:passed with the PARADOX page and `/api/paradox/sandbox` route. The deployed function trace includes all three trusted portable runtimes.
+- Optimized-production browser suite: 22 functional checks passed; recording and account-start checks remain separate opt-in runs. New coverage includes paired interventions, exact fixture replay, Passport ZIP extraction and Node execution, business-history contradictions, withheld checks, mobile/reduced-motion access, persistence and malformed/stale Sandbox receipts.
+- Independent seed sweep: 40 investigations and 4,019 actual executions completed with no failed stronger-policy holdout/metamorphic/retained-witness checks. This is finite evidence over the declared model.
+- The new n8n table is separate from investigation history. Its singleton compare-and-swap record enforces two isolated launches per UTC day, one active lease and exact-corpus cached receipts.
+
+A privately authorized request performed an actual Vercel Sandbox execution before public rollout. It ran the trusted payment Passport corpus with a 1 vCPU VM, denied network access, a 60-second VM lifetime and 45-second command bound. The observed receipt records **93 passed, 0 failed, exit 0**, complete corpus true, five source/fixture checksums and Sandbox name `nightshift-paradox-491a2631-a1ed-4473-923d-18f5209806cc`. Completion timestamp: `2026-12-05T17:13:31.511Z`. The VM cleanup path ran after execution; its hard lifetime also bounds it. Receipt: `artifacts/paradox-sandbox-payments.json`.
+
+This establishes real isolated reference execution, not real merchant service transactions. Public deployment and cached-receipt checks are recorded separately after rollout.

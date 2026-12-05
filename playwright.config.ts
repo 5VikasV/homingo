@@ -14,6 +14,7 @@ export default defineConfig({
     "browser.spec.ts",
     "browser-connected.spec.ts",
     "browser-execution.spec.ts",
+    "browser-paradox.spec.ts",
   ],
   fullyParallel: false,
   retries: process.env.CI ? 1 : 0,

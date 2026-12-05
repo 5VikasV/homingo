@@ -28,6 +28,7 @@ export default function Home() {
           <a href="#the-difference">The approach</a>
           <a href="#how-it-works">How it works</a>
           <Link href={simulation}>Simulation</Link>
+          <Link href="/workspace?view=paradox">PARADOX</Link>
         </nav>
         <Link href="/workspace" className={styles.headerAction}>
           Open workspace <ArrowRight size={15} />
@@ -126,6 +127,14 @@ export default function Home() {
               <p>Replay the seed. Reduce the failure. Export the regression.</p>
             </div>
           </div>
+          <Link href="/workspace?view=paradox" className={styles.paradoxEntry}>
+            <span className={styles.eyebrow}>NIGHTSHIFT PARADOX</span>
+            <strong>Find a breaking point. Keep the proof.</strong>
+            <span>
+              Controlled experiments. Withheld tests. A repair passport.{" "}
+              <ArrowRight size={17} />
+            </span>
+          </Link>
         </section>
 
         <section className={styles.howSection} id="how-it-works">

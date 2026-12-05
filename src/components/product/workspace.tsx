@@ -56,6 +56,7 @@ import Dialog from "./dialog";
 import ConnectedInvestigationPanel from "./connected-investigation";
 import ExecutionLab from "./execution-lab";
 import ExecutionInspector from "./execution-inspector";
+import ParadoxWorkspace from "./paradox-workspace";
 import styles from "./workspace.module.css";
 
 const phaseLabels: Record<SessionPhase, string> = {
@@ -155,7 +156,7 @@ export default function ProductWorkspace({
 }: {
   initialScenario?: ScenarioId;
   startIncident?: boolean;
-  initialView?: "checkout" | "simulation";
+  initialView?: "checkout" | "simulation" | "paradox";
 }) {
   const control = useIncidentSession(initialScenario, startIncident);
   const { session, busy, selectedCell, setSelectedCell } = control;
@@ -167,7 +168,7 @@ export default function ProductWorkspace({
   );
   const [toast, setToast] = useState("");
   const [workspaceView, setWorkspaceView] = useState<
-    "checkout" | "simulation" | "connected"
+    "checkout" | "simulation" | "connected" | "paradox"
   >(startIncident ? "checkout" : initialView);
   const [exporting, setExporting] = useState(false);
   const [filter, setFilter] = useState("");
@@ -235,16 +236,24 @@ export default function ProductWorkspace({
 
   useEffect(() => {
     try {
-      if (startIncident || initialView === "simulation")
+      if (
+        startIncident ||
+        initialView === "simulation" ||
+        initialView === "paradox"
+      )
         sessionStorage.setItem(
           "nightshift:workspace:view:v1",
-          startIncident ? "checkout" : "simulation",
+          startIncident ? "checkout" : initialView,
         );
       else {
         const savedView = sessionStorage.getItem(
           "nightshift:workspace:view:v1",
         );
-        if (savedView === "connected" || savedView === "simulation")
+        if (
+          savedView === "connected" ||
+          savedView === "simulation" ||
+          savedView === "paradox"
+        )
           setWorkspaceView(savedView);
       }
     } catch {
@@ -269,7 +278,9 @@ export default function ProductWorkspace({
     if (phase === "challenging") setMapView("candidate");
   }, [phase]);
 
-  function changeWorkspaceView(next: "checkout" | "simulation" | "connected") {
+  function changeWorkspaceView(
+    next: "checkout" | "simulation" | "connected" | "paradox",
+  ) {
     setWorkspaceView(next);
     setPanel(null);
     setToast("");
@@ -466,7 +477,8 @@ export default function ProductWorkspace({
             </span>
           ) : (
             <span className={styles.connectedHeaderLabel}>
-              <GitBranch size={17} /> Execution lab
+              <GitBranch size={17} />{" "}
+              {workspaceView === "paradox" ? "PARADOX" : "Execution lab"}
             </span>
           )}
         </div>
@@ -488,7 +500,7 @@ export default function ProductWorkspace({
         </div>
         <section
           className={styles.intro}
-          hidden={workspaceView === "simulation"}
+          hidden={workspaceView === "simulation" || workspaceView === "paradox"}
         >
           <div>
             <span className={styles.eyebrow}>
@@ -545,6 +557,11 @@ export default function ProductWorkspace({
                 Icon: GitBranch,
               },
               {
+                id: "paradox",
+                label: "PARADOX",
+                Icon: ScanLine,
+              },
+              {
                 id: "connected",
                 label: "Connected investigation",
                 Icon: Globe2,
@@ -568,15 +585,23 @@ export default function ProductWorkspace({
                 )
                   return;
                 event.preventDefault();
-                const views = ["checkout", "simulation", "connected"] as const;
+                const views = [
+                  "checkout",
+                  "simulation",
+                  "paradox",
+                  "connected",
+                ] as const;
                 const position = views.indexOf(id);
                 const next =
                   event.key === "Home"
                     ? views[0]
                     : event.key === "End"
-                      ? views[2]
+                      ? views[views.length - 1]
                       : views[
-                          (position + (event.key === "ArrowRight" ? 1 : 2)) %
+                          (position +
+                            (event.key === "ArrowRight"
+                              ? 1
+                              : views.length - 1)) %
                             views.length
                         ];
                 changeWorkspaceView(next);
@@ -622,7 +647,9 @@ export default function ProductWorkspace({
           </div>
           <div
             className={styles.seedControl}
-            hidden={workspaceView === "simulation"}
+            hidden={
+              workspaceView === "simulation" || workspaceView === "paradox"
+            }
           >
             <span>
               WORKLOAD <b>#{session?.seed ?? 1842}</b>
@@ -668,6 +695,19 @@ export default function ProductWorkspace({
             scenario={scenario}
             seed={session?.seed ?? 1842}
             active={workspaceView === "simulation"}
+          />
+        </section>
+
+        <section
+          id="workspace-panel-paradox"
+          role="tabpanel"
+          aria-labelledby="workspace-view-paradox"
+          hidden={workspaceView !== "paradox"}
+        >
+          <ParadoxWorkspace
+            scenario={scenario}
+            seed={session?.seed ?? 1842}
+            active={workspaceView === "paradox"}
           />
         </section>
 

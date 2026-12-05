@@ -16,7 +16,13 @@ export default async function WorkspacePage({
     <ProductWorkspace
       initialScenario={params.scenario === "cache" ? "cache" : "payments"}
       startIncident={params.start === "incident"}
-      initialView={params.view === "simulation" ? "simulation" : "checkout"}
+      initialView={
+        params.view === "paradox"
+          ? "paradox"
+          : params.view === "simulation"
+            ? "simulation"
+            : "checkout"
+      }
     />
   );
 }

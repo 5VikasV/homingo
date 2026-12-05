@@ -4054,6 +4054,8 @@
   background: #0d1626;
   border-color: #233851;
   gap: 0;
+  flex-wrap: wrap;
+  max-width: 100%;
 }
 .workspaceModes button {
   font-size: 13px;
@@ -4141,7 +4143,7 @@
     font-size: 14px;
   }
   .workspaceModes {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .workspaceModes button {
     font-size: 11px;

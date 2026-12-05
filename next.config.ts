@@ -4,6 +4,13 @@ import { withWorkflow } from "workflow/next";
 const config: NextConfig = {
   poweredByHeader: false,
   allowedDevOrigins: ["localhost", "127.0.0.1"],
+  outputFileTracingIncludes: {
+    "/api/paradox/sandbox": [
+      "./public/replay-runtime.mjs",
+      "./public/paradox-commerce.mjs",
+      "./public/paradox-oracle.mjs",
+    ],
+  },
   async headers() {
     return [
       {

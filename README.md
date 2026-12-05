@@ -20,6 +20,14 @@ The defining interaction is a failure hidden inside a plausible repair: the stre
 
 The account-free reference checkout runs in the browser. Repair strategies are explicit executable policies; this path does not call a runtime language model or connect to production customer systems. The connected path moves reference verification to the server and adds account-backed orchestration, AI research, and history. External research is an attributed hypothesis; the reference ledger and catalog determine the repair's verdict. Timing introduced by the controlled gateway is modeled application time, while computation duration is measured. A passing campaign establishes the tested conditions rather than universal correctness.
 
+## NIGHTSHIFT PARADOX
+
+Open `/workspace?view=paradox` for controlled counterfactual experiments, repair selection and independent withheld checks. PARADOX varies execution conditions while retaining the same business inputs, records a breaking point, and isolates a failure without resetting its initial inventory. It automatically transforms inputs to check declared relationships such as request-order invariance and payment retry idempotency.
+
+An executed five-service commerce model traces payment, order, inventory, accounting and refund effects. Its independent checker identifies contradictory read/write histories, overselling, repeated fulfillment and inconsistent financial records. All service records are simulated and explicitly labeled; they are not merchant production transactions.
+
+The Repair Passport contains reproducible inputs, traces, policy differences, counterexamples, checksums and runnable Node.js regression tests. Optional Vercel Sandbox verification executes the trusted bundle without network access and retains its actual exit/test evidence. It uses separate, durable n8n quotas rather than enabling the older source-repair path. See [PARADOX research and boundaries](docs/PARADOX_RESEARCH.md) and [implementation priorities](docs/PARADOX_PLAN.md).
+
 ## Run locally
 
 Use Node.js 26 and npm. No container tooling, account, API key, or database is needed for the main experience.
