@@ -87,3 +87,18 @@ The upgrade preserves the fixed 32-condition baseline and adds a separate seeded
 - Desktop, phone, reduced-motion, generated replay, first-violation inspection, independent regression execution, custom-seed persistence and stripped-trace history are covered by browser checks. The optimized production server passed all 17 functional browser checks; account-backed and recording runs remain separately opt-in. Deployed-account results are recorded separately after release verification.
 
 The existing video and pitch retain the earlier working workflow; the new execution lab is directly accessible at `/workspace?view=simulation`. No account-backed v3 result is inferred from an isolated interface test.
+
+### Deployed v3 release
+
+Release `46a723e21f9155649bf4aadce72f2c7b1255b830` reached READY on the existing Vercel production project. [Its GitHub verification run](https://github.com/5VikasV/homingo/actions/runs/47535735827) completed successfully, including build, types, unit tests and the 192-branch evidence corpus.
+
+Three additional browser checks passed against `https://homingo-olive.vercel.app`: the new landing and generated execution lab with an archived v2 proof, plus actual n8n Cloud payment and pricing investigations. Neither connected check intercepts provider requests or supplies stored verdicts. Both completed all six stages, retained 13 progress events, and returned a verified v3 proof.
+
+| System   | Stored investigation                   | Research sources | Initial generated violations | Stronger baseline | Stronger generated |
+| -------- | -------------------------------------- | ---------------- | ---------------------------- | ----------------- | ------------------ |
+| payments | `71d92b3f-56c0-4657-9fc0-ca01bc347e6c` | 4                | 22/24                        | 32/32             | 24/24              |
+| cache    | `eeb36e2c-7cd5-4343-bad4-d98f5472cfbb` | 3                | 12/24                        | 32/32             | 24/24              |
+
+Account evidence is retained locally at `artifacts/adversarial-live-payments.json` and `artifacts/adversarial-live-cache.json`; deployed screenshots are under `artifacts/qa/deployed-*`. The older public payment record `dda0bb4a-4e06-4a29-aa83-df7e96d0464c` remained completed and verified against its recorded v2 kernel, with current-version status explicitly false. No new account starts are needed to inspect these saved records.
+
+The final release checks establish 108 passing unit tests, 17 optimized-production functional browser tests and three deployed browser checks. The preserved optional Sandbox source-repair path was not newly account-tested by this upgrade.
