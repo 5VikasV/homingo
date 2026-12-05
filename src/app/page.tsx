@@ -1,318 +1,236 @@
 import Link from "next/link";
 import {
+  ArrowDown,
+  ArrowRight,
+  Check,
   CreditCard,
-  Fingerprint,
-  FlaskConical,
   GitBranch,
   Layers2,
-  Play,
-  ScanLine,
-  ShieldCheck,
-  Zap,
+  Terminal,
 } from "lucide-react";
 import Brand from "@/components/brand";
-import HeroThreads from "@/components/landing/hero-threads";
-import IncidentCutaway from "@/components/landing/incident-cutaway";
+import ExecutionLandscape from "@/components/landing/execution-landscape";
 import HowItWorks from "@/components/landing/how-it-works";
 import StressPreview from "@/components/landing/stress-preview";
-import styles from "@/components/landing/landing.module.css";
+import styles from "@/components/landing/nightshift-home.module.css";
+
+const investigation = "/workspace?scenario=payments&start=incident";
+const simulation = "/workspace?scenario=payments&view=simulation";
 
 export default function Home() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <Link href="/" aria-label="Nightshift home">
-            <Brand />
-          </Link>
-          <nav aria-label="Main navigation">
-            <a href="#how-it-works">How it works</a>
-            <a href="#the-difference">The difference</a>
-            <Link href="/workspace">Workspace</Link>
-          </nav>
-          <Link
-            className={`ns-btn ns-btn-ink ${styles.headerAction}`}
-            href="/workspace"
-          >
-            Open workspace<span className={styles.shortcut}>↵</span>
-          </Link>
-        </div>
+        <Link href="/" aria-label="Nightshift home">
+          <Brand />
+        </Link>
+        <nav aria-label="Main navigation">
+          <a href="#the-difference">The approach</a>
+          <a href="#how-it-works">How it works</a>
+          <Link href={simulation}>Simulation</Link>
+        </nav>
+        <Link href="/workspace" className={styles.headerAction}>
+          Open workspace <ArrowRight size={15} />
+        </Link>
       </header>
       <main>
         <section className={styles.hero} aria-labelledby="hero-heading">
-          <HeroThreads />
+          <div className={styles.heroGlow} aria-hidden="true" />
           <div className={styles.heroInner}>
-            <div className={styles.heroCopy}>
-              <div className={styles.eyebrow}>
-                <span className={styles.signalMark}>
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                RELIABILITY, WITHOUT THE GUESSWORK
-              </div>
-              <h1 id="hero-heading">
-                Software breaks.
-                <br />
-                Make the fix
-                <br />
-                <span>prove itself.</span>
-              </h1>
-              <p>
-                Find the failure hiding inside a repair.
-                <br className={styles.desktopBreak} /> Turn it into a test that
-                never forgets.
+            <p className={styles.eyebrow}>
+              <span className={styles.signal} /> ADVERSARIAL REPAIR VERIFICATION
+            </p>
+            <h1 id="hero-heading">
+              Software breaks.
+              <br />
+              <span>Make the fix prove itself.</span>
+            </h1>
+            <div className={styles.heroBody}>
+              <p className={styles.heroDescription}>
+                Discover the failures hiding inside seemingly successful fixes.
+                Challenge repairs, isolate bugs, and verify recovery with
+                reproducible evidence.
               </p>
               <div className={styles.heroActions}>
                 <Link
                   className="ns-btn ns-btn-primary"
-                  href="/workspace?scenario=payments&start=incident"
+                  href={investigation}
                   data-testid="launch-workspace"
                 >
-                  <Zap size={18} />
-                  Break a checkout
+                  Start Investigation <ArrowRight size={18} />
                 </Link>
-                <a href="#how-it-works" className={styles.howLink}>
-                  <span>
-                    <Play size={12} fill="currentColor" />
-                  </span>
-                  See how it works
-                </a>
+                <Link href={simulation} className={styles.secondaryAction}>
+                  <GitBranch size={17} /> Explore Simulation
+                </Link>
               </div>
-              <div className={styles.heroNote}>
-                <ShieldCheck size={15} />
-                <span>A green light should come with evidence.</span>
-              </div>
-            </div>
-            <div className={styles.heroArt}>
-              <IncidentCutaway />
-              <span className={styles.artCaption}>
-                <span>FIGURING OUT WHAT “FIXED” REALLY MEANS.</span>
-                <span className={styles.captionLine} />
-              </span>
+              <p className={styles.heroNote}>
+                A passing request isn’t proof of a correct transaction.
+              </p>
             </div>
           </div>
-          <div className={styles.heroBottom}>
-            <span className={styles.bottomCaption}>
-              BUILT FOR THE MOMENT AFTER
-              <br />
-              <strong>“it should be fixed.”</strong>
+          <ExecutionLandscape />
+          <div className={styles.heroFoot}>
+            <span>
+              <span className={styles.signal} /> ONE SCENARIO. MANY POSSIBLE
+              OUTCOMES.
             </span>
-            <div>
-              <span>
-                <GitBranch size={17} />
-                Same requests
-              </span>
-              <span>
-                <ScanLine size={17} />
-                Harder questions
-              </span>
-              <span>
-                <ShieldCheck size={17} />
-                Independent checks
-              </span>
-            </div>
-            <a
-              href="#the-difference"
-              className={styles.scrollCue}
-              aria-label="Explore the difference"
-            >
-              <span />
-              SCROLL TO EXPLORE
+            <a href="#the-difference">
+              FOLLOW THE FAILURE <ArrowDown size={14} />
             </a>
           </div>
         </section>
-        <section
-          className={`${styles.section} ${styles.difference}`}
-          id="the-difference"
-        >
-          <div className={styles.sectionIntro}>
-            <span className={styles.eyebrow}>
-              <span className={styles.smallSquare} />
-              THE DIFFERENCE IS IN THE DOUBT
-            </span>
-            <h2>
-              It passed the tests.
-              <br />
-              <span>We found the exception.</span>
-            </h2>
+
+        <section className={styles.approach} id="the-difference">
+          <div className={styles.sectionIndex}>
+            <span>01 / QUESTION THE GREEN LIGHT</span>
+            <span>BUSINESS CORRECTNESS &gt; HTTP 200</span>
           </div>
           <div className={styles.differenceGrid}>
             <div className={styles.differenceCopy}>
+              <h2>
+                The request passed.
+                <br />
+                <span>The customer paid twice.</span>
+              </h2>
               <p>
-                A green dashboard can miss a broken customer transaction.
-                Nightshift asks a harder question:{" "}
-                <strong>what would make this repair fail?</strong>
+                Retries, timing, and shared state can turn a promising repair
+                into the next incident. NIGHTSHIFT checks what actually happened
+                to the order, the money, and the price.
               </p>
               <p>
-                It challenges a promising fix, finds the unusual request that
-                breaks it, and reduces the failure to its essential steps.
+                Run the same workload against the original code, an initial
+                repair, and a stronger repair. Let the records decide.
               </p>
-              <div className={styles.witnessTeaser}>
-                <span>
-                  <Fingerprint size={21} />
-                </span>
-                <div>
-                  <strong>A whole incident. Just two requests.</strong>
-                  <p>
-                    Small enough to understand.
-                    <br />
-                    Precise enough to keep as a test.
-                  </p>
-                </div>
-              </div>
-              <Link
-                href="/workspace?scenario=payments&start=incident"
-                className={styles.textLink}
-              >
-                Find the hidden failure
-                <span className={styles.linkPlus}>+</span>
+              <Link href={investigation} className={styles.textLink}>
+                Investigate a checkout <ArrowRight size={17} />
               </Link>
             </div>
             <StressPreview />
           </div>
-        </section>
-        <section className={styles.howSection} id="how-it-works">
-          <div className={styles.section}>
-            <div className={styles.howHeading}>
-              <div>
-                <span className={styles.eyebrow}>
-                  <span className={styles.smallSquare} />
-                  FROM “PROBABLY” TO PROVEN
-                </span>
-                <h2>
-                  How a repair earns
-                  <br />
-                  its green light.
-                </h2>
-              </div>
+          <div className={styles.principles}>
+            <div>
+              <span>01</span>
+              <strong>Branch the execution.</strong>
               <p>
-                A contained checkout runs in your browser. Nightshift tests
-                executable repair strategies, checks the customer outcomes, and
-                keeps the evidence.
+                Change the timing, retries, event order, and customer identity.
               </p>
             </div>
-            <HowItWorks />
+            <div>
+              <span>02</span>
+              <strong>Find the first bad state.</strong>
+              <p>Inspect requests, responses, and the records they changed.</p>
+            </div>
+            <div>
+              <span>03</span>
+              <strong>Keep the evidence.</strong>
+              <p>Replay the seed. Reduce the failure. Export the regression.</p>
+            </div>
           </div>
         </section>
-        <section
-          className={`${styles.section} ${styles.chooseSection}`}
-          id="incidents"
-        >
-          <div className={styles.chooseHeading}>
-            <div>
-              <span className={styles.eyebrow}>
-                <span className={styles.smallSquare} />
-                YOUR MOVE
-              </span>
-              <h2>
-                Pick the problem.
-                <br />
-                Question the fix.
-              </h2>
-            </div>
-            <p>
-              Two different failures.
+
+        <section className={styles.howSection} id="how-it-works">
+          <div className={styles.sectionIndex}>
+            <span>02 / INSIDE AN INVESTIGATION</span>
+            <span>REPRODUCE → CHALLENGE → VERIFY</span>
+          </div>
+          <div className={styles.sectionHeading}>
+            <h2>
+              Follow the execution.
               <br />
-              The same demand for proof.
+              <span>Understand the failure.</span>
+            </h2>
+            <p>
+              A checkout reference application makes every step inspectable.
+              Source-backed research informs the investigation; executed
+              business checks determine the result.
             </p>
           </div>
-          <div className={styles.incidentChoices}>
+          <HowItWorks />
+        </section>
+
+        <section className={styles.scenarios} id="incidents">
+          <div className={styles.sectionIndex}>
+            <span>03 / START WITH A REAL RELIABILITY QUESTION</span>
+            <span>CHOOSE YOUR INVESTIGATION</span>
+          </div>
+          <div className={styles.scenarioGrid}>
             <Link
-              href="/workspace?scenario=payments&start=incident"
-              className={styles.incidentChoice}
+              href={investigation}
+              className={styles.scenario}
               data-testid="choose-payments"
             >
-              <div className={styles.choiceTop}>
-                <span className={styles.choiceIcon}>
-                  <CreditCard size={25} />
-                </span>
+              <div className={styles.scenarioTop}>
+                <CreditCard size={23} />
                 <span>PAYMENT INTEGRITY</span>
-                <span className={styles.choicePlus}>+</span>
+                <ArrowRight size={22} />
               </div>
               <h3>
                 One order.
                 <br />
-                One charge. Right?
+                Exactly one charge.
               </h3>
               <p>
-                A lost payment reply turns a retry into another charge. Find the
-                fix—and the flaw still hiding inside it.
+                A gateway commits the payment, then loses its reply. Challenge
+                retries, concurrent requests, and ambiguous identities.
               </p>
-              <div className={styles.choiceFoot}>
-                <span>
-                  <GitBranch size={14} />
-                  Retries & customer identity
-                </span>
-                <strong>Explore incident</strong>
-              </div>
+              <span className={styles.scenarioLink}>
+                Investigate payments <ArrowRight size={16} />
+              </span>
             </Link>
             <Link
               href="/workspace?scenario=cache&start=incident"
-              className={`${styles.incidentChoice} ${styles.cacheChoice}`}
+              className={styles.scenario}
               data-testid="choose-cache"
             >
-              <div className={styles.choiceTop}>
-                <span className={styles.choiceIcon}>
-                  <Layers2 size={25} />
-                </span>
-                <span>CUSTOMER ISOLATION</span>
-                <span className={styles.choicePlus}>+</span>
+              <div className={styles.scenarioTop}>
+                <Layers2 size={23} />
+                <span>PRICE INTEGRITY</span>
+                <ArrowRight size={22} />
               </div>
               <h3>
-                The right product.
+                The right customer.
                 <br />
-                The wrong price.
+                The right price.
               </h3>
               <p>
-                A shared cache quietly crosses customer boundaries. Can the
-                repair keep prices, currencies, and identities apart?
+                A shared cache crosses customer boundaries. Test tenant
+                isolation, currency, product versions, and changing prices.
               </p>
-              <div className={styles.choiceFoot}>
-                <span>
-                  <Fingerprint size={14} />
-                  Cache keys & price changes
-                </span>
-                <strong>Explore incident</strong>
-              </div>
+              <span className={styles.scenarioLink}>
+                Investigate pricing <ArrowRight size={16} />
+              </span>
             </Link>
           </div>
         </section>
+
         <section className={styles.finalSection}>
-          <div className={styles.finalLines} aria-hidden="true">
-            <svg viewBox="0 0 1200 340" preserveAspectRatio="none">
-              {Array.from({ length: 9 }, (_, i) => (
-                <path
-                  key={i}
-                  d={`M-40 ${90 + i * 16}C300 ${400 - i * 20} 700 ${-100 + i * 20} 1240 ${130 + i * 12}`}
-                  fill="none"
-                  stroke="#b1c6f6"
-                  opacity=".45"
-                />
-              ))}
+          <div className={styles.finalBranch} aria-hidden="true">
+            <svg viewBox="0 0 1300 260" fill="none">
+              <path d="M0 130H380C500 130 500 40 620 40H1300M380 130C500 130 500 220 620 220H1300M380 130H880" />
+              <circle cx="880" cy="130" r="5" />
             </svg>
           </div>
-          <div className={styles.finalInner}>
-            <span className={styles.eyebrow}>
-              A REPAIR IS A CLAIM. RECOVERY IS EVIDENCE.
-            </span>
-            <h2>Don’t take its word for it.</h2>
-            <Link
-              href="/workspace?scenario=payments&start=incident"
-              className="ns-btn ns-btn-primary"
-            >
-              <FlaskConical size={18} />
-              Make it prove itself
-            </Link>
-          </div>
+          <p className={styles.eyebrow}>
+            <Check size={15} /> A REPAIR IS A CLAIM. RECOVERY IS EVIDENCE.
+          </p>
+          <h2>Give the fix a harder question.</h2>
+          <Link className="ns-btn ns-btn-primary" href={investigation}>
+            Start Investigation <ArrowRight size={18} />
+          </Link>
+          <p className={styles.scope}>
+            <Terminal size={14} /> Seeded reference execution · Inspectable
+            state · Runnable regression tests
+          </p>
         </section>
       </main>
       <footer className={styles.footer}>
-        <Link href="/" aria-label="Nightshift home">
-          <Brand />
-        </Link>
-        <p>Less guesswork. More good nights.</p>
         <div>
+          <Link href="/" aria-label="Nightshift home">
+            <Brand />
+          </Link>
+          <p>Better evidence. Quieter nights.</p>
+        </div>
+        <div className={styles.footerLinks}>
           <a href="#how-it-works">How it works</a>
           <Link href="/workspace">Workspace</Link>
           <a href="/showcase.mp4" target="_blank" rel="noreferrer">
@@ -321,8 +239,8 @@ export default function Home() {
           <a href="/nightshift-pitch.pdf" target="_blank" rel="noreferrer">
             Project pitch
           </a>
-          <span>© {new Date().getFullYear()} Nightshift</span>
         </div>
+        <span>© {new Date().getFullYear()} NIGHTSHIFT</span>
       </footer>
     </div>
   );

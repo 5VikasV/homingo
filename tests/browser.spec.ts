@@ -97,7 +97,7 @@ test("landing explains the product and opens a real payment incident", async ({
     .click();
   await expect(page.locator("#how-it-works")).toBeVisible();
   await page
-    .getByRole("link", { name: "Break a checkout", exact: true })
+    .getByRole("link", { name: "Start Investigation", exact: true })
     .first()
     .click();
   await expect(page).toHaveURL(/\/workspace/);
@@ -275,7 +275,7 @@ test("phone and tablet layouts retain readable controls without document overflo
   });
   await expectNoPageOverflow(page);
   await page
-    .getByRole("link", { name: "Break a checkout", exact: true })
+    .getByRole("link", { name: "Start Investigation", exact: true })
     .first()
     .click();
   await expect(page.getByTestId("workspace-phase")).toContainText(
@@ -376,7 +376,7 @@ test("reduced motion and unavailable WebGL preserve the full entry flow", async 
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expectCleanCopy(page);
   const launch = page
-    .getByRole("link", { name: "Break a checkout", exact: true })
+    .getByRole("link", { name: "Start Investigation", exact: true })
     .first();
   await launch.focus();
   await page.keyboard.press("Enter");
@@ -446,7 +446,7 @@ test("records the failure-to-regression showcase @showcase", async ({
   );
   await page.waitForTimeout(7000);
   await page
-    .getByRole("link", { name: "Break a checkout", exact: true })
+    .getByRole("link", { name: "Start Investigation", exact: true })
     .first()
     .click();
   await expect(page.getByTestId("workspace-phase")).toContainText(

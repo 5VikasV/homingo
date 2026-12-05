@@ -1,8 +1,7 @@
 import type { ScenarioId } from "../types";
-import { RUNTIME_VERSION } from "../../../public/replay-runtime.mjs";
 import { generateStressSuites } from "./suites";
 import { evaluateWorkload, sha256 } from "./evaluate";
-import { policySource } from "./policies";
+import { runtimeFor } from "./runtime-registry";
 import type {
   CampaignOptions,
   CampaignResult,
@@ -20,6 +19,7 @@ const yieldBrowser = () =>
 export const summarizeResult = ({
   transactions: _transactions,
   evidence: _evidence,
+  trace: _trace,
   ...result
 }: ReplayResult): EvaluationSummary => result;
 
@@ -33,7 +33,8 @@ export async function runCampaignCore(
     suites = generateStressSuites(scenario, seed);
   const cells: StressCell[] = [];
   const maxMs = Math.max(0, Math.min(options.maxMs ?? 5000, 5000));
-  const sourceHash = await sha256(policySource(policy));
+  const runtime = runtimeFor(options.runtimeVersion);
+  const sourceHash = await sha256(runtime.policySource(policy));
   let status: CampaignResult["status"] = "complete";
   for (let index = 0; index < suites.length; index++) {
     if (options.signal?.aborted) {
@@ -45,7 +46,7 @@ export async function runCampaignCore(
       break;
     }
     const suite = suites[index],
-      result = await evaluateWorkload(suite, policy);
+      result = await evaluateWorkload(suite, policy, runtime.version);
     const cell: StressCell = {
       id: suite.id,
       row: Math.floor(index / 8),
@@ -100,7 +101,8 @@ export async function minimizeFailureCore(
     Math.min(options.maxEvaluations ?? 64, 64),
   );
   let evaluations = 0;
-  const original = await evaluateWorkload(suite, policy);
+  const runtime = runtimeFor(options.runtimeVersion);
+  const original = await evaluateWorkload(suite, policy, runtime.version);
   evaluations++;
   const failed = original.checks.find((check) => !check.passed);
   if (!failed)
@@ -118,6 +120,7 @@ export async function minimizeFailureCore(
     const result = await evaluateWorkload(
       { ...suite, requests: next.flat() },
       policy,
+      runtime.version,
     );
     evaluations++;
     if (evaluations % 4 === 0) await yieldBrowser();
@@ -168,7 +171,11 @@ export async function minimizeFailureCore(
   const retainedSuite = { ...suite, requests: units.flat() };
   // Re-run both policies against EXACTLY the retained fixture; no state is reset differently.
   const before = reduced;
-  const after = await evaluateWorkload(retainedSuite, repairPolicy);
+  const after = await evaluateWorkload(
+    retainedSuite,
+    repairPolicy,
+    runtime.version,
+  );
   evaluations++;
   if (options.signal?.aborted)
     throw new DOMException("Reduction cancelled.", "AbortError");
@@ -192,6 +199,6 @@ export async function minimizeFailureCore(
     repairPolicy,
     before,
     after,
-    runtimeVersion: RUNTIME_VERSION,
+    runtimeVersion: runtime.version,
   };
 }

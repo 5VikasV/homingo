@@ -30,9 +30,15 @@ import {
   type ConnectedStep,
   type InvestigationResearch,
 } from "@/lib/connected/types";
-import { createRegressionArtifact, RUNTIME_VERSION } from "@/lib/verification";
+import {
+  createRegressionArtifact,
+  RUNTIME_VERSION,
+  supportsRuntime,
+} from "@/lib/verification";
 import type { CampaignResult, ReplayResult } from "@/lib/verification/types";
 import Dialog from "./dialog";
+import ExecutionInspector from "./execution-inspector";
+import { RecordedExploration } from "./execution-lab";
 import styles from "./connected-investigation.module.css";
 
 const stepNames: Record<ConnectedStep, string> = {
@@ -175,7 +181,8 @@ export function hasCompleteConnectedProof(run: ConnectedInvestigation) {
     run.status === "completed" &&
     run.stage === "complete" &&
     run.orchestration === "n8n-cloud" &&
-    run.runtimeVersion === RUNTIME_VERSION &&
+    supportsRuntime(run.runtimeVersion) &&
+    (!run.proofValidation || run.proofValidation.status === "verified") &&
     validResearch(run.research) &&
     run.incident &&
     run.incident.scenario === run.scenario &&
@@ -214,7 +221,23 @@ export function hasCompleteConnectedProof(run: ConnectedInvestigation) {
       run,
       verification?.sourceHash ?? "",
       true,
-    ),
+    ) &&
+    (!run.explorationVersion ||
+      (run.candidateExploration?.status === "complete" &&
+        run.strengthenedExploration?.status === "complete" &&
+        run.strengthenedExploration.runtimeVersion === run.runtimeVersion &&
+        run.strengthenedExploration.scenario === run.scenario &&
+        run.strengthenedExploration.seed === run.seed &&
+        run.strengthenedExploration.completed ===
+          run.strengthenedExploration.total &&
+        run.strengthenedExploration.branches.length ===
+          run.strengthenedExploration.total &&
+        run.strengthenedExploration.total > 0 &&
+        run.strengthenedExploration.branches.every(
+          (branch) =>
+            branch.result.passed &&
+            branch.result.checks.every((check) => check.passed),
+        ))),
   );
 }
 function download(filename: string, content: string, mime: string) {
@@ -374,6 +397,60 @@ function Campaign({ run }: { run: ConnectedInvestigation }) {
           inspect it.
         </p>
       )}
+      {cell && (
+        <ExecutionInspector
+          suite={cell.suite}
+          mode="baseline"
+          initialPolicy={view}
+          expectedSourceHash={cell.result.sourceHash}
+          expectedPolicyId={cell.result.policyId}
+          runtimeVersion={run.runtimeVersion}
+        />
+      )}
+    </section>
+  );
+}
+
+function GeneratedCampaign({ run }: { run: ConnectedInvestigation }) {
+  const [view, setView] = useState<"candidate" | "strengthened">(
+    "strengthened",
+  );
+  const result =
+    view === "candidate"
+      ? run.candidateExploration
+      : run.strengthenedExploration;
+  return (
+    <section className={styles.generatedHeading}>
+      <span className={styles.eyebrow}>
+        SERVER-EXECUTED ADVERSARIAL EXPLORATION
+      </span>
+      <h3>The schedules the first fix missed.</h3>
+      <p>
+        {result?.completed ?? 0} generated conditions executed with explicit
+        arrivals, network faults and event delivery. Each path retains its own
+        seed and configuration.
+      </p>
+      <div
+        className={styles.policySwitch}
+        role="group"
+        aria-label="Connected generated exploration policy"
+      >
+        <button
+          aria-pressed={view === "candidate"}
+          disabled={!run.candidateExploration}
+          onClick={() => setView("candidate")}
+        >
+          Initial repair
+        </button>
+        <button
+          aria-pressed={view === "strengthened"}
+          disabled={!run.strengthenedExploration}
+          onClick={() => setView("strengthened")}
+        >
+          Stronger repair
+        </button>
+      </div>
+      {result && <RecordedExploration key={result.id} result={result} />}
     </section>
   );
 }
@@ -828,8 +905,18 @@ export default function ConnectedInvestigationPanel({
             </dl>
           </div>
           {research && <Research research={research} />}
+          {run.proofValidation &&
+            (!run.proofValidation.current ||
+              run.proofValidation.status !== "verified") && (
+              <p className={styles.archivedScope}>
+                {run.proofValidation.detail}
+              </p>
+            )}
           {(run.candidateCampaign || run.strengthenedCampaign) && (
             <Campaign run={run} />
+          )}
+          {(run.candidateExploration || run.strengthenedExploration) && (
+            <GeneratedCampaign run={run} />
           )}
           {run.witness && (
             <section className={styles.retained}>

@@ -1,0 +1,1267 @@
+.page {
+  --ink: #eeede7;
+  --text: #b5b9b5;
+  --muted: #858e87;
+  --accent: #a7c69d;
+  --line: #2a302d;
+  --paper: #0b0e11;
+  --surface: #111619;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+}
+.header {
+  height: 100px;
+  max-width: 1440px;
+  padding: 0 64px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 35px;
+  border-bottom: 1px solid var(--line);
+}
+.header nav {
+  display: flex;
+  gap: 32px;
+  font-size: 14px;
+  color: #b9beb8;
+}
+.header a:hover {
+  color: #d1e5c8;
+}
+.headerAction {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  font-size: 14px;
+  border: 1px solid #525c51;
+  padding: 10px 16px;
+  border-radius: 4px;
+}
+.hero {
+  min-height: 745px;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  isolation: isolate;
+}
+.heroInner {
+  max-width: 1440px;
+  margin: auto;
+  padding: 68px 64px 128px;
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+.heroInner a {
+  pointer-events: auto;
+}
+.heroGlow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 83% 74%, #a7c69d0a, transparent 52%);
+  z-index: -1;
+}
+.eyebrow {
+  font:
+    11px/1.5 Consolas,
+    "Liberation Mono",
+    monospace;
+  letter-spacing: 1.8px;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.signal {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  background: var(--accent);
+  box-shadow: 0 0 9px #a7c69d44;
+}
+.hero h1 {
+  font-size: clamp(52px, 6.2vw, 94px);
+  line-height: 1.12;
+  letter-spacing: -5.4px;
+  font-weight: 450;
+  margin-top: 26px;
+  white-space: nowrap;
+}
+.hero h1 > span {
+  color: var(--accent);
+}
+.heroBody {
+  margin-top: 38px;
+  max-width: 590px;
+}
+.heroDescription {
+  font-size: 18px;
+  line-height: 1.8;
+  color: #b9c0b9;
+  max-width: 540px;
+}
+.heroActions {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  margin-top: 32px;
+}
+.page :global(.ns-btn-primary) {
+  background: #b8d5ab;
+  color: #11190e;
+  border-radius: 4px;
+  box-shadow: none;
+  font-weight: 700;
+}
+.page :global(.ns-btn-primary):hover {
+  background: #cce5bf;
+  transform: translateY(-2px);
+}
+.secondaryAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: #d3d9ce;
+  white-space: nowrap;
+}
+.secondaryAction:hover {
+  color: #cce5bf;
+}
+.heroNote {
+  font-size: 12px;
+  color: #79857b;
+  margin-top: 24px;
+}
+.heroFoot {
+  position: absolute;
+  bottom: 25px;
+  left: 64px;
+  right: 64px;
+  max-width: 1312px;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font:
+    10px/1.5 Consolas,
+    monospace;
+  letter-spacing: 1.1px;
+  color: #889589;
+  gap: 20px;
+  z-index: 3;
+}
+.heroFoot > span,
+.heroFoot > a {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.heroFoot > a {
+  font-size: 9px;
+  color: #b3beb0;
+}
+.landscape {
+  position: absolute;
+  width: min(840px, 72vw);
+  height: auto;
+  aspect-ratio: 5/3;
+  right: -2%;
+  top: 205px;
+  z-index: 1;
+  pointer-events: none;
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 19%,
+    #000 94%,
+    transparent 100%
+  );
+}
+.landscape > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.originPath {
+  stroke: #a7c69d;
+  stroke-width: 1;
+}
+.successPath {
+  color: #789675;
+}
+.failedPath {
+  color: #f2b65d;
+}
+.pathBase {
+  stroke: currentColor;
+  opacity: 0.32;
+  stroke-width: 1;
+}
+.failedPath .pathBase {
+  opacity: 0.75;
+}
+.pathPulse {
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-dasharray: 80 920;
+  stroke-dashoffset: 1000;
+  animation: execution 9s linear infinite;
+  filter: drop-shadow(0 0 3px currentColor);
+  opacity: 0.8;
+}
+.failureHalo {
+  fill: #f2b65d0d;
+  stroke: #f2b65d33;
+  stroke-width: 1;
+}
+.failureDot {
+  fill: #f2b65d;
+}
+.pathAnnotation {
+  position: absolute;
+  transform: translate(-100%, 12px);
+  text-align: right;
+  color: #f2b65d;
+  max-width: 250px;
+  white-space: nowrap;
+}
+.pathAnnotation span {
+  display: block;
+  font:
+    8px/1.6 Consolas,
+    monospace;
+  letter-spacing: 1.2px;
+  opacity: 0.6;
+}
+.pathAnnotation strong {
+  display: block;
+  font-size: 10px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+.landscapeKey {
+  position: absolute;
+  bottom: 2%;
+  right: 16%;
+  font:
+    8px Consolas,
+    monospace;
+  color: #71836f;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.landscapeKey > span {
+  width: 4px;
+  height: 4px;
+  background: #a7c69d;
+}
+.landscapeKey b {
+  font-weight: 400;
+  margin-left: 15px;
+  color: #a4b09e;
+}
+@keyframes execution {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.approach,
+.howSection,
+.scenarios {
+  padding: 44px 64px 78px;
+  max-width: 1440px;
+  margin: auto;
+}
+.sectionIndex {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  font:
+    10px/1.6 Consolas,
+    monospace;
+  color: #879488;
+  letter-spacing: 1.2px;
+  margin-bottom: 60px;
+}
+.sectionIndex > span:last-child {
+  color: #59665c;
+  font-size: 9px;
+}
+.differenceGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 90px;
+  align-items: center;
+}
+.differenceCopy h2,
+.sectionHeading h2 {
+  font-size: clamp(30px, 3.1vw, 45px);
+  line-height: 1.2;
+  letter-spacing: -1.7px;
+  font-weight: 450;
+  margin-bottom: 25px;
+}
+.differenceCopy h2 span,
+.sectionHeading h2 span {
+  color: #8a9b88;
+}
+.differenceCopy > p {
+  font-size: 15px;
+  color: #a2ada2;
+  line-height: 1.85;
+  max-width: 480px;
+}
+.differenceCopy > p + p {
+  margin-top: 18px;
+}
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 27px;
+  font-size: 13px;
+  color: #c3d9b8;
+  margin-top: 30px;
+}
+.textLink:hover {
+  gap: 34px;
+}
+.principles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--line);
+  margin-top: 70px;
+  padding-top: 28px;
+  gap: 48px;
+}
+.principles > div {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  column-gap: 16px;
+}
+.principles span {
+  font:
+    11px/1.8 Consolas,
+    monospace;
+  color: #6b8265;
+}
+.principles strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.principles p {
+  grid-column: 2;
+  font-size: 13px;
+  color: #849184;
+  margin-top: 10px;
+  line-height: 1.8;
+  max-width: 280px;
+}
+.stressPreview {
+  border: 1px solid #303b30;
+  background: #101613;
+  font-size: 12px;
+  position: relative;
+  border-radius: 4px;
+}
+.stressPreviewTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px;
+  border-bottom: 1px solid #293329;
+  font:
+    9px/1.6 Consolas,
+    monospace;
+  letter-spacing: 1px;
+}
+.stressPreviewTop > span:first-child {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: #b3c1ad;
+}
+.ordinaryPass {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #a7c69d;
+  font-size: 8px;
+  letter-spacing: 0;
+}
+.previewMatrix {
+  padding: 26px 20px;
+}
+.previewMatrixRow {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 12px;
+  align-items: center;
+  margin: 12px 0;
+}
+.previewMatrixRow > span {
+  font-size: 10px;
+  color: #869483;
+}
+.previewMatrixRow > div {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+}
+.previewCell {
+  height: 23px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #34412f;
+  border-radius: 2px;
+  background: #182017;
+  padding: 0;
+  color: #89a578;
+}
+.previewCell:hover {
+  border-color: #b5cba6;
+}
+.previewCell.previewFail {
+  background: #32271a;
+  color: #f2b65d;
+  border-color: #66502c;
+}
+.previewCell.previewSelected {
+  outline: 1px solid #f2b65d;
+  outline-offset: 3px;
+}
+.previewResult {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-top: 1px solid #293329;
+  margin: 0 20px;
+  padding: 18px 0;
+}
+.previewResultIcon {
+  color: #f2b65d;
+}
+.previewResult strong {
+  font-size: 11px;
+  font-weight: 600;
+}
+.previewResult p {
+  font-size: 10px;
+  color: #82917d;
+  margin-top: 4px;
+}
+.previewLink {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #293329;
+  padding: 13px 20px;
+  color: #b3c3a9;
+  font-size: 11px;
+}
+.previewLink:hover {
+  background: #192117;
+}
+.howSection {
+  border-top: 1px solid var(--line);
+  padding-bottom: 92px;
+}
+.sectionHeading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 80px;
+  margin-bottom: 42px;
+}
+.sectionHeading h2 {
+  margin: 0;
+}
+.sectionHeading > p {
+  max-width: 440px;
+  font-size: 14px;
+  color: #929e91;
+  line-height: 1.85;
+}
+.howContent {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 75px;
+}
+.howSteps {
+  border-top: 1px solid var(--line);
+}
+.howSteps > button {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  padding: 20px 0;
+  min-height: 94px;
+  color: #7e8a7d;
+}
+.howSteps > button:hover {
+  color: #c2cebb;
+}
+.howSteps > button > div {
+  flex: 1;
+}
+.howSteps strong {
+  font-size: 15px;
+  font-weight: 550;
+  display: block;
+}
+.howSteps p {
+  font-size: 12px;
+  margin-top: 4px;
+  line-height: 1.7;
+  max-width: 380px;
+}
+.howSteps > button.howStepActive {
+  color: #cbdac3;
+}
+.stepSymbol {
+  width: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.stepEnd {
+  font:
+    16px Consolas,
+    monospace;
+  margin-left: 10px;
+}
+.howVisual {
+  position: relative;
+  min-height: 495px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #101513;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px;
+}
+.howVisualGrid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(#72826925 0.7px, transparent 0.7px);
+  background-size: 19px 19px;
+  mask-image: linear-gradient(#000, transparent 80%);
+  pointer-events: none;
+}
+.howVisualTop {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  font:
+    9px Consolas,
+    monospace;
+  letter-spacing: 1.1px;
+  color: #7a8e72;
+}
+.loopGraphic {
+  width: 310px;
+  height: 240px;
+  margin: 15px auto 0;
+  position: relative;
+}
+.loopGraphic > svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.loopCenter {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: calc(50% - 31px);
+  left: calc(50% - 31px);
+  width: 62px;
+  height: 62px;
+  color: #b7cdaa;
+  background: #182016;
+  border: 1px solid #36432e;
+  border-radius: 8px;
+}
+.loopPoint {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  background: #182016;
+  color: #78936d;
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  border: 1px solid #33412d;
+}
+.loopPointOne {
+  left: 17%;
+  top: 40%;
+}
+.loopPointTwo {
+  left: 68%;
+  top: 24%;
+}
+.loopPointThree {
+  left: 61%;
+  top: 64%;
+}
+.loopSignal {
+  animation: orbit 12s linear infinite;
+}
+@keyframes orbit {
+  to {
+    stroke-dashoffset: -600;
+  }
+}
+.howVisualCaption {
+  text-align: center;
+  position: relative;
+}
+.howVisualCaption > span {
+  font:
+    8px Consolas,
+    monospace;
+  letter-spacing: 1.4px;
+  color: #7e9477;
+}
+.howVisualCaption h3 {
+  font-size: 22px;
+  font-weight: 450;
+  line-height: 1.3;
+  letter-spacing: -0.6px;
+  max-width: 350px;
+  margin: 13px auto;
+}
+.howVisualCaption p {
+  font-size: 12px;
+  color: #899782;
+  max-width: 340px;
+  margin: auto;
+  line-height: 1.8;
+}
+.howProgress {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 22px;
+}
+.howProgress > span {
+  width: 20px;
+  height: 2px;
+  background: #303b2d;
+}
+.howProgress > span.progressActive {
+  background: #a7c69d;
+}
+.scenarios {
+  border-top: 1px solid var(--line);
+  padding-bottom: 90px;
+}
+.scenarioGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.scenario {
+  padding: 30px 45px 35px 0;
+  transition: background 0.2s;
+}
+.scenario + .scenario {
+  border-left: 1px solid var(--line);
+  padding-left: 45px;
+  padding-right: 0;
+}
+.scenario:hover {
+  background: #a7c69d03;
+}
+.scenarioTop {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  color: #9bb190;
+}
+.scenarioTop > span {
+  flex: 1;
+  font:
+    10px Consolas,
+    monospace;
+  letter-spacing: 1.3px;
+}
+.scenarioTop > svg:last-child {
+  opacity: 0.5;
+}
+.scenario h3 {
+  font-size: 36px;
+  font-weight: 450;
+  letter-spacing: -1.5px;
+  line-height: 1.2;
+  margin-top: 28px;
+}
+.scenario > p {
+  color: #8e9c89;
+  font-size: 14px;
+  line-height: 1.85;
+  margin-top: 20px;
+  max-width: 440px;
+}
+.scenarioLink {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  color: #b6cfa9;
+  font-size: 12px;
+  margin-top: 28px;
+}
+.finalSection {
+  padding: 95px 30px 80px;
+  text-align: center;
+  border-top: 1px solid var(--line);
+  position: relative;
+  isolation: isolate;
+}
+.finalSection > .eyebrow {
+  justify-content: center;
+  font-size: 9px;
+}
+.finalSection h2 {
+  font-size: clamp(28px, 4vw, 54px);
+  letter-spacing: -2px;
+  line-height: 1.25;
+  font-weight: 450;
+  margin: 23px 0 30px;
+}
+.finalBranch {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  opacity: 0.15;
+  mask-image: linear-gradient(
+    90deg,
+    #000,
+    transparent 30%,
+    transparent 70%,
+    #000
+  );
+}
+.finalBranch > svg {
+  width: 100%;
+  height: 100%;
+  stroke: #9bb190;
+  stroke-width: 1;
+}
+.finalBranch circle {
+  fill: #f2b65d;
+  stroke: #f2b65d;
+}
+.scope {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  color: #6a7b65;
+  margin-top: 32px;
+}
+.footer {
+  padding: 45px 64px;
+  max-width: 1440px;
+  margin: auto;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 35px;
+  align-items: start;
+}
+.footer p {
+  color: #6e7d69;
+  font-size: 12px;
+  margin-top: 14px;
+}
+.footerLinks {
+  display: flex;
+  gap: 26px;
+  font-size: 11px;
+  color: #9fac97;
+  padding-top: 6px;
+}
+.footer > span {
+  grid-column: 1/-1;
+  font:
+    9px Consolas,
+    monospace;
+  letter-spacing: 1px;
+  color: #53614f;
+}
+@media (min-width: 1600px) {
+  .landscape {
+    right: calc((100vw - 1500px) / 2 - 40px);
+  }
+}
+@media (max-width: 1100px) {
+  .header {
+    padding: 0 34px;
+    height: 85px;
+  }
+  .heroInner {
+    padding: 64px 34px 150px;
+  }
+  .hero h1 {
+    letter-spacing: -3.7px;
+  }
+  .heroDescription {
+    max-width: 460px;
+    font-size: 16px;
+  }
+  .heroBody {
+    max-width: 500px;
+  }
+  .heroFoot {
+    left: 34px;
+    right: 34px;
+  }
+  .heroActions {
+    gap: 20px;
+  }
+  .landscape {
+    right: -18%;
+    top: 240px;
+    width: 82vw;
+  }
+  .hero {
+    min-height: 715px;
+  }
+  .approach,
+  .howSection,
+  .scenarios {
+    padding-left: 34px;
+    padding-right: 34px;
+  }
+  .differenceGrid {
+    gap: 40px;
+  }
+  .previewMatrixRow {
+    grid-template-columns: 110px 1fr;
+    gap: 6px;
+  }
+  .previewMatrixRow > span {
+    font-size: 9px;
+  }
+  .previewMatrixRow > div {
+    gap: 4px;
+  }
+  .stressPreviewTop {
+    padding: 15px 14px;
+  }
+  .stressPreviewTop > span:first-child {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+  .previewMatrix {
+    padding: 20px 14px;
+  }
+  .previewCell {
+    height: 20px;
+  }
+  .sectionHeading {
+    gap: 40px;
+  }
+  .sectionHeading > p {
+    max-width: 350px;
+  }
+  .howContent {
+    gap: 40px;
+  }
+  .footer {
+    padding-left: 34px;
+    padding-right: 34px;
+  }
+  .footerLinks {
+    gap: 15px;
+  }
+  .sectionIndex {
+    font-size: 9px;
+  }
+  .sectionIndex > span:last-child {
+    font-size: 8px;
+  }
+  .principles {
+    gap: 24px;
+  }
+  .principles > div {
+    column-gap: 9px;
+  }
+  .principles strong {
+    font-size: 13px;
+  }
+  .heroNote {
+    max-width: 310px;
+  }
+  .howVisual {
+    padding: 20px 15px;
+  }
+}
+@media (max-width: 760px) {
+  .header {
+    height: 78px;
+    padding: 0 22px;
+  }
+  .header nav {
+    display: none;
+  }
+  .headerAction {
+    font-size: 11px;
+    gap: 12px;
+    padding: 9px 12px;
+  }
+  .heroInner {
+    padding: 48px 22px 230px;
+  }
+  .hero h1 {
+    font-size: clamp(36px, 7.1vw, 54px);
+    line-height: 1.2;
+    letter-spacing: -2.3px;
+    white-space: normal;
+    margin-top: 23px;
+  }
+  .hero h1 > span {
+    display: block;
+    max-width: 620px;
+    margin-top: -0.05em;
+  }
+  .hero h1 > br {
+    display: none;
+  }
+  .hero .eyebrow {
+    font-size: 8px;
+    letter-spacing: 1.4px;
+  }
+  .heroBody {
+    margin-top: 25px;
+    max-width: 100%;
+  }
+  .heroDescription {
+    max-width: 480px;
+    font-size: 14px;
+    line-height: 1.9;
+  }
+  .heroActions {
+    margin-top: 28px;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .heroActions :global(.ns-btn) {
+    font-size: 12px;
+    min-height: 46px;
+    padding: 12px 17px;
+    gap: 12px;
+  }
+  .secondaryAction {
+    font-size: 12px;
+    gap: 7px;
+  }
+  .heroNote {
+    font-size: 10px;
+    max-width: none;
+    margin-top: 20px;
+  }
+  .hero {
+    min-height: 710px;
+  }
+  .landscape {
+    top: auto;
+    bottom: 60px;
+    right: -6%;
+    width: 95vw;
+    max-width: 720px;
+    opacity: 0.9;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 15%,
+      #000 94%,
+      transparent
+    );
+  }
+  .pathAnnotation strong {
+    font-size: 9px;
+  }
+  .pathAnnotation span {
+    font-size: 7px;
+  }
+  .landscapeKey {
+    font-size: 6px;
+    right: 15%;
+    bottom: 0;
+  }
+  .heroFoot {
+    left: 22px;
+    right: 22px;
+    bottom: 21px;
+    font-size: 7px;
+    letter-spacing: 0.4px;
+  }
+  .heroFoot > a {
+    font-size: 7px;
+  }
+  .heroFoot > span {
+    max-width: 200px;
+    gap: 8px;
+  }
+  .heroFoot > a {
+    gap: 6px;
+  }
+  .approach,
+  .howSection,
+  .scenarios {
+    padding: 30px 22px 48px;
+  }
+  .sectionIndex {
+    margin-bottom: 32px;
+    font-size: 8px;
+    letter-spacing: 0.8px;
+  }
+  .sectionIndex > span:last-child {
+    display: none;
+  }
+  .differenceGrid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .differenceCopy h2,
+  .sectionHeading h2 {
+    font-size: 32px;
+    letter-spacing: -1.3px;
+  }
+  .differenceCopy > p {
+    font-size: 13px;
+    max-width: 560px;
+  }
+  .textLink {
+    font-size: 12px;
+    margin-top: 24px;
+  }
+  .stressPreview {
+    max-width: 600px;
+    width: 100%;
+    margin: auto;
+  }
+  .stressPreviewTop {
+    padding: 15px 14px;
+  }
+  .stressPreviewTop > span:first-child {
+    font-size: 9px;
+  }
+  .ordinaryPass {
+    font-size: 8px;
+  }
+  .previewMatrixRow {
+    grid-template-columns: 125px 1fr;
+    gap: 10px;
+  }
+  .previewMatrixRow > div {
+    gap: 5px;
+  }
+  .previewCell {
+    height: 24px;
+  }
+  .previewMatrixRow > span {
+    font-size: 10px;
+  }
+  .previewResult {
+    margin: 0 14px;
+  }
+  .previewResult strong {
+    font-size: 10px;
+  }
+  .previewLink {
+    font-size: 10px;
+    padding: 13px 14px;
+  }
+  .principles {
+    margin-top: 38px;
+    padding-top: 0;
+    display: block;
+  }
+  .principles > div {
+    border-bottom: 1px solid var(--line);
+    padding: 20px 0;
+  }
+  .principles strong {
+    font-size: 14px;
+  }
+  .principles p {
+    max-width: none;
+    font-size: 12px;
+    margin-top: 5px;
+  }
+  .sectionHeading {
+    display: block;
+    margin-bottom: 30px;
+  }
+  .sectionHeading > p {
+    max-width: 520px;
+    margin-top: 22px;
+    font-size: 13px;
+  }
+  .howContent {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+  .howSteps > button {
+    padding: 16px 0;
+    min-height: 82px;
+  }
+  .howSteps p {
+    font-size: 11px;
+    max-width: 500px;
+  }
+  .howSteps strong {
+    font-size: 14px;
+  }
+  .howVisual {
+    min-height: 440px;
+    max-width: 600px;
+    width: 100%;
+    margin: auto;
+    padding: 20px;
+  }
+  .loopGraphic {
+    height: 210px;
+    width: 280px;
+    margin-top: 0;
+  }
+  .howVisualCaption h3 {
+    font-size: 21px;
+  }
+  .scenarioGrid {
+    grid-template-columns: 1fr;
+  }
+  .scenario,
+  .scenario + .scenario {
+    padding: 25px 0 30px;
+    border-left: 0;
+  }
+  .scenario + .scenario {
+    border-top: 1px solid var(--line);
+  }
+  .scenario h3 {
+    font-size: 33px;
+    margin-top: 22px;
+  }
+  .scenario > p {
+    font-size: 13px;
+  }
+  .scenarioTop > span {
+    font-size: 9px;
+  }
+  .scenarioTop > svg:last-child {
+    width: 18px;
+  }
+  .scenarioLink {
+    font-size: 12px;
+  }
+  .finalSection {
+    padding: 58px 22px;
+  }
+  .finalSection > .eyebrow {
+    font-size: 7px;
+    letter-spacing: 1px;
+    gap: 7px;
+  }
+  .finalSection h2 {
+    font-size: 34px;
+    letter-spacing: -1.6px;
+    max-width: 440px;
+    margin: 24px auto;
+  }
+  .finalSection :global(.ns-btn) {
+    font-size: 13px;
+  }
+  .scope {
+    font-size: 8px;
+    max-width: 300px;
+    margin: 26px auto 0;
+    line-height: 1.8;
+    align-items: flex-start;
+  }
+  .scope > svg {
+    margin-top: 2px;
+    display: none;
+  }
+  .footer {
+    padding: 30px 22px;
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+  .footerLinks {
+    flex-wrap: wrap;
+    gap: 16px 22px;
+    font-size: 11px;
+  }
+  .footer p {
+    font-size: 11px;
+  }
+  .footer > span {
+    font-size: 8px;
+  }
+}
+@media (max-width: 390px) {
+  .heroActions {
+    gap: 16px;
+  }
+  .heroActions :global(.ns-btn) {
+    font-size: 11px;
+    padding: 12px 13px;
+  }
+  .secondaryAction {
+    font-size: 11px;
+  }
+  .header :global(.ns-brand) {
+    font-size: 20px;
+  }
+  .headerAction {
+    font-size: 10px;
+  }
+  .headerAction > svg {
+    display: none;
+  }
+  .hero h1 {
+    font-size: 36px;
+  }
+  .previewMatrixRow {
+    grid-template-columns: 110px 1fr;
+  }
+  .previewMatrixRow > span {
+    font-size: 9px;
+  }
+  .previewMatrixRow > div {
+    gap: 3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pathPulse,
+  .loopSignal {
+    animation: none;
+  }
+  .pathPulse {
+    opacity: 0;
+  }
+}

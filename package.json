@@ -14,6 +14,7 @@
     "preview": "next start --hostname 0.0.0.0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "check:adversarial": "node --import tsx scripts/verify-adversarial.ts",
     "test:browser": "playwright test",
     "smoke:live": "node --import tsx scripts/smoke-live.ts",
     "setup:connected": "tsx scripts/setup-connected.ts"

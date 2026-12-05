@@ -1,5 +1,7 @@
 import type { ScenarioId } from "../types";
 import { runCampaignCore, minimizeFailureCore } from "./campaign-core";
+import { runDiscoveryCore, generateDiscoverySuites } from "./discovery";
+import { RUNTIME_VERSION } from "../../../public/replay-runtime.mjs";
 import { sha256 } from "./evaluate";
 import { policySource } from "./policies";
 import type {
@@ -10,27 +12,38 @@ import type {
   ReductionOptions,
   StressCell,
   WorkloadSuite,
+  ExecutionBranch,
+  ExplorationOptions,
+  ExplorationResult,
 } from "./types";
 
 type WorkerResponse =
-  | { type: "progress"; cell: StressCell; completed: number; total: number }
-  | { type: "result"; result: CampaignResult | FailureWitness }
+  | {
+      type: "progress";
+      cell: StressCell | ExecutionBranch;
+      completed: number;
+      total: number;
+    }
+  | {
+      type: "result";
+      result: CampaignResult | FailureWitness | ExplorationResult;
+    }
   | { type: "error"; message: string; name: string };
 
-function workerJob<T>(
+function workerJob<T, P extends StressCell | ExecutionBranch = StressCell>(
   payload: unknown,
   signal?: AbortSignal,
-  onProgress?: CampaignOptions["onProgress"],
+  onProgress?: (cell: P, completed: number, total: number) => void,
   maxMs = 5000,
   interrupted?: (
     status: "cancelled" | "budget-exceeded",
-    cells: StressCell[],
+    cells: P[],
     durationMs: number,
   ) => Promise<T>,
 ): Promise<T> {
   return new Promise((resolve, reject) => {
     const started = performance.now();
-    const cells: StressCell[] = [];
+    const cells: P[] = [];
     let settled = false;
     const worker = new Worker(
       new URL("../../workers/verification.worker.ts", import.meta.url),
@@ -69,9 +82,9 @@ function workerJob<T>(
     worker.onmessage = ({ data }: MessageEvent<WorkerResponse>) => {
       if (settled) return;
       if (data.type === "progress") {
-        cells.push(data.cell);
+        cells.push(data.cell as P);
         try {
-          onProgress?.(data.cell, data.completed, data.total);
+          onProgress?.(data.cell as P, data.completed, data.total);
         } catch (error) {
           settled = true;
           cleanup();
@@ -116,7 +129,14 @@ export async function runCampaign(
     !options.signal?.aborted
   ) {
     return workerJob<CampaignResult>(
-      { type: "campaign", scenario, seed, policy, maxMs: options.maxMs },
+      {
+        type: "campaign",
+        scenario,
+        seed,
+        policy,
+        maxMs: options.maxMs,
+        runtimeVersion: options.runtimeVersion,
+      },
       options.signal,
       options.onProgress,
       options.maxMs ?? 5000,
@@ -157,9 +177,57 @@ export async function minimizeFailure(
         policy,
         repairPolicy,
         maxEvaluations: options.maxEvaluations,
+        runtimeVersion: options.runtimeVersion,
       },
       options.signal,
     );
   }
   return minimizeFailureCore(suite, policy, repairPolicy, options);
+}
+
+export async function runDiscovery(
+  scenario: ScenarioId,
+  seed: number,
+  policy: PolicySpec,
+  options: ExplorationOptions = {},
+): Promise<ExplorationResult> {
+  const total = generateDiscoverySuites(scenario, seed, options).length;
+  if (
+    typeof window !== "undefined" &&
+    typeof Worker !== "undefined" &&
+    !options.signal?.aborted
+  ) {
+    return workerJob<ExplorationResult, ExecutionBranch>(
+      {
+        type: "discover",
+        scenario,
+        seed,
+        policy,
+        maxMs: options.maxMs,
+        branchCount: total,
+      },
+      options.signal,
+      options.onProgress,
+      options.maxMs ?? 5000,
+      async (status, branches, durationMs) => {
+        const sourceHash =
+          branches[0]?.result.sourceHash ??
+          (await sha256(policySource(policy)));
+        return {
+          id: `exploration-${scenario}-${seed}-${policy.id}-${sourceHash.slice(0, 10)}`,
+          scenario,
+          seed,
+          policyId: policy.id,
+          sourceHash,
+          runtimeVersion: RUNTIME_VERSION,
+          branches,
+          completed: branches.length,
+          total,
+          status,
+          durationMs: Number(durationMs.toFixed(3)),
+        };
+      },
+    );
+  }
+  return runDiscoveryCore(scenario, seed, policy, options);
 }

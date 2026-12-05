@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, Fingerprint, ScanLine, X } from "lucide-react";
 import type { CampaignResult } from "@/lib/verification/types";
-import styles from "./landing.module.css";
+import styles from "./nightshift-home.module.css";
 export default function StressPreview() {
   const [ordinary, setOrdinary] = useState<boolean | null>(null);
   const [failed, setFailed] = useState(false);

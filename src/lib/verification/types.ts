@@ -13,6 +13,10 @@ export interface PolicySpec {
   timeoutMs: number;
   namespace: string;
   cacheEnabled: boolean;
+  executionPolicy?: {
+    deduplicateEvents: boolean;
+    monotonicVersions: boolean;
+  };
 }
 export interface ReplayRequest {
   id: string;
@@ -32,6 +36,68 @@ export interface CatalogRecord {
   version: number;
   amount: number;
 }
+export interface ExecutionConfiguration {
+  version: 1;
+  schedulerSeed: number;
+  arrivals: { requestId: string; atMs: number }[];
+  network: {
+    requestId: string;
+    attempt: number;
+    delayMs: number;
+    dropAck: boolean;
+  }[];
+  webhooks: {
+    id: string;
+    requestId: string;
+    atMs: number;
+    sequence: number;
+    status: "authorized" | "settled";
+    duplicateOf?: string;
+  }[];
+  maxEvents: number;
+}
+export interface ExecutionState {
+  ledger: {
+    id: string;
+    tenant: string;
+    orderId: string;
+    amount: number;
+    currency: string;
+    key: string;
+  }[];
+  cache: { key: string; record: CatalogRecord }[];
+  catalog: CatalogRecord[];
+  orders: {
+    id: string;
+    tenant: string;
+    orderId?: string;
+    status: string;
+    version: number;
+    fulfillments: number;
+    chargeId?: string;
+  }[];
+}
+export interface ExecutionEvent {
+  id: string;
+  index: number;
+  atMs: number;
+  kind: string;
+  label: string;
+  requestId?: string;
+  operationId?: string;
+  attempt?: number;
+  request?: ReplayRequest;
+  response?: { status: number; body: Record<string, unknown> };
+  state: ExecutionState;
+  violatedInvariantIds: string[];
+}
+export interface ExecutionTrace {
+  version: 1;
+  runtimeVersion: string;
+  events: ExecutionEvent[];
+  firstViolationEventId?: string;
+  complete: boolean;
+}
 export interface WorkloadSuite {
   id: string;
   scenario: ScenarioId;
@@ -45,6 +111,7 @@ export interface WorkloadSuite {
     warmCache: { key: string; record: CatalogRecord }[];
   };
   faults: Record<string, { lostAcks: number; slowAckMs: number }>;
+  execution?: ExecutionConfiguration;
 }
 export interface ReplayResult {
   scenario: ScenarioId;
@@ -66,8 +133,43 @@ export interface ReplayResult {
   totalCharges: number;
   durationMs: number;
   clock: "modeled";
+  trace?: ExecutionTrace;
 }
-export type EvaluationSummary = Omit<ReplayResult, "transactions" | "evidence">;
+export type EvaluationSummary = Omit<
+  ReplayResult,
+  "transactions" | "evidence" | "trace"
+>;
+export interface ExecutionBranch {
+  id: string;
+  parentId?: string;
+  branchPoint: string;
+  depth: number;
+  suite: WorkloadSuite;
+  result: EvaluationSummary;
+}
+export interface ExplorationResult {
+  id: string;
+  scenario: ScenarioId;
+  seed: number;
+  policyId: PolicyId;
+  sourceHash: string;
+  runtimeVersion: string;
+  branches: ExecutionBranch[];
+  completed: number;
+  total: number;
+  status: "complete" | "cancelled" | "budget-exceeded";
+  durationMs: number;
+}
+export interface ExplorationOptions {
+  branchCount?: number;
+  signal?: AbortSignal;
+  onProgress?: (
+    branch: ExecutionBranch,
+    completed: number,
+    total: number,
+  ) => void;
+  maxMs?: number;
+}
 export interface StressCell {
   id: string;
   row: number;
@@ -107,11 +209,13 @@ export interface FailureWitness {
   runtimeVersion: string;
 }
 export interface CampaignOptions {
+  runtimeVersion?: string;
   signal?: AbortSignal;
   onProgress?: (cell: StressCell, completed: number, total: number) => void;
   maxMs?: number;
 }
 export interface ReductionOptions {
+  runtimeVersion?: string;
   signal?: AbortSignal;
   maxEvaluations?: number;
 }

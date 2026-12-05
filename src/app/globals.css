@@ -1,17 +1,18 @@
 @import "tailwindcss";
 :root {
-  --ink: #131b29;
-  --text: #354054;
-  --muted: #727c8c;
-  --accent: #2459e0;
-  --accent-soft: #eef3ff;
-  --line: #e3e8f0;
-  --paper: #fff;
-  --surface: #f7f9fd;
-  --success: #14836a;
-  --success-soft: #eaf7f0;
-  --danger: #df6155;
-  --danger-soft: #fff1ee;
+  color-scheme: dark;
+  --ink: #eeede7;
+  --text: #b5b9b5;
+  --muted: #858e87;
+  --accent: #a7c69d;
+  --accent-soft: #1b261b;
+  --line: #2a302d;
+  --paper: #0b0e11;
+  --surface: #111619;
+  --success: #a7c69d;
+  --success-soft: #1b261b;
+  --danger: #f2b65d;
+  --danger-soft: #2e261b;
   --lime: #d5f498;
   --radius: 16px;
 }
@@ -58,7 +59,7 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 [tabindex]:focus-visible {
-  outline: 3px solid #86a8ff;
+  outline: 2px solid #b8d5ab;
   outline-offset: 5px;
 }
 h1,
@@ -72,8 +73,8 @@ svg {
   flex-shrink: 0;
 }
 ::selection {
-  background: #d9e5ff;
-  color: #163c9a;
+  background: #a7c69d;
+  color: #0b0e11;
 }
 code,
 pre,
@@ -108,7 +109,7 @@ kbd,
   min-height: 52px;
   padding: 13px 23px;
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: 4px;
   font-size: 16px;
   line-height: 1.4;
   font-weight: 650;
@@ -122,28 +123,28 @@ kbd,
 }
 .ns-btn-primary {
   background: var(--accent);
-  color: #fff;
-  box-shadow: 0 5px 15px #2459e01c;
+  color: #11190e;
+  box-shadow: none;
 }
 .ns-btn-primary:hover {
-  background: #194bcc;
-  box-shadow: 0 8px 20px #2459e02d;
+  background: #cce5bf;
+  box-shadow: none;
 }
 .ns-btn-ink {
-  background: var(--ink);
-  color: #fff;
+  background: #eeede7;
+  color: #111619;
 }
 .ns-btn-ink:hover {
-  background: #2a3448;
+  background: #d1ddcb;
 }
 .ns-btn-secondary {
-  background: #fff;
+  background: #111619;
   border-color: var(--line);
-  color: #536078;
+  color: #bdc9b8;
 }
 .ns-btn-secondary:hover {
-  border-color: #b9c8e5;
-  background: #fafcff;
+  border-color: #a7c69d;
+  background: #192018;
 }
 .ns-label {
   font-size: 13px;

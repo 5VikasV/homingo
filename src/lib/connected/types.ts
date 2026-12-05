@@ -1,6 +1,7 @@
 import type { ScenarioId } from "../types";
 import type {
   CampaignResult,
+  ExplorationResult,
   FailureWitness,
   ReplayResult,
 } from "../verification/types";
@@ -66,7 +67,18 @@ export interface ConnectedInvestigation {
   witness?: FailureWitness;
   verification?: ReplayResult;
   strengthenedCampaign?: CampaignResult;
+  /** New investigations add bounded generated exploration beside the fixed baseline. */
+  explorationVersion?: 1;
+  candidateExploration?: ExplorationResult;
+  strengthenedExploration?: ExplorationResult;
   error?: string;
+  /** Response-only validation of the immutable saved proof, never persisted. */
+  proofValidation?: {
+    status: "verified" | "invalid" | "unsupported";
+    runtimeVersion: string;
+    current: boolean;
+    detail: string;
+  };
 }
 
 export interface ConnectedReadiness {

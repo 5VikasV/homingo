@@ -19,20 +19,74 @@ export interface InvestigationStore {
   ): Promise<StoredInvestigation | null>;
 }
 
-const rowValues = (record: ConnectedInvestigation) => ({
-  runId: record.id,
-  scenario: record.scenario,
-  seed: String(record.seed),
-  stage: record.stage,
-  status: record.status,
-  payload: JSON.stringify(record),
-});
+const MAX_PAYLOAD_CHARS = 1_500_000;
+const rowValues = (record: ConnectedInvestigation) => {
+  const payload = JSON.stringify(record);
+  if (payload.length > MAX_PAYLOAD_CHARS)
+    throw new ConnectedError(
+      413,
+      "RECORD_TOO_LARGE",
+      "The bounded investigation exceeds its storage allowance. No unreadable history row was saved.",
+    );
+  return {
+    runId: record.id,
+    scenario: record.scenario,
+    seed: String(record.seed),
+    stage: record.stage,
+    status: record.status,
+    payload,
+  };
+};
 const filter = (
   conditions: { columnName: string; condition: string; value: string }[],
 ) => ({ type: "and", filters: conditions });
 
 const object = (value: unknown): value is Record<string, unknown> =>
   Boolean(value && typeof value === "object" && !Array.isArray(value));
+const boundedNumber = (value: unknown, max: number) =>
+  typeof value === "number" &&
+  Number.isFinite(value) &&
+  value >= 0 &&
+  value <= max;
+const executionShape = (value: unknown) =>
+  object(value) &&
+  value.version === 1 &&
+  Number.isSafeInteger(value.schedulerSeed) &&
+  boundedNumber(value.schedulerSeed, 0xffffffff) &&
+  Array.isArray(value.arrivals) &&
+  value.arrivals.length <= 64 &&
+  value.arrivals.every(
+    (item) =>
+      object(item) &&
+      typeof item.requestId === "string" &&
+      boundedNumber(item.atMs, 10_000),
+  ) &&
+  Array.isArray(value.network) &&
+  value.network.length <= 192 &&
+  value.network.every(
+    (item) =>
+      object(item) &&
+      typeof item.requestId === "string" &&
+      Number.isInteger(item.attempt) &&
+      boundedNumber(item.attempt, 4) &&
+      boundedNumber(item.delayMs, 10_000) &&
+      typeof item.dropAck === "boolean",
+  ) &&
+  Array.isArray(value.webhooks) &&
+  value.webhooks.length <= 192 &&
+  value.webhooks.every(
+    (item) =>
+      object(item) &&
+      typeof item.id === "string" &&
+      typeof item.requestId === "string" &&
+      boundedNumber(item.atMs, 10_000) &&
+      Number.isSafeInteger(item.sequence) &&
+      boundedNumber(item.sequence, 10_000) &&
+      ["authorized", "settled"].includes(String(item.status)) &&
+      (item.duplicateOf === undefined || typeof item.duplicateOf === "string"),
+  ) &&
+  Number.isInteger(value.maxEvents) &&
+  boundedNumber(value.maxEvents, 512);
 const checks = (value: unknown) =>
   Array.isArray(value) &&
   value.length <= 32 &&
@@ -87,7 +141,8 @@ const suiteShape = (value: unknown) =>
   object(value.initial) &&
   Array.isArray(value.initial.catalog) &&
   Array.isArray(value.initial.warmCache) &&
-  object(value.faults);
+  object(value.faults) &&
+  (value.execution === undefined || executionShape(value.execution));
 const campaignShape = (value: unknown) =>
   object(value) &&
   Array.isArray(value.cells) &&
@@ -101,6 +156,35 @@ const campaignShape = (value: unknown) =>
       typeof cell.column === "number" &&
       suiteShape(cell.suite) &&
       resultShape(cell.result, true),
+  );
+const explorationShape = (value: unknown) =>
+  object(value) &&
+  typeof value.id === "string" &&
+  typeof value.runtimeVersion === "string" &&
+  typeof value.sourceHash === "string" &&
+  Number.isSafeInteger(value.seed) &&
+  ["payments", "cache"].includes(String(value.scenario)) &&
+  ["candidate", "strengthened"].includes(String(value.policyId)) &&
+  ["complete", "cancelled", "budget-exceeded"].includes(String(value.status)) &&
+  Number.isInteger(value.completed) &&
+  boundedNumber(value.completed, 24) &&
+  Number.isInteger(value.total) &&
+  boundedNumber(value.total, 24) &&
+  Array.isArray(value.branches) &&
+  value.branches.length <= 24 &&
+  value.branches.every(
+    (branch) =>
+      object(branch) &&
+      typeof branch.id === "string" &&
+      typeof branch.branchPoint === "string" &&
+      Number.isInteger(branch.depth) &&
+      boundedNumber(branch.depth, 8) &&
+      (branch.parentId === undefined || typeof branch.parentId === "string") &&
+      suiteShape(branch.suite) &&
+      object(branch.suite) &&
+      Array.isArray(branch.suite.requests) &&
+      branch.suite.requests.length <= 64 &&
+      resultShape(branch.result, true),
   );
 
 function nestedShape(record: ConnectedInvestigation) {
@@ -121,6 +205,16 @@ function nestedShape(record: ConnectedInvestigation) {
     if (value !== undefined && !resultShape(value)) return false;
   for (const value of [record.candidateCampaign, record.strengthenedCampaign])
     if (value !== undefined && !campaignShape(value)) return false;
+  if (
+    record.explorationVersion !== undefined &&
+    record.explorationVersion !== 1
+  )
+    return false;
+  for (const value of [
+    record.candidateExploration,
+    record.strengthenedExploration,
+  ])
+    if (value !== undefined && !explorationShape(value)) return false;
   if (
     record.witness &&
     (!suiteShape(record.witness.suite) ||
@@ -159,7 +253,7 @@ function nestedShape(record: ConnectedInvestigation) {
 function parseRow(value: unknown): StoredInvestigation | null {
   if (!value || typeof value !== "object") return null;
   const row = value as Record<string, unknown>;
-  if (typeof row.payload !== "string" || row.payload.length > 1_500_000)
+  if (typeof row.payload !== "string" || row.payload.length > MAX_PAYLOAD_CHARS)
     return null;
   try {
     const record = JSON.parse(row.payload) as ConnectedInvestigation;
@@ -169,6 +263,10 @@ function parseRow(value: unknown): StoredInvestigation | null {
       !/^[a-f0-9-]{36}$/.test(record.id) ||
       !["payments", "cache"].includes(record.scenario) ||
       !Number.isSafeInteger(record.seed) ||
+      !boundedNumber(record.seed, 0xffffffff) ||
+      typeof record.runtimeVersion !== "string" ||
+      record.runtimeVersion.length < 1 ||
+      record.runtimeVersion.length > 128 ||
       !Array.isArray(record.events) ||
       record.events.length > 64 ||
       !Number.isFinite(Date.parse(record.createdAt)) ||

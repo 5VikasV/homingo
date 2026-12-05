@@ -129,6 +129,20 @@ describe("Connected investigation execution", () => {
       expect(
         record.strengthenedCampaign?.cells.every((cell) => cell.result.passed),
       ).toBe(true);
+      expect(record.candidateExploration?.completed).toBe(24);
+      expect(record.strengthenedExploration?.completed).toBe(24);
+      expect(
+        record.strengthenedExploration?.branches.every(
+          (branch) => branch.result.passed,
+        ),
+      ).toBe(true);
+      expect(
+        record.candidateExploration?.branches.every(
+          (branch) => !("trace" in branch.result),
+        ),
+      ).toBe(true);
+      expect(record.incident?.trace).toBeUndefined();
+      expect(JSON.stringify(record).length).toBeLessThan(1_500_000);
       expect((await service.get(created.id)).status).toBe("completed");
       expect(research).toHaveBeenCalledTimes(1);
     },
@@ -265,6 +279,89 @@ describe("Connected investigation execution", () => {
     stored.record.strengthenedCampaign!.cells[0].result.passed = false;
     await store.replace(stored, stored.record);
     expect((await service.get(id)).status).toBe("failed");
+  });
+
+  it("continues and reopens an archived v2 proof without rewriting its history", async () => {
+    const { service, store } = setup();
+    const { id } = await service.create("payments", 1842);
+    const queued = (await store.get(id))!;
+    await store.replace(queued, {
+      ...queued.record,
+      runtimeVersion: "nightshift-replay/2.0.0",
+      explorationVersion: undefined,
+    });
+    for (const stage of CONNECTED_STEPS) await service.advance(id, stage);
+    const original = (await store.get(id))!;
+    const record = await service.get(id);
+    expect(record.status).toBe("completed");
+    expect(record.witness?.runtimeVersion).toBe("nightshift-replay/2.0.0");
+    expect(record.witness?.before.trace).toBeUndefined();
+    expect(record.proofValidation).toMatchObject({
+      status: "verified",
+      runtimeVersion: "nightshift-replay/2.0.0",
+      current: false,
+    });
+    expect((await store.get(id))!.revision).toBe(original.revision);
+  });
+
+  it("preserves an unavailable runtime as an unsupported archived proof", async () => {
+    const { service, store } = setup();
+    const { id } = await service.create("payments", 1842);
+    for (const stage of CONNECTED_STEPS) await service.advance(id, stage);
+    const stored = (await store.get(id))!;
+    await store.replace(stored, {
+      ...stored.record,
+      runtimeVersion: "nightshift-replay/unknown",
+    });
+    const original = (await store.get(id))!;
+    const record = await service.get(id);
+    expect(record.status).toBe("completed");
+    expect(record.proofValidation?.status).toBe("unsupported");
+    expect((await service.list())[0].proofValidation?.status).toBe(
+      "unsupported",
+    );
+    expect((await store.get(id))!.revision).toBe(original.revision);
+  });
+
+  it("reexecutes business metrics rather than trusting recorded passing flags", async () => {
+    const { service, store } = setup();
+    const { id } = await service.create("payments", 1842);
+    for (const stage of CONNECTED_STEPS) await service.advance(id, stage);
+    const stored = (await store.get(id))!;
+    stored.record.strengthenedCampaign!.cells[0].result.totalCharges += 1;
+    await store.replace(stored, stored.record);
+    const original = (await store.get(id))!;
+    const record = await service.get(id);
+    expect(record.status).toBe("failed");
+    expect(record.proofValidation?.status).toBe("invalid");
+    expect((await store.get(id))!.revision).toBe(original.revision);
+  });
+
+  it("rejects changed execution schedules rather than replaying altered saved inputs", async () => {
+    const { service, store } = setup();
+    const { id } = await service.create("payments", 1842);
+    for (const stage of CONNECTED_STEPS) await service.advance(id, stage);
+    const stored = (await store.get(id))!;
+    stored.record.strengthenedExploration!.branches[0].suite.execution!.network[0].delayMs += 1;
+    await store.replace(stored, stored.record);
+    expect((await service.get(id)).proofValidation?.status).toBe("invalid");
+  });
+
+  it("does not accept expanded recovery when generated exploration is incomplete", async () => {
+    const { service, store } = setup();
+    const { id } = await service.create("payments", 1842);
+    for (const stage of CONNECTED_STEPS.filter((stage) => stage !== "complete"))
+      await service.advance(id, stage);
+    const stored = (await store.get(id))!;
+    stored.record.strengthenedExploration!.status = "budget-exceeded";
+    await store.replace(stored, stored.record);
+    await expect(service.advance(id, "complete")).rejects.toMatchObject({
+      code: "EXPLORATION_INCOMPLETE",
+    });
+    const failed = await service.get(id);
+    expect(failed.status).toBe("failed");
+    expect(failed.strengthenedCampaign?.completed).toBe(32);
+    expect(failed.strengthenedExploration?.status).toBe("budget-exceeded");
   });
 
   it("records a workflow-start failure without producing recovery evidence", async () => {
@@ -447,6 +544,54 @@ describe("Connected trust and input boundaries", () => {
     ) as unknown as typeof fetch;
     const store = new N8nInvestigationStore(connectedConfig(env), fetcher);
     expect(await store.get(investigation.id)).toBeNull();
+  });
+
+  it("does not return malformed generated exploration from storage", async () => {
+    const { service } = setup();
+    const { investigation } = await service.create("payments", 1842);
+    const broken = {
+      ...investigation,
+      candidateExploration: { branches: null },
+    };
+    const fetcher = vi.fn(async () =>
+      Response.json({
+        data: [{ runId: investigation.id, payload: JSON.stringify(broken) }],
+      }),
+    ) as unknown as typeof fetch;
+    const store = new N8nInvestigationStore(connectedConfig(env), fetcher);
+    expect(await store.get(investigation.id)).toBeNull();
+  });
+
+  it.each(["payments", "cache"] as const)(
+    "reopens a complete %s generated proof through the real Data Table decoder",
+    async (scenario) => {
+      const { service } = setup();
+      const { id } = await service.create(scenario, 1842);
+      let record = await service.get(id);
+      for (const stage of CONNECTED_STEPS)
+        record = await service.advance(id, stage);
+      const fetcher = vi.fn(async () =>
+        Response.json({
+          data: [{ runId: id, payload: JSON.stringify(record) }],
+        }),
+      ) as unknown as typeof fetch;
+      const store = new N8nInvestigationStore(connectedConfig(env), fetcher);
+      const reopened = await store.get(id);
+      expect(reopened?.record.strengthenedExploration?.completed).toBe(24);
+      expect(reopened?.record.witness?.suite).toEqual(record.witness?.suite);
+      expect(reopened?.revision.length).toBeLessThan(1_500_000);
+    },
+  );
+
+  it("refuses a payload too large to reopen before calling the persistence provider", async () => {
+    const { service } = setup();
+    const { investigation } = await service.create("payments", 1842);
+    const fetcher = vi.fn() as unknown as typeof fetch;
+    const store = new N8nInvestigationStore(connectedConfig(env), fetcher);
+    await expect(
+      store.insert({ ...investigation, error: "x".repeat(1_500_000) }),
+    ).rejects.toMatchObject({ code: "RECORD_TOO_LARGE" });
+    expect(fetcher).not.toHaveBeenCalled();
   });
 
   it("uses the complete prior payload in the persistent compare-and-swap filter", async () => {

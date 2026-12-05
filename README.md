@@ -12,6 +12,8 @@ The defining interaction is a failure hidden inside a plausible repair: the stre
 - **Two consequential incidents:** payment retries can charge an order more than once; a shared pricing cache can return another customer's price.
 - **A repair that earns its result:** ordinary requests are followed by a campaign of 32 generated workloads across four condition families.
 - **An inspectable stress map:** each cell comes from an executed workload, with its conditions and violated business checks available for inspection.
+- **Generated execution branches:** explore up to 64 seeded schedules with concurrent arrivals, delayed and lost replies, retries, duplicate webhooks, and out-of-order events, alongside the original 32 baseline conditions.
+- **A state-level debugger:** select a branch, inspect its requests, responses and financial records, jump to the first violated invariant, compare three policies, and replay its exact execution configuration.
 - **A small failure witness:** reduction removes unnecessary requests while retaining the same failed invariant, initial state, and fault schedule.
 - **A regression check to keep:** download a standalone Node test containing the execution kernel, workload, rejected policy, and strengthened policy.
 - **A connected investigation:** when configured, n8n coordinates server execution and persistent incident history while Olostep supplies a cited investigation from external sources. The same independent kernel checks the reference checkout's repair.
@@ -27,7 +29,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. The landing page is at `/`; the product is at `/workspace`. Its Checkout workspace and Connected investigation modes keep one outcome visible at a time while preserving their separate sessions.
+Open `http://localhost:3000`. The landing page is at `/`; the product is at `/workspace`. Its Checkout workspace, Execution lab, and Connected investigation modes preserve their separate sessions. Open `/workspace?view=simulation` to go directly to generated exploration.
 
 To open a fresh payment incident directly:
 
@@ -58,6 +60,7 @@ The file checks that the rejected intervention fails the retained invariant and 
 ```bash
 npm test
 npm run typecheck
+npm run check:adversarial
 npm run build
 npx playwright install chromium
 npm run test:browser
@@ -75,9 +78,9 @@ For connected investigations, configure the server environment and publish the m
 
 ## Architecture and research
 
-The core is a dependency-free execution kernel shared by browser verification and downloaded Node tests. Seeded workload generation, reduction, campaign progress, cancellation, and artifact creation sit above it. The application shell uses Next.js, React, TypeScript, and scoped styling; animated signals use React Bits Threads and Motion.
+The core is a dependency-free execution kernel shared by browser verification and downloaded Node tests. Seeded workload generation, a bounded event scheduler, state tracing, reduction, campaign progress, cancellation, and artifact creation sit above it. Historical receipts retain their compatible kernel. The application shell uses Next.js, React, TypeScript, and scoped styling; the landing animation uses original native SVG execution paths, while explanation transitions use Motion.
 
-See [architecture](docs/ARCHITECTURE.md), [primary-source research](docs/RESEARCH.md), and the [submission checklist](docs/SUBMISSION.md).
+See the [adversarial platform design and research](docs/ADVERSARIAL_PLATFORM.md), [architecture](docs/ARCHITECTURE.md), [earlier primary-source research](docs/RESEARCH.md), and the [submission checklist](docs/SUBMISSION.md).
 
 ## AI tools and library disclosure
 

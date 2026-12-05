@@ -1,5 +1,4 @@
-import { evaluateKernel } from "../../../public/replay-runtime.mjs";
-import { policySource } from "./policies";
+import { runtimeFor } from "./runtime-registry";
 import type { PolicySpec, ReplayResult, WorkloadSuite } from "./types";
 
 export async function sha256(value: string): Promise<string> {
@@ -15,8 +14,10 @@ export async function sha256(value: string): Promise<string> {
 export async function evaluateWorkload(
   suite: WorkloadSuite,
   policy: PolicySpec,
+  runtimeVersion?: string,
 ): Promise<ReplayResult> {
-  const result = evaluateKernel(suite, policy) as ReplayResult;
-  result.sourceHash = await sha256(policySource(policy));
+  const runtime = runtimeFor(runtimeVersion);
+  const result = runtime.evaluate(suite, policy);
+  result.sourceHash = await sha256(runtime.policySource(policy));
   return result;
 }

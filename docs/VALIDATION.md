@@ -74,3 +74,16 @@ The captioned recording passed its browser run, and landing, research, campaign,
 Final media URLs are [working video](https://homingo-olive.vercel.app/showcase.mp4) and [pitch deck](https://homingo-olive.vercel.app/nightshift-pitch.pdf). Both were verified against production deployment `332a575`: HTTP 200, correct `video/mp4` and `application/pdf` content types, and downloaded SHA-256 hashes matching the local release files. The 390-pixel homepage footer exposes both links without document overflow. The read-only check started no Cloud investigation. Evidence is saved in `artifacts/public-assets-validation.json`, with the phone capture at `artifacts/qa/public-footer-phone.png`.
 
 The deployed pricing investigation also completed through the authenticated n8n Cloud workflow with seed 1842. Its receipt records `n8n-cloud` provenance, 13 stage events, three official research sources, a two-request witness, and all 32 strengthened conditions passing. The actual result is retained separately as `artifacts/connected-cache-cloud-receipt.json`; this was an account-backed workflow check rather than another browser interaction case.
+
+## Adversarial execution upgrade — 5 December 2026
+
+The upgrade preserves the fixed 32-condition baseline and adds a separate seeded event scheduler, generated exploration, real domain-state timelines and version-specific archived replay. Research, implementation boundaries and CI setup are recorded in [ADVERSARIAL_PLATFORM.md](ADVERSARIAL_PLATFORM.md).
+
+- `npm test`: 108 passing checks; one live-account test remains opt-in.
+- `npm run check:adversarial`: 192 generated branches verified, with complete input/configuration evidence retained under ignored `artifacts/adversarial/`.
+- An additional seed sweep executed 1,280 stronger-policy branches across payment and pricing scenarios, with zero business-invariant failures. This finite sample is not an exhaustive correctness claim.
+- The production build compiles all application and API routes. Archived v2 outcomes, matching source fingerprints and executable Node regression exports are covered by compatibility checks.
+- Source and built client assets were checked against locally configured credentials: no exact credential matches were found. `.env.local` remains ignored with owner-only permissions.
+- Desktop, phone, reduced-motion, generated replay, first-violation inspection, independent regression execution, custom-seed persistence and stripped-trace history are covered by browser checks. The optimized production server passed all 17 functional browser checks; account-backed and recording runs remain separately opt-in. Deployed-account results are recorded separately after release verification.
+
+The existing video and pitch retain the earlier working workflow; the new execution lab is directly accessible at `/workspace?view=simulation`. No account-backed v3 result is inferred from an isolated interface test.

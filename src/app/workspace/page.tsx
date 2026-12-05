@@ -9,13 +9,14 @@ export const metadata: Metadata = {
 export default async function WorkspacePage({
   searchParams,
 }: {
-  searchParams: Promise<{ scenario?: string; start?: string }>;
+  searchParams: Promise<{ scenario?: string; start?: string; view?: string }>;
 }) {
   const params = await searchParams;
   return (
     <ProductWorkspace
       initialScenario={params.scenario === "cache" ? "cache" : "payments"}
       startIncident={params.start === "incident"}
+      initialView={params.view === "simulation" ? "simulation" : "checkout"}
     />
   );
 }

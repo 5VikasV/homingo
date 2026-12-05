@@ -14,6 +14,8 @@ import {
   minimizeFailure,
   policyFor,
   policySource,
+  RUNTIME_VERSION,
+  runtimeFor,
   runCampaign,
 } from "@/lib/verification";
 
@@ -36,6 +38,7 @@ export interface SessionEvent {
 }
 export interface IncidentSession {
   version: 2;
+  runtimeVersion?: string;
   id: string;
   scenario: ScenarioId;
   seed: number;
@@ -75,6 +78,15 @@ const phases = new Set<SessionPhase>([
   "error",
 ]);
 const now = () => new Date().toISOString();
+// Event snapshots are reconstructed from the exact suite when inspected.
+// Keeping them out of browser storage leaves room for the incident notebook.
+const persistable = (value: unknown) =>
+  JSON.stringify(value, (key, item) => (key === "trace" ? undefined : item));
+/** Sessions saved before explicit engine versioning used the v2 kernel. */
+export const incidentRuntime = (session: IncidentSession) =>
+  session.runtimeVersion ??
+  session.witnesses[0]?.runtimeVersion ??
+  "nightshift-replay/2.0.0";
 const event = (title: string, detail: string): SessionEvent => ({
   id: crypto.randomUUID(),
   at: now(),
@@ -234,6 +246,7 @@ export function useIncidentSession(
           : undefined;
         const next: IncidentSession = {
           version: 2,
+          runtimeVersion: RUNTIME_VERSION,
           id: crypto.randomUUID(),
           scenario,
           seed,
@@ -341,7 +354,7 @@ export function useIncidentSession(
   useEffect(() => {
     if (!session) return;
     try {
-      sessionStorage.setItem(CURRENT, JSON.stringify(session));
+      sessionStorage.setItem(CURRENT, persistable(session));
       if (
         [
           "incident",
@@ -357,7 +370,7 @@ export function useIncidentSession(
             ...previous.filter((item) => item.id !== session.id),
           ].slice(0, 8);
           try {
-            localStorage.setItem(HISTORY, JSON.stringify(next));
+            localStorage.setItem(HISTORY, persistable(next));
           } catch {
             setStorageError(true);
           }
@@ -377,6 +390,7 @@ export function useIncidentSession(
       const result = await evaluateWorkload(
         makeOrdinarySuite(base.scenario, base.seed),
         policyFor(base.scenario, "broken"),
+        incidentRuntime(base),
       );
       replace(id, {
         ...base,
@@ -415,6 +429,7 @@ export function useIncidentSession(
         const result = await evaluateWorkload(
           suite,
           policyFor(base.scenario, policyId),
+          incidentRuntime(base),
         );
         if (result.passed) {
           candidate = result;
@@ -431,7 +446,7 @@ export function useIncidentSession(
         candidate,
         sourceSnapshots: {
           ...base.sourceSnapshots,
-          [candidate.policyId]: policySource(
+          [candidate.policyId]: runtimeFor(incidentRuntime(base)).policySource(
             policyFor(base.scenario, candidate.policyId),
           ),
         },
@@ -467,6 +482,7 @@ export function useIncidentSession(
         const versionCheck = await evaluateWorkload(
           cell.suite,
           investigatedPolicy,
+          incidentRuntime(base),
         );
         if (versionCheck.sourceHash !== cell.result.sourceHash)
           throw new Error(
@@ -476,7 +492,11 @@ export function useIncidentSession(
           cell.suite,
           investigatedPolicy,
           policyFor(base.scenario, "strengthened"),
-          { signal: controller.signal, maxEvaluations: 64 },
+          {
+            signal: controller.signal,
+            maxEvaluations: 64,
+            runtimeVersion: incidentRuntime(base),
+          },
         );
         replace(id, {
           ...base,
@@ -538,6 +558,7 @@ export function useIncidentSession(
       const versionCheck = await evaluateWorkload(
         makeOrdinarySuite(base.scenario, base.seed),
         candidatePolicy,
+        incidentRuntime(base),
       );
       if (versionCheck.sourceHash !== base.candidate.sourceHash)
         throw new Error(
@@ -548,6 +569,7 @@ export function useIncidentSession(
         base.seed,
         candidatePolicy,
         {
+          runtimeVersion: incidentRuntime(base),
           signal: controller.signal,
           maxMs: 5000,
           onProgress: (cell, completed, total) => {
@@ -592,7 +614,11 @@ export function useIncidentSession(
         failed.suite,
         policyFor(base.scenario, "candidate"),
         policyFor(base.scenario, "strengthened"),
-        { signal: controller.signal, maxEvaluations: 64 },
+        {
+          signal: controller.signal,
+          maxEvaluations: 64,
+          runtimeVersion: incidentRuntime(base),
+        },
       );
       replace(id, {
         ...withCampaign,
@@ -619,32 +645,36 @@ export function useIncidentSession(
     if (!base || !base.witnesses.length) return;
     const { id, controller } = begin();
     const policy = policyFor(base.scenario, "strengthened");
-    const sourceSnapshots = {
-      ...base.sourceSnapshots,
-      strengthened: policySource(policy),
-    };
-    const partial: CampaignResult = {
-      id: crypto.randomUUID(),
-      scenario: base.scenario,
-      seed: base.seed,
-      policyId: "strengthened",
-      sourceHash: base.witnesses[0].after.sourceHash,
-      cells: [],
-      completed: 0,
-      total: 32,
-      status: "cancelled",
-      durationMs: 0,
-    };
-    replace(id, {
-      ...base,
-      sourceSnapshots,
-      phase: "strengthening",
-      strengthenedCampaign: partial,
-      updatedAt: now(),
-    });
     try {
+      const sourceSnapshots = {
+        ...base.sourceSnapshots,
+        strengthened: runtimeFor(incidentRuntime(base)).policySource(policy),
+      };
+      const partial: CampaignResult = {
+        id: crypto.randomUUID(),
+        scenario: base.scenario,
+        seed: base.seed,
+        policyId: "strengthened",
+        sourceHash: base.witnesses[0].after.sourceHash,
+        cells: [],
+        completed: 0,
+        total: 32,
+        status: "cancelled",
+        durationMs: 0,
+      };
+      replace(id, {
+        ...base,
+        sourceSnapshots,
+        phase: "strengthening",
+        strengthenedCampaign: partial,
+        updatedAt: now(),
+      });
       for (const witness of base.witnesses) {
-        const result = await evaluateWorkload(witness.suite, policy);
+        const result = await evaluateWorkload(
+          witness.suite,
+          policy,
+          incidentRuntime(base),
+        );
         if (!result.passed)
           throw new Error(
             "The stronger policy did not pass a saved failure. Recovery cannot be verified.",
@@ -653,9 +683,11 @@ export function useIncidentSession(
       const verification = await evaluateWorkload(
         makeOrdinarySuite(base.scenario, base.seed),
         policy,
+        incidentRuntime(base),
       );
       partial.sourceHash = verification.sourceHash;
       const campaign = await runCampaign(base.scenario, base.seed, policy, {
+        runtimeVersion: incidentRuntime(base),
         signal: controller.signal,
         maxMs: 5000,
         onProgress: (cell, completed, total) => {

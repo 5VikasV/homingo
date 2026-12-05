@@ -6,6 +6,12 @@ export {
   STRESS_FAMILIES,
 } from "./suites";
 export { evaluateWorkload, sha256 } from "./evaluate";
-export { runCampaign, minimizeFailure } from "./client";
+export {
+  runtimeFor,
+  supportsRuntime,
+  supportedRuntimeVersions,
+} from "./runtime-registry";
+export { runCampaign, minimizeFailure, runDiscovery } from "./client";
+export { generateDiscoverySuites, discoveryPolicyFor } from "./discovery";
 export { createRegressionArtifact, createReportArtifact } from "./artifacts";
 export type * from "./types";

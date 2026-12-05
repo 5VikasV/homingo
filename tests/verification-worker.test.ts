@@ -4,6 +4,9 @@ import {
   generateStressSuites,
   policyFor,
   runCampaign,
+  runDiscovery,
+  discoveryPolicyFor,
+  generateDiscoverySuites,
 } from "../src/lib/verification";
 import { summarizeResult } from "../src/lib/verification/campaign-core";
 
@@ -95,6 +98,43 @@ describe("bounded worker startup and cancellation", () => {
     expect(campaign.completed).toBe(1);
     expect(campaign.cells).toEqual([cell]);
     expect(progress).toHaveBeenCalledTimes(1);
+    expect(worker.terminated).toBe(true);
+  });
+
+  it("cancels generated exploration with only the branches actually received", async () => {
+    const suite = generateDiscoverySuites("payments", 42, {
+      branchCount: 5,
+    })[0];
+    const result = await evaluateWorkload(
+      suite,
+      discoveryPolicyFor("payments", "candidate"),
+    );
+    const branch = {
+      id: suite.id,
+      branchPoint: "Initial state",
+      depth: 0,
+      suite,
+      result: summarizeResult(result),
+    };
+    browserWorker();
+    const controller = new AbortController();
+    const pending = runDiscovery(
+      "payments",
+      42,
+      discoveryPolicyFor("payments", "candidate"),
+      { branchCount: 5, signal: controller.signal },
+    );
+    const worker = SilentWorker.latest;
+    worker.onmessage?.({
+      data: { type: "progress", cell: branch, completed: 1, total: 5 },
+    } as MessageEvent);
+    controller.abort();
+    const exploration = await pending;
+    expect(exploration.status).toBe("cancelled");
+    expect(exploration.total).toBe(5);
+    expect(exploration.completed).toBe(1);
+    expect(exploration.branches).toEqual([branch]);
+    expect(exploration.runtimeVersion).toBe("nightshift-replay/3.0.0");
     expect(worker.terminated).toBe(true);
   });
 });

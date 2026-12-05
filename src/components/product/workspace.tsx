@@ -39,6 +39,7 @@ import {
 import Brand from "@/components/brand";
 import {
   useIncidentSession,
+  incidentRuntime,
   type IncidentSession,
   type SessionPhase,
 } from "@/hooks/useIncidentSession";
@@ -53,6 +54,8 @@ import StressMap from "./stress-map";
 import FailureWitnessView from "./failure-witness";
 import Dialog from "./dialog";
 import ConnectedInvestigationPanel from "./connected-investigation";
+import ExecutionLab from "./execution-lab";
+import ExecutionInspector from "./execution-inspector";
 import styles from "./workspace.module.css";
 
 const phaseLabels: Record<SessionPhase, string> = {
@@ -148,9 +151,11 @@ function reportHTML(session: IncidentSession) {
 export default function ProductWorkspace({
   initialScenario = "payments",
   startIncident = false,
+  initialView = "checkout",
 }: {
   initialScenario?: ScenarioId;
   startIncident?: boolean;
+  initialView?: "checkout" | "simulation";
 }) {
   const control = useIncidentSession(initialScenario, startIncident);
   const { session, busy, selectedCell, setSelectedCell } = control;
@@ -161,9 +166,9 @@ export default function ProductWorkspace({
     "candidate",
   );
   const [toast, setToast] = useState("");
-  const [workspaceView, setWorkspaceView] = useState<"checkout" | "connected">(
-    "checkout",
-  );
+  const [workspaceView, setWorkspaceView] = useState<
+    "checkout" | "simulation" | "connected"
+  >(startIncident ? "checkout" : initialView);
   const [exporting, setExporting] = useState(false);
   const [filter, setFilter] = useState("");
   const challengeRef = useRef<HTMLElement>(null);
@@ -230,16 +235,22 @@ export default function ProductWorkspace({
 
   useEffect(() => {
     try {
-      if (startIncident)
-        sessionStorage.setItem("nightshift:workspace:view:v1", "checkout");
-      else if (
-        sessionStorage.getItem("nightshift:workspace:view:v1") === "connected"
-      )
-        setWorkspaceView("connected");
+      if (startIncident || initialView === "simulation")
+        sessionStorage.setItem(
+          "nightshift:workspace:view:v1",
+          startIncident ? "checkout" : "simulation",
+        );
+      else {
+        const savedView = sessionStorage.getItem(
+          "nightshift:workspace:view:v1",
+        );
+        if (savedView === "connected" || savedView === "simulation")
+          setWorkspaceView(savedView);
+      }
     } catch {
       // Switching views still works when browser storage is unavailable.
     }
-  }, [startIncident]);
+  }, [startIncident, initialView]);
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(""), 6000);
@@ -258,7 +269,7 @@ export default function ProductWorkspace({
     if (phase === "challenging") setMapView("candidate");
   }, [phase]);
 
-  function changeWorkspaceView(next: "checkout" | "connected") {
+  function changeWorkspaceView(next: "checkout" | "simulation" | "connected") {
     setWorkspaceView(next);
     setPanel(null);
     setToast("");
@@ -295,7 +306,6 @@ export default function ProductWorkspace({
   }
   async function explain(cell: StressCell) {
     setSelectedCell(cell);
-    if (!cell.result.passed) await control.explainCell(cell);
   }
   function exportReport(format: "json" | "html") {
     if (!session) return;
@@ -449,10 +459,14 @@ export default function ProductWorkspace({
                 <span>Incident report</span>
               </button>
             </>
-          ) : (
+          ) : workspaceView === "connected" ? (
             <span className={styles.connectedHeaderLabel}>
               <Globe2 size={17} />
               n8n + Olostep
+            </span>
+          ) : (
+            <span className={styles.connectedHeaderLabel}>
+              <GitBranch size={17} /> Execution lab
             </span>
           )}
         </div>
@@ -472,17 +486,34 @@ export default function ProductWorkspace({
             How this system runs
           </button>
         </div>
-        <section className={styles.intro}>
+        <section
+          className={styles.intro}
+          hidden={workspaceView === "simulation"}
+        >
           <div>
             <span className={styles.eyebrow}>
               <span className={styles.blueLine} />
               RECOVERY HAS TO EARN YOUR TRUST
             </span>
             <h1>
-              A green light is
-              <br className={styles.mobileBreak} /> not enough<span>.</span>
+              {workspaceView === "simulation" ? (
+                <>
+                  Every path has
+                  <br className={styles.mobileBreak} /> consequences
+                  <span>.</span>
+                </>
+              ) : (
+                <>
+                  A green light is
+                  <br className={styles.mobileBreak} /> not enough<span>.</span>
+                </>
+              )}
             </h1>
-            <p>Follow the customer outcome. Find the failure inside the fix.</p>
+            <p>
+              {workspaceView === "simulation"
+                ? "Explore reproducible failures. Inspect the exact moment a business invariant breaks."
+                : "Follow the customer outcome. Find the failure inside the fix."}
+            </p>
           </div>
           <div className={styles.sessionMeta}>
             <span className={styles.sessionDot} />
@@ -509,6 +540,11 @@ export default function ProductWorkspace({
                 Icon: FlaskConical,
               },
               {
+                id: "simulation",
+                label: "Execution lab",
+                Icon: GitBranch,
+              },
+              {
                 id: "connected",
                 label: "Connected investigation",
                 Icon: Globe2,
@@ -532,14 +568,17 @@ export default function ProductWorkspace({
                 )
                   return;
                 event.preventDefault();
+                const views = ["checkout", "simulation", "connected"] as const;
+                const position = views.indexOf(id);
                 const next =
                   event.key === "Home"
-                    ? "checkout"
+                    ? views[0]
                     : event.key === "End"
-                      ? "connected"
-                      : id === "checkout"
-                        ? "connected"
-                        : "checkout";
+                      ? views[2]
+                      : views[
+                          (position + (event.key === "ArrowRight" ? 1 : 2)) %
+                            views.length
+                        ];
                 changeWorkspaceView(next);
                 document.getElementById(`workspace-view-${next}`)?.focus();
               }}
@@ -581,7 +620,10 @@ export default function ProductWorkspace({
               Customer pricing
             </button>
           </div>
-          <div className={styles.seedControl}>
+          <div
+            className={styles.seedControl}
+            hidden={workspaceView === "simulation"}
+          >
             <span>
               WORKLOAD <b>#{session?.seed ?? 1842}</b>
             </span>
@@ -613,6 +655,19 @@ export default function ProductWorkspace({
             scenario={scenario}
             seed={session?.seed ?? 1842}
             visible={workspaceView === "connected"}
+          />
+        </section>
+
+        <section
+          id="workspace-panel-simulation"
+          role="tabpanel"
+          aria-labelledby="workspace-view-simulation"
+          hidden={workspaceView !== "simulation"}
+        >
+          <ExecutionLab
+            scenario={scenario}
+            seed={session?.seed ?? 1842}
+            active={workspaceView === "simulation"}
           />
         </section>
 
@@ -968,6 +1023,27 @@ export default function ProductWorkspace({
                   }
                   /{selectedCell.result.checks.length} checks
                 </span>
+                {!selectedCell.result.passed && (
+                  <button
+                    className={styles.textButton}
+                    disabled={busy}
+                    onClick={() => void control.explainCell(selectedCell)}
+                  >
+                    <Fingerprint size={15} /> Isolate condition
+                  </button>
+                )}
+              </div>
+            )}
+            {selectedCell && session && (
+              <div className={styles.executionTrace}>
+                <ExecutionInspector
+                  suite={selectedCell.suite}
+                  mode="baseline"
+                  initialPolicy={mapView}
+                  expectedSourceHash={selectedCell.result.sourceHash}
+                  expectedPolicyId={selectedCell.result.policyId}
+                  runtimeVersion={incidentRuntime(session)}
+                />
               </div>
             )}
           </section>

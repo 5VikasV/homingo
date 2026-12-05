@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   Zap,
 } from "lucide-react";
-import styles from "./landing.module.css";
+import styles from "./nightshift-home.module.css";
 const steps = [
   {
     label: "Reproduce",
@@ -37,8 +37,8 @@ const steps = [
     label: "Challenge",
     icon: ScanLine,
     title: "Look where ordinary tests don’t.",
-    text: "A stress map explores retries, customer identities, parallel requests, and changing prices. Every cell is an executed check.",
-    tag: "32 CONDITIONS. ONE REPAIR.",
+    text: "Run the baseline checks, then generate execution branches with seeded delays, retries, concurrent requests, and reordered events. Inspect every outcome.",
+    tag: "ONE SEED. MANY EXECUTION PATHS.",
     main: "Find the failure hiding inside the fix.",
     detail: "An unusual pair of orders can expose an identity collision.",
   },
@@ -130,12 +130,12 @@ export default function HowItWorks() {
           <svg viewBox="0 0 350 280" fill="none">
             <path
               d="M80 140C80 55 275 55 275 140C275 225 80 225 80 140Z"
-              stroke="#dbe5f6"
+              stroke="#343d3d"
               strokeWidth="1.5"
             />
             <path
               d="M80 140C80 55 275 55 275 140C275 225 80 225 80 140Z"
-              stroke="#2459e0"
+              stroke="#a7c69d"
               strokeWidth="2"
               strokeDasharray="75 530"
               pathLength="600"
@@ -143,7 +143,7 @@ export default function HowItWorks() {
             />
             <path
               d="M108 140C108 85 248 85 248 140C248 195 108 195 108 140Z"
-              stroke="#ebf0f9"
+              stroke="#262e2e"
             />
           </svg>
           <span className={styles.loopCenter}>

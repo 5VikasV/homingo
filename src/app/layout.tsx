@@ -12,7 +12,7 @@ const manrope = localFont({
 export const metadata: Metadata = {
   title: "Nightshift — Make the fix prove itself.",
   description:
-    "Recreate software failures, challenge repairs, and turn the hidden bug into a test you can keep.",
+    "Discover failures hiding inside seemingly successful fixes. Challenge repairs with seeded execution, inspect state transitions, and keep reproducible regression tests.",
   applicationName: "NIGHTSHIFT",
   openGraph: {
     title: "Nightshift — Make the fix prove itself.",
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#ffffff",
+  themeColor: "#0b0e11",
 };
 
 export default function RootLayout({
