@@ -254,6 +254,7 @@ export class N8nInvestigationStore implements InvestigationStore {
     for (let page = 0; page < 4; page++) {
       const query = new URLSearchParams({
         limit: String(Math.min(limit - records.length, 250)),
+        sortBy: "id:desc",
         filter: JSON.stringify(filter(conditions)),
       });
       if (cursor) query.set("cursor", cursor);
@@ -294,12 +295,33 @@ export class N8nInvestigationStore implements InvestigationStore {
     );
   }
   async list(since?: string) {
-    return this.rows(
-      since
-        ? [{ columnName: "createdAt", condition: "gte", value: since }]
+    const cutoff = since ? new Date(since) : null;
+    if (cutoff && !Number.isFinite(cutoff.getTime()))
+      throw new ConnectedError(
+        400,
+        "INVALID_TIMESTAMP",
+        "The incident history cutoff is not valid.",
+      );
+    // n8n's system timestamps may use a space separator. Comparing them with an
+    // ISO timestamp containing T can omit the entire same-day result set.
+    // Query the UTC date broadly, then enforce the precise instant on payloads.
+    const records = await this.rows(
+      cutoff
+        ? [
+            {
+              columnName: "createdAt",
+              condition: "gte",
+              value: cutoff.toISOString().slice(0, 10),
+            },
+          ]
         : [],
       250,
     );
+    return cutoff
+      ? records.filter(
+          (item) => Date.parse(item.record.createdAt) >= cutoff.getTime(),
+        )
+      : records;
   }
 
   async insert(record: ConnectedInvestigation): Promise<StoredInvestigation> {

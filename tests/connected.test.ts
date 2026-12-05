@@ -481,6 +481,42 @@ describe("Connected trust and input boundaries", () => {
       },
     });
   });
+
+  it("queries n8n with a compatible UTC date and newest-first IDs, then enforces the exact payload cutoff", async () => {
+    const { service } = setup();
+    const { investigation } = await service.create("payments", 1842);
+    const older = {
+      ...investigation,
+      id: randomUUID(),
+      createdAt: "2026-12-05T11:59:59.999Z",
+      updatedAt: "2026-12-05T11:59:59.999Z",
+    };
+    let queried: URL | undefined;
+    const fetcher = vi.fn(async (url: unknown) => {
+      queried = new URL(String(url));
+      return Response.json({
+        data: [
+          {
+            id: 2,
+            runId: investigation.id,
+            payload: JSON.stringify(investigation),
+          },
+          { id: 1, runId: older.id, payload: JSON.stringify(older) },
+        ],
+      });
+    }) as unknown as typeof fetch;
+    const store = new N8nInvestigationStore(connectedConfig(env), fetcher);
+    expect((await store.list(date)).map((item) => item.record.id)).toEqual([
+      investigation.id,
+    ]);
+    expect(queried?.searchParams.get("sortBy")).toBe("id:desc");
+    expect(JSON.parse(queried!.searchParams.get("filter")!)).toEqual({
+      type: "and",
+      filters: [
+        { columnName: "createdAt", condition: "gte", value: "2026-12-05" },
+      ],
+    });
+  });
 });
 
 describe("Olostep research acceptance", () => {

@@ -376,7 +376,7 @@ def arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/nightshift-pitch-deck.pdf")
     parser.add_argument("--site", default="https://homingo-olive.vercel.app")
-    parser.add_argument("--unit-tests", type=int, default=85)
+    parser.add_argument("--unit-tests", type=int, default=86)
     parser.add_argument("--browser-tests", type=int, default=12)
     parser.add_argument("--as-of", default="5 December 2026")
     parser.add_argument("--commit", default="")

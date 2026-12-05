@@ -27,10 +27,10 @@ The review-only [post draft](OLOSTEP_POST.md) is ready to adapt after the deploy
 Generate the eight-slide PDF locally with the free Python packages `reportlab` and `fonttools` installed:
 
 ```bash
-python scripts/create-pitch-deck.py --build-verified --unit-tests 85 --browser-tests 12
+python scripts/create-pitch-deck.py --build-verified --cloud-verified --unit-tests 86 --browser-tests 12
 ```
 
-The output is `artifacts/nightshift-pitch-deck.pdf`. The default deck keeps full n8n Cloud orchestration marked as pending. Add `--cloud-verified` only after the real deployed workflow succeeds. Update the validation counts to completed results, then publish the PDF at an accessible link for submission.
+The output is `artifacts/nightshift-pitch-deck.pdf`. The deployed private Cloud workflow has passed, so the current PDF uses `--cloud-verified`. The generator defaults to pending for an unverified run; only set that flag for completed account-backed evidence. Update the validation counts to completed results, then publish the PDF at an accessible link for submission.
 
 ## Website and evidence
 
@@ -44,8 +44,9 @@ The output is `artifacts/nightshift-pitch-deck.pdf`. The default deck keeps full
 - [ ] Desktop, tablet, phone, keyboard, and reduced-motion checks pass.
 - [ ] Credentials, private telemetry, build output, and local environment files are absent from the public repository.
 - [ ] The submitted commit, deployed site, and video describe the same product behavior.
-- [ ] If connected investigation is enabled, the deployed n8n workflow, Olostep sources, persisted run, and canonical verification result are exercised through the actual accounts.
-- [ ] The connected receipt distinguishes external research from observed reference checkout outcomes.
+- [x] The deployed n8n workflow, Olostep sources, persisted run, and canonical verification result were exercised through the actual accounts using the private canary on 5 December.
+- [x] The connected record distinguishes external research from observed reference checkout outcomes.
+- [ ] The enabled public connected flow passes its final browser run after deployment.
 - [ ] The optional server integration is described separately and is not advertised as validated without account-backed checks.
 
 ## Short project description

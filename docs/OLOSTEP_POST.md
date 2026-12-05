@@ -1,6 +1,6 @@
 # Olostep launch post — review draft
 
-Publish after the useful integration is deployed and its actual end-to-end workflow has been checked. This file is a draft, not a published post. The user requested a reminder; it remains in [SUBMISSION.md](SUBMISSION.md).
+Publish after the useful integration is deployed and its actual end-to-end workflow has been checked. The deployed private Cloud workflow has passed and this draft is ready for user review. This file is a draft, not a published post. The user requested a reminder; it remains in [SUBMISSION.md](SUBMISSION.md).
 
 ## Draft for LinkedIn or X
 
@@ -25,7 +25,7 @@ Working video: [insert the publicly accessible final video link]
 ## Before publishing
 
 - [ ] The submitted commit is deployed and the public website opens without authentication.
-- [ ] A real n8n Cloud workflow has completed against the deployed origin. The private provider-stage canary alone does not establish this.
+- [x] A real n8n Cloud workflow completed against the deployed origin on 5 December, with fresh Olostep research and independent verification. The final public browser run is recorded separately.
 - [ ] The linked working video shows the final product and its actual outcomes.
 - [ ] The official Olostep account is tagged with a platform account mention.
 - [ ] The post preserves the reference-workload scope and makes no claim of arbitrary production repair.
