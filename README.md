@@ -97,4 +97,4 @@ Preserve the upstream notices for adapted components and bundled fonts. Original
 
 Homingo requires a public GitHub repository with setup instructions, a short working video, and a short pitch deck. A hosted website is an optional addition. The published cutoff is **6 December 2026, 11:59 PM IST**. [Official procedure](https://hackathon.homingo.co.in/how-it-works)
 
-Submission media: [working video](https://homingo-olive.vercel.app/showcase.mp4) and [pitch deck](https://homingo-olive.vercel.app/nightshift-pitch.pdf). The final asset deployment and URL checks are tracked in [VALIDATION.md](docs/VALIDATION.md).
+Submission media: [working video](https://homingo-olive.vercel.app/showcase.mp4) and [pitch deck](https://homingo-olive.vercel.app/nightshift-pitch.pdf). Both public media links were verified against the published release files on 5 December 2026. Details are recorded in [VALIDATION.md](docs/VALIDATION.md).

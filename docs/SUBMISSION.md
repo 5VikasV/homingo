@@ -10,9 +10,9 @@ Published cutoff: **6 December 2026, 11:59 PM IST**. The team captain submits th
 - [ ] README explains the actual execution method, setup, architecture, evaluation, and limits.
 - [ ] AI development tools, runtime models where used, APIs, and libraries are disclosed.
 - [x] A short working video shows the actual deployed incident, campaign, witness, connected research, and repair checks.
-- [ ] The video link opens without an access request.
+- [x] The public video link opens without an access request.
 - [x] The eight-slide pitch deck covers the problem, approach, architecture, results, partner roles, and scope.
-- [ ] Verify the final video and pitch URLs open without an access request after the final asset deployment.
+- [x] The final video and pitch URLs returned HTTP 200 without an access request after the asset deployment.
 - [ ] The team captain saves the submission before the deadline.
 
 ## Olostep post reminder
@@ -62,4 +62,4 @@ A small SaaS team without a dedicated SRE group needs operational changes it can
 
 Use [SHOWCASE_SCRIPT.md](SHOWCASE_SCRIPT.md) to prepare the working video and [VALIDATION.md](VALIDATION.md) to report checks actually completed.
 
-Final intended submission URLs: [website](https://homingo-olive.vercel.app/), [working video](https://homingo-olive.vercel.app/showcase.mp4), [pitch deck](https://homingo-olive.vercel.app/nightshift-pitch.pdf), and [public source](https://github.com/5VikasV/homingo). The media URL access checks remain pending the final asset deployment.
+Final intended submission URLs: [website](https://homingo-olive.vercel.app/), [working video](https://homingo-olive.vercel.app/showcase.mp4), [pitch deck](https://homingo-olive.vercel.app/nightshift-pitch.pdf), and [public source](https://github.com/5VikasV/homingo). Both media URLs returned HTTP 200 with the correct content types, and their downloaded SHA-256 hashes match the release files.

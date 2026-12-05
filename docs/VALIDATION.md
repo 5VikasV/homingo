@@ -49,7 +49,7 @@ The n8n and Olostep path is a separate integration from the earlier source-repai
 | Actual Data Table storage and server stages                    | Canary completed all six stages in 37.76 seconds, with a two-request witness and 32 passing strengthened conditions  |
 | n8n Cloud workflow orchestration                               | Privately authenticated deployed run passed; execution 1 succeeded in 35.8 seconds                                   |
 | Deployed-origin complete reference investigation               | Passed at the production origin: n8n-cloud provenance, 13 events, two-request witness, 32/32 strengthened conditions |
-| Updated connected-flow recording                               | Actual public Cloud flow recorded and inspected; 96.0 seconds, 1440×1000 H.264 MP4 and original WebM                      |
+| Updated connected-flow recording                               | Actual public Cloud flow recorded and inspected; 96.0 seconds, 1440×1000 H.264 MP4 and original WebM                 |
 
 The initial shell probe encountered a DNS restriction (`EAI_AGAIN`). A subsequent direct HTTP probe established the read-only account access recorded above. No credit-consuming research request or complete investigation is implied by those account checks. Provider values remain in the ignored local environment file and are not included in this validation record.
 
@@ -71,4 +71,6 @@ The final recording ran one fresh public Cloud investigation with seed 32127 and
 
 The captioned recording passed its browser run, and landing, research, campaign, witness, and export-result frames were inspected. Local media: `artifacts/nightshift-showcase.mp4` (96.0 seconds, 1440×1000 H.264, 3,005,970 bytes) and `artifacts/nightshift-showcase.webm`. Evidence: `artifacts/nightshift-connected-receipt.json`, `artifacts/nightshift-connected-regression.mjs`, and `artifacts/connected-regression-output.txt`.
 
-Final media URLs are [working video](https://homingo-olive.vercel.app/showcase.mp4) and [pitch deck](https://homingo-olive.vercel.app/nightshift-pitch.pdf). Their files are being included in the final public asset commit; HTTP availability of those two media URLs remains pending the final deployment check.
+Final media URLs are [working video](https://homingo-olive.vercel.app/showcase.mp4) and [pitch deck](https://homingo-olive.vercel.app/nightshift-pitch.pdf). Both were verified against production deployment `332a575`: HTTP 200, correct `video/mp4` and `application/pdf` content types, and downloaded SHA-256 hashes matching the local release files. The 390-pixel homepage footer exposes both links without document overflow. The read-only check started no Cloud investigation. Evidence is saved in `artifacts/public-assets-validation.json`, with the phone capture at `artifacts/qa/public-footer-phone.png`.
+
+The deployed pricing investigation also completed through the authenticated n8n Cloud workflow with seed 1842. Its receipt records `n8n-cloud` provenance, 13 stage events, three official research sources, a two-request witness, and all 32 strengthened conditions passing. The actual result is retained separately as `artifacts/connected-cache-cloud-receipt.json`; this was an account-backed workflow check rather than another browser interaction case.
