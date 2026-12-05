@@ -1,0 +1,253 @@
+{
+  "name": "Nightshift \u00b7 Connected investigation",
+  "nodes": [
+    {
+      "id": "nightshift-trigger",
+      "name": "Receive incident",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 200],
+      "webhookId": "SET_DURING_SETUP",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "SET_DURING_SETUP",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SET_DURING_SETUP",
+          "name": "Nightshift callback authentication"
+        }
+      }
+    },
+    {
+      "id": "nightshift-reproduce",
+      "name": "Reproduce the failure",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 200],
+      "parameters": {
+        "method": "POST",
+        "url": "APP_URL/api/investigations/internal/reproduce",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { runId: $json.body?.runId ?? $json.runId } }}",
+        "options": {
+          "timeout": 70000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SET_DURING_SETUP",
+          "name": "Nightshift callback authentication"
+        }
+      }
+    },
+    {
+      "id": "nightshift-research",
+      "name": "Investigate with Olostep",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 200],
+      "parameters": {
+        "method": "POST",
+        "url": "APP_URL/api/investigations/internal/research",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { runId: $json.body?.runId ?? $json.runId } }}",
+        "options": {
+          "timeout": 70000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SET_DURING_SETUP",
+          "name": "Nightshift callback authentication"
+        }
+      }
+    },
+    {
+      "id": "nightshift-challenge",
+      "name": "Challenge the first repair",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 200],
+      "parameters": {
+        "method": "POST",
+        "url": "APP_URL/api/investigations/internal/challenge",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { runId: $json.body?.runId ?? $json.runId } }}",
+        "options": {
+          "timeout": 70000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SET_DURING_SETUP",
+          "name": "Nightshift callback authentication"
+        }
+      }
+    },
+    {
+      "id": "nightshift-reduce",
+      "name": "Reduce the hidden failure",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [960, 200],
+      "parameters": {
+        "method": "POST",
+        "url": "APP_URL/api/investigations/internal/reduce",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { runId: $json.body?.runId ?? $json.runId } }}",
+        "options": {
+          "timeout": 70000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SET_DURING_SETUP",
+          "name": "Nightshift callback authentication"
+        }
+      }
+    },
+    {
+      "id": "nightshift-verify",
+      "name": "Verify the stronger repair",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1200, 200],
+      "parameters": {
+        "method": "POST",
+        "url": "APP_URL/api/investigations/internal/verify",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { runId: $json.body?.runId ?? $json.runId } }}",
+        "options": {
+          "timeout": 70000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SET_DURING_SETUP",
+          "name": "Nightshift callback authentication"
+        }
+      }
+    },
+    {
+      "id": "nightshift-complete",
+      "name": "Save recovery receipt",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1440, 200],
+      "parameters": {
+        "method": "POST",
+        "url": "APP_URL/api/investigations/internal/complete",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { runId: $json.body?.runId ?? $json.runId } }}",
+        "options": {
+          "timeout": 70000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SET_DURING_SETUP",
+          "name": "Nightshift callback authentication"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Receive incident": {
+      "main": [
+        [
+          {
+            "node": "Reproduce the failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reproduce the failure": {
+      "main": [
+        [
+          {
+            "node": "Investigate with Olostep",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Investigate with Olostep": {
+      "main": [
+        [
+          {
+            "node": "Challenge the first repair",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Challenge the first repair": {
+      "main": [
+        [
+          {
+            "node": "Reduce the hidden failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reduce the hidden failure": {
+      "main": [
+        [
+          {
+            "node": "Verify the stronger repair",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify the stronger repair": {
+      "main": [
+        [
+          {
+            "node": "Save recovery receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 360,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveExecutionProgress": true
+  }
+}

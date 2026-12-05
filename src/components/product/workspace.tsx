@@ -21,6 +21,7 @@ import {
   Fingerprint,
   FlaskConical,
   GitBranch,
+  Globe2,
   History,
   Layers,
   LoaderCircle,
@@ -51,6 +52,7 @@ import type { ScenarioId } from "@/lib/types";
 import StressMap from "./stress-map";
 import FailureWitnessView from "./failure-witness";
 import Dialog from "./dialog";
+import ConnectedInvestigationPanel from "./connected-investigation";
 import styles from "./workspace.module.css";
 
 const phaseLabels: Record<SessionPhase, string> = {
@@ -159,6 +161,9 @@ export default function ProductWorkspace({
     "candidate",
   );
   const [toast, setToast] = useState("");
+  const [workspaceView, setWorkspaceView] = useState<"checkout" | "connected">(
+    "checkout",
+  );
   const [exporting, setExporting] = useState(false);
   const [filter, setFilter] = useState("");
   const challengeRef = useRef<HTMLElement>(null);
@@ -224,6 +229,18 @@ export default function ProductWorkspace({
   );
 
   useEffect(() => {
+    try {
+      if (startIncident)
+        sessionStorage.setItem("nightshift:workspace:view:v1", "checkout");
+      else if (
+        sessionStorage.getItem("nightshift:workspace:view:v1") === "connected"
+      )
+        setWorkspaceView("connected");
+    } catch {
+      // Switching views still works when browser storage is unavailable.
+    }
+  }, [startIncident]);
+  useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(""), 6000);
     return () => clearTimeout(timer);
@@ -240,6 +257,17 @@ export default function ProductWorkspace({
   useEffect(() => {
     if (phase === "challenging") setMapView("candidate");
   }, [phase]);
+
+  function changeWorkspaceView(next: "checkout" | "connected") {
+    setWorkspaceView(next);
+    setPanel(null);
+    setToast("");
+    try {
+      sessionStorage.setItem("nightshift:workspace:view:v1", next);
+    } catch {
+      /* The view remains usable without persistence. */
+    }
+  }
 
   async function saveRegression() {
     if (!witness) return;
@@ -401,23 +429,32 @@ export default function ProductWorkspace({
           <span className={styles.currentNav}>Workspace</span>
         </nav>
         <div className={styles.headerActions}>
-          <button
-            className={styles.headerHistory}
-            onClick={() => setPanel("history")}
-            aria-label="Incident history"
-          >
-            <History size={18} />
-            <span>History</span>
-          </button>
-          <button
-            className="ns-btn ns-btn-secondary"
-            data-testid="incident-report"
-            onClick={() => setPanel("report")}
-            disabled={!session}
-          >
-            <FileText size={17} />
-            <span>Incident report</span>
-          </button>
+          {workspaceView === "checkout" ? (
+            <>
+              <button
+                className={styles.headerHistory}
+                onClick={() => setPanel("history")}
+                aria-label="Incident history"
+              >
+                <History size={18} />
+                <span>History</span>
+              </button>
+              <button
+                className="ns-btn ns-btn-secondary"
+                data-testid="incident-report"
+                onClick={() => setPanel("report")}
+                disabled={!session}
+              >
+                <FileText size={17} />
+                <span>Incident report</span>
+              </button>
+            </>
+          ) : (
+            <span className={styles.connectedHeaderLabel}>
+              <Globe2 size={17} />
+              n8n + Olostep
+            </span>
+          )}
         </div>
       </header>
       <main className={styles.main}>
@@ -459,6 +496,60 @@ export default function ProductWorkspace({
             </div>
           </div>
         </section>
+        <div
+          className={styles.workspaceModes}
+          role="tablist"
+          aria-label="Investigation workspace"
+        >
+          {(
+            [
+              {
+                id: "checkout",
+                label: "Checkout workspace",
+                Icon: FlaskConical,
+              },
+              {
+                id: "connected",
+                label: "Connected investigation",
+                Icon: Globe2,
+              },
+            ] as const
+          ).map(({ id, label, Icon }) => (
+            <button
+              key={id}
+              id={`workspace-view-${id}`}
+              data-testid={`${id}-mode`}
+              role="tab"
+              aria-selected={workspaceView === id}
+              aria-controls={`workspace-panel-${id}`}
+              tabIndex={workspaceView === id ? 0 : -1}
+              onClick={() => changeWorkspaceView(id)}
+              onKeyDown={(event) => {
+                if (
+                  !["ArrowLeft", "ArrowRight", "Home", "End"].includes(
+                    event.key,
+                  )
+                )
+                  return;
+                event.preventDefault();
+                const next =
+                  event.key === "Home"
+                    ? "checkout"
+                    : event.key === "End"
+                      ? "connected"
+                      : id === "checkout"
+                        ? "connected"
+                        : "checkout";
+                changeWorkspaceView(next);
+                document.getElementById(`workspace-view-${next}`)?.focus();
+              }}
+            >
+              <Icon size={18} />
+              <span>{label}</span>
+              {id === "connected" && <small>n8n + Olostep</small>}
+            </button>
+          ))}
+        </div>
         <div className={styles.toolbar}>
           <div
             className={styles.scenarioSwitch}
@@ -512,397 +603,426 @@ export default function ProductWorkspace({
           </div>
         </div>
 
-        <div className={styles.stageRail} aria-label="Recovery progress">
-          {[
-            { title: "Reproduce", Icon: Activity },
-            { title: "Repair", Icon: GitBranch },
-            { title: "Challenge", Icon: ScanLine },
-            { title: "Strengthen", Icon: Fingerprint },
-            { title: "Verify", Icon: ShieldCheck },
-          ].map(({ title, Icon }, index) => (
-            <div
-              key={title}
-              className={`${styles.stage} ${index === phaseIndex ? styles.stageActive : ""} ${index < phaseIndex ? styles.stageDone : ""}`}
-            >
-              <span>
-                {index < phaseIndex ? <Check size={15} /> : <Icon size={16} />}
-              </span>
-              <strong>{title}</strong>
-              {index < 4 && <i />}
-            </div>
-          ))}
-        </div>
+        <section
+          id="workspace-panel-connected"
+          role="tabpanel"
+          aria-labelledby="workspace-view-connected"
+          hidden={workspaceView !== "connected"}
+        >
+          <ConnectedInvestigationPanel
+            scenario={scenario}
+            seed={session?.seed ?? 1842}
+            visible={workspaceView === "connected"}
+          />
+        </section>
 
-        <div className={styles.outcomeGrid}>
-          <section className={styles.outcomePanel}>
-            <div className={styles.panelTop}>
-              <span className={styles.eyebrow}>THE CUSTOMER OUTCOME</span>
-              <span
-                data-testid="workspace-phase"
-                className={`${styles.phasePill} ${verified ? styles.phaseSuccess : phase === "incident" || phase === "counterexample" ? styles.phaseDanger : ""}`}
+        <section
+          id="workspace-panel-checkout"
+          role="tabpanel"
+          aria-labelledby="workspace-view-checkout"
+          hidden={workspaceView !== "checkout"}
+        >
+          <div className={styles.stageRail} aria-label="Recovery progress">
+            {[
+              { title: "Reproduce", Icon: Activity },
+              { title: "Repair", Icon: GitBranch },
+              { title: "Challenge", Icon: ScanLine },
+              { title: "Strengthen", Icon: Fingerprint },
+              { title: "Verify", Icon: ShieldCheck },
+            ].map(({ title, Icon }, index) => (
+              <div
+                key={title}
+                className={`${styles.stage} ${index === phaseIndex ? styles.stageActive : ""} ${index < phaseIndex ? styles.stageDone : ""}`}
               >
-                <span />
-                {phaseLabels[phase]}
-              </span>
-            </div>
-            <h2>
-              {phase === "ready"
-                ? content.invariant
-                : verified
-                  ? "Correct outcomes. Challenged repair."
-                  : phase === "candidate" || phase === "challenging"
-                    ? "The first checks passed. What did they miss?"
-                    : phase === "counterexample" || phase === "reducing"
-                      ? "The edge case changed everything."
-                      : scenario === "payments"
-                        ? "The order succeeded. The charge happened twice."
-                        : "The response arrived. The price was someone else's."}
-            </h2>
-            <div className={styles.transactionScene}>
-              <div className={styles.transactionRequest}>
-                <span className={styles.sceneIcon}>
-                  {scenario === "payments" ? (
-                    <CreditCard size={23} />
+                <span>
+                  {index < phaseIndex ? (
+                    <Check size={15} />
                   ) : (
-                    <Layers size={23} />
+                    <Icon size={16} />
+                  )}
+                </span>
+                <strong>{title}</strong>
+                {index < 4 && <i />}
+              </div>
+            ))}
+          </div>
+
+          <div className={styles.outcomeGrid}>
+            <section className={styles.outcomePanel}>
+              <div className={styles.panelTop}>
+                <span className={styles.eyebrow}>THE CUSTOMER OUTCOME</span>
+                <span
+                  data-testid="workspace-phase"
+                  className={`${styles.phasePill} ${verified ? styles.phaseSuccess : phase === "incident" || phase === "counterexample" ? styles.phaseDanger : ""}`}
+                >
+                  <span />
+                  {phaseLabels[phase]}
+                </span>
+              </div>
+              <h2>
+                {phase === "ready"
+                  ? content.invariant
+                  : verified
+                    ? "Correct outcomes. Challenged repair."
+                    : phase === "candidate" || phase === "challenging"
+                      ? "The first checks passed. What did they miss?"
+                      : phase === "counterexample" || phase === "reducing"
+                        ? "The edge case changed everything."
+                        : scenario === "payments"
+                          ? "The order succeeded. The charge happened twice."
+                          : "The response arrived. The price was someone else's."}
+              </h2>
+              <div className={styles.transactionScene}>
+                <div className={styles.transactionRequest}>
+                  <span className={styles.sceneIcon}>
+                    {scenario === "payments" ? (
+                      <CreditCard size={23} />
+                    ) : (
+                      <Layers size={23} />
+                    )}
+                  </span>
+                  <div>
+                    <span className={styles.eyebrow}>{content.request}</span>
+                    <strong>
+                      {transaction
+                        ? currency(
+                            transaction.expectedAmount,
+                            transaction.currency,
+                          )
+                        : "Checking…"}
+                    </strong>
+                    <small>
+                      {transaction?.id.split("/")[0] ??
+                        "Preparing a clean workload"}
+                    </small>
+                  </div>
+                  <span className={styles.httpPill}>
+                    HTTP{" "}
+                    {result && result.successRate === 100
+                      ? "200"
+                      : result
+                        ? `${Math.round(result.successRate)}%`
+                        : "—"}
+                  </span>
+                </div>
+                <div className={styles.requestPath}>
+                  <span />
+                  <motion.i
+                    animate={
+                      !reducedMotion && busy
+                        ? { x: [-30, 120], opacity: [0, 1, 0] }
+                        : { x: 0, opacity: 1 }
+                    }
+                    transition={{ duration: 1.3, repeat: busy ? Infinity : 0 }}
+                  />
+                  <span className={styles.pathLabel}>
+                    {scenario === "payments"
+                      ? "payment records"
+                      : "catalog response"}
+                  </span>
+                  <span />
+                </div>
+                <div
+                  className={`${styles.ledgerOutcome} ${result && !result.passed ? styles.ledgerIncorrect : styles.ledgerCorrect}`}
+                >
+                  <div className={styles.ledgerHeading}>
+                    <span className={styles.eyebrow}>{content.system}</span>
+                    {result?.passed ? (
+                      <CheckCheck size={20} />
+                    ) : result ? (
+                      <TriangleAlert size={20} />
+                    ) : (
+                      <Database size={20} />
+                    )}
+                  </div>
+                  <div className={styles.ledgerMain}>
+                    {scenario === "payments" ? (
+                      <>
+                        <strong>{transaction?.charges ?? "—"}</strong>
+                        <span>
+                          charge{transaction?.charges === 1 ? "" : "s"}
+                          <small>for this order</small>
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <strong className={styles.priceValue}>
+                          {transaction
+                            ? currency(transaction.amount, transaction.currency)
+                            : "—"}
+                        </strong>
+                        <span>
+                          returned price
+                          <small>
+                            expected{" "}
+                            {transaction
+                              ? currency(
+                                  transaction.expectedAmount,
+                                  transaction.currency,
+                                )
+                              : "—"}
+                          </small>
+                        </span>
+                      </>
+                    )}
+                  </div>
+                  <span className={styles.outcomeLabel}>
+                    {result
+                      ? result.passed
+                        ? "The business checks agree."
+                        : "A successful response hid an incorrect outcome."
+                      : "The workload is being prepared."}
+                  </span>
+                </div>
+              </div>
+              <div className={styles.outcomeFoot}>
+                <span>
+                  <span className={styles.miniDot} />
+                  {result?.caseCount ?? "—"} executed requests
+                </span>
+                <button
+                  className={styles.textButton}
+                  onClick={() => setPanel("evidence")}
+                >
+                  Inspect the evidence
+                  <ScanLine size={15} />
+                </button>
+              </div>
+            </section>
+            <aside
+              className={`${styles.actionPanel} ${verified ? styles.actionSuccess : ""}`}
+            >
+              <div className={styles.actionIcon}>
+                {verified ? (
+                  <ShieldCheck size={25} />
+                ) : phase === "counterexample" ? (
+                  <Fingerprint size={25} />
+                ) : (
+                  <GitBranch size={25} />
+                )}
+              </div>
+              <span className={styles.actionKicker}>YOUR NEXT MOVE</span>
+              <h2>{nextAction.title}</h2>
+              <p>{nextAction.body}</p>
+              <button
+                className={styles.actionButton}
+                data-testid={nextAction.testid}
+                onClick={() => void nextAction.action()}
+                disabled={!session || busy || exporting}
+              >
+                {busy || exporting ? (
+                  <LoaderCircle className={styles.spin} size={18} />
+                ) : (
+                  <nextAction.Icon size={18} />
+                )}
+                <span>
+                  {busy
+                    ? phase === "reducing"
+                      ? "Reducing the failure"
+                      : phase === "strengthening"
+                        ? "Verifying repair"
+                        : "Executing checks"
+                    : exporting
+                      ? "Preparing test"
+                      : nextAction.label}
+                </span>
+              </button>
+              {busy && (
+                <button
+                  className={styles.cancelButton}
+                  onClick={control.cancel}
+                >
+                  <Square size={11} />
+                  Pause execution
+                </button>
+              )}
+              <div className={styles.actionFoot}>
+                <ShieldCheck size={14} />
+                <span>Business checks decide the result.</span>
+              </div>
+            </aside>
+          </div>
+
+          <section
+            className={styles.insights}
+            aria-label="Understand this incident"
+          >
+            <div>
+              <span className={styles.insightIcon}>
+                <Activity size={19} />
+              </span>
+              <span className={styles.eyebrow}>WHAT BROKE</span>
+              <p>
+                {witness
+                  ? scenario === "payments"
+                    ? "Different orders shared a separator-joined payment identity. One customer’s payment was reused for another customer’s order."
+                    : "Different customer and currency fields produced the same cache address. A cached price was reused for a separate request."
+                  : content.problem}
+              </p>
+            </div>
+            <div>
+              <span className={styles.insightIcon}>
+                <GitBranch size={19} />
+              </span>
+              <span className={styles.eyebrow}>WHAT CHANGED</span>
+              <p>
+                {verified
+                  ? "A structured identity keeps separate operations separate, even when their text contains the same separator."
+                  : witness
+                    ? "The candidate preserved retry identity, but joined separate fields ambiguously. The retained requests show the collision."
+                    : session?.candidate
+                      ? content.change
+                      : "A repair must change the behavior that caused the failure, while preserving correct customer outcomes."}
+              </p>
+            </div>
+            <div>
+              <span className={styles.insightIcon}>
+                <ShieldCheck size={19} />
+              </span>
+              <span className={styles.eyebrow}>
+                {verified ? "WHY IT PASSED" : "WHAT MUST HOLD"}
+              </span>
+              <p>
+                {verified
+                  ? `${allPassed} challenge conditions passed. The retained failure also passed with the original fault still enabled.`
+                  : content.outcome}
+              </p>
+            </div>
+          </section>
+
+          <section className={styles.challengePanel} ref={challengeRef}>
+            <div className={styles.sectionHeading}>
+              <div>
+                <span className={styles.eyebrow}>GO BEYOND THE HAPPY PATH</span>
+                <h2>
+                  Put the repair under pressure<span>.</span>
+                </h2>
+                <p>
+                  Different requests. Same repair. Customer outcomes decide
+                  which conditions pass.
+                </p>
+              </div>
+              <div
+                className={styles.mapSwitch}
+                role="group"
+                aria-label="Repair comparison"
+              >
+                <button
+                  aria-pressed={mapView === "candidate"}
+                  className={
+                    mapView === "candidate" ? styles.activeMapView : ""
+                  }
+                  onClick={() => {
+                    setMapView("candidate");
+                    setSelectedCell(null);
+                  }}
+                >
+                  Candidate repair
+                </button>
+                <button
+                  aria-pressed={mapView === "strengthened"}
+                  className={
+                    mapView === "strengthened" ? styles.activeMapView : ""
+                  }
+                  disabled={!session?.strengthenedCampaign}
+                  onClick={() => {
+                    setMapView("strengthened");
+                    setSelectedCell(null);
+                  }}
+                >
+                  Stronger repair
+                </button>
+              </div>
+            </div>
+            <StressMap
+              scenario={scenario}
+              seed={session?.seed ?? 1842}
+              campaign={campaign}
+              selected={selectedCell}
+              onSelect={explain}
+              busy={busy}
+            />
+            {selectedCell && (
+              <div className={styles.selectedCondition}>
+                <span
+                  className={
+                    selectedCell.result.passed
+                      ? styles.conditionPassed
+                      : styles.conditionFailed
+                  }
+                >
+                  {selectedCell.result.passed ? (
+                    <Check size={18} />
+                  ) : (
+                    <X size={18} />
                   )}
                 </span>
                 <div>
-                  <span className={styles.eyebrow}>{content.request}</span>
-                  <strong>
-                    {transaction
-                      ? currency(
-                          transaction.expectedAmount,
-                          transaction.currency,
-                        )
-                      : "Checking…"}
-                  </strong>
-                  <small>
-                    {transaction?.id.split("/")[0] ??
-                      "Preparing a clean workload"}
-                  </small>
+                  <strong>{selectedCell.label}</strong>
+                  <p>{selectedCell.suite.conditions.join(" · ")}</p>
                 </div>
-                <span className={styles.httpPill}>
-                  HTTP{" "}
-                  {result && result.successRate === 100
-                    ? "200"
-                    : result
-                      ? `${Math.round(result.successRate)}%`
-                      : "—"}
-                </span>
-              </div>
-              <div className={styles.requestPath}>
-                <span />
-                <motion.i
-                  animate={
-                    !reducedMotion && busy
-                      ? { x: [-30, 120], opacity: [0, 1, 0] }
-                      : { x: 0, opacity: 1 }
+                <span>
+                  {
+                    selectedCell.result.checks.filter((check) => check.passed)
+                      .length
                   }
-                  transition={{ duration: 1.3, repeat: busy ? Infinity : 0 }}
-                />
-                <span className={styles.pathLabel}>
-                  {scenario === "payments"
-                    ? "payment records"
-                    : "catalog response"}
-                </span>
-                <span />
-              </div>
-              <div
-                className={`${styles.ledgerOutcome} ${result && !result.passed ? styles.ledgerIncorrect : styles.ledgerCorrect}`}
-              >
-                <div className={styles.ledgerHeading}>
-                  <span className={styles.eyebrow}>{content.system}</span>
-                  {result?.passed ? (
-                    <CheckCheck size={20} />
-                  ) : result ? (
-                    <TriangleAlert size={20} />
-                  ) : (
-                    <Database size={20} />
-                  )}
-                </div>
-                <div className={styles.ledgerMain}>
-                  {scenario === "payments" ? (
-                    <>
-                      <strong>{transaction?.charges ?? "—"}</strong>
-                      <span>
-                        charge{transaction?.charges === 1 ? "" : "s"}
-                        <small>for this order</small>
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <strong className={styles.priceValue}>
-                        {transaction
-                          ? currency(transaction.amount, transaction.currency)
-                          : "—"}
-                      </strong>
-                      <span>
-                        returned price
-                        <small>
-                          expected{" "}
-                          {transaction
-                            ? currency(
-                                transaction.expectedAmount,
-                                transaction.currency,
-                              )
-                            : "—"}
-                        </small>
-                      </span>
-                    </>
-                  )}
-                </div>
-                <span className={styles.outcomeLabel}>
-                  {result
-                    ? result.passed
-                      ? "The business checks agree."
-                      : "A successful response hid an incorrect outcome."
-                    : "The workload is being prepared."}
+                  /{selectedCell.result.checks.length} checks
                 </span>
               </div>
+            )}
+          </section>
+
+          {witness && (
+            <div ref={witnessRef}>
+              <FailureWitnessView
+                witness={witness}
+                verified={verified}
+                onInspect={() => setPanel("source")}
+                onStrengthen={() => void control.strengthen()}
+                busy={busy}
+              />
             </div>
-            <div className={styles.outcomeFoot}>
-              <span>
-                <span className={styles.miniDot} />
-                {result?.caseCount ?? "—"} executed requests
+          )}
+
+          <section className={styles.receiptSection}>
+            <div className={styles.receiptIcon}>
+              <FileCheck2 size={30} />
+            </div>
+            <div>
+              <span className={styles.eyebrow}>
+                AN INCIDENT SHOULD LEAVE SOMETHING USEFUL
               </span>
+              <h2>
+                {verified
+                  ? "Keep the test. Keep the confidence."
+                  : "Recovery should come with a receipt."}
+              </h2>
+              <p>
+                {verified
+                  ? "Save the exact failure as a runnable check. The next repair has to pass it too."
+                  : "Requests, failed alternatives, and the tested source stay together in one inspectable record."}
+              </p>
+            </div>
+            <div className={styles.receiptActions}>
+              {witness && verified && (
+                <button
+                  className="ns-btn ns-btn-primary"
+                  onClick={saveRegression}
+                  disabled={exporting}
+                >
+                  <ArrowDownToLine size={17} />
+                  Save regression test
+                </button>
+              )}
               <button
-                className={styles.textButton}
-                onClick={() => setPanel("evidence")}
+                className="ns-btn ns-btn-secondary"
+                onClick={() => setPanel("report")}
               >
-                Inspect the evidence
-                <ScanLine size={15} />
+                <FileText size={17} />
+                Open incident receipt
               </button>
             </div>
           </section>
-          <aside
-            className={`${styles.actionPanel} ${verified ? styles.actionSuccess : ""}`}
-          >
-            <div className={styles.actionIcon}>
-              {verified ? (
-                <ShieldCheck size={25} />
-              ) : phase === "counterexample" ? (
-                <Fingerprint size={25} />
-              ) : (
-                <GitBranch size={25} />
-              )}
-            </div>
-            <span className={styles.actionKicker}>YOUR NEXT MOVE</span>
-            <h2>{nextAction.title}</h2>
-            <p>{nextAction.body}</p>
-            <button
-              className={styles.actionButton}
-              data-testid={nextAction.testid}
-              onClick={() => void nextAction.action()}
-              disabled={!session || busy || exporting}
-            >
-              {busy || exporting ? (
-                <LoaderCircle className={styles.spin} size={18} />
-              ) : (
-                <nextAction.Icon size={18} />
-              )}
-              <span>
-                {busy
-                  ? phase === "reducing"
-                    ? "Reducing the failure"
-                    : phase === "strengthening"
-                      ? "Verifying repair"
-                      : "Executing checks"
-                  : exporting
-                    ? "Preparing test"
-                    : nextAction.label}
-              </span>
-            </button>
-            {busy && (
-              <button className={styles.cancelButton} onClick={control.cancel}>
-                <Square size={11} />
-                Pause execution
-              </button>
-            )}
-            <div className={styles.actionFoot}>
-              <ShieldCheck size={14} />
-              <span>Business checks decide the result.</span>
-            </div>
-          </aside>
-        </div>
-
-        <section
-          className={styles.insights}
-          aria-label="Understand this incident"
-        >
-          <div>
-            <span className={styles.insightIcon}>
-              <Activity size={19} />
-            </span>
-            <span className={styles.eyebrow}>WHAT BROKE</span>
-            <p>
-              {witness
-                ? scenario === "payments"
-                  ? "Different orders shared a separator-joined payment identity. One customer’s payment was reused for another customer’s order."
-                  : "Different customer and currency fields produced the same cache address. A cached price was reused for a separate request."
-                : content.problem}
-            </p>
-          </div>
-          <div>
-            <span className={styles.insightIcon}>
-              <GitBranch size={19} />
-            </span>
-            <span className={styles.eyebrow}>WHAT CHANGED</span>
-            <p>
-              {verified
-                ? "A structured identity keeps separate operations separate, even when their text contains the same separator."
-                : witness
-                  ? "The candidate preserved retry identity, but joined separate fields ambiguously. The retained requests show the collision."
-                  : session?.candidate
-                    ? content.change
-                    : "A repair must change the behavior that caused the failure, while preserving correct customer outcomes."}
-            </p>
-          </div>
-          <div>
-            <span className={styles.insightIcon}>
-              <ShieldCheck size={19} />
-            </span>
-            <span className={styles.eyebrow}>
-              {verified ? "WHY IT PASSED" : "WHAT MUST HOLD"}
-            </span>
-            <p>
-              {verified
-                ? `${allPassed} challenge conditions passed. The retained failure also passed with the original fault still enabled.`
-                : content.outcome}
-            </p>
-          </div>
-        </section>
-
-        <section className={styles.challengePanel} ref={challengeRef}>
-          <div className={styles.sectionHeading}>
-            <div>
-              <span className={styles.eyebrow}>GO BEYOND THE HAPPY PATH</span>
-              <h2>
-                Put the repair under pressure<span>.</span>
-              </h2>
-              <p>
-                Different requests. Same repair. Customer outcomes decide which
-                conditions pass.
-              </p>
-            </div>
-            <div
-              className={styles.mapSwitch}
-              role="group"
-              aria-label="Repair comparison"
-            >
-              <button
-                aria-pressed={mapView === "candidate"}
-                className={mapView === "candidate" ? styles.activeMapView : ""}
-                onClick={() => {
-                  setMapView("candidate");
-                  setSelectedCell(null);
-                }}
-              >
-                Candidate repair
-              </button>
-              <button
-                aria-pressed={mapView === "strengthened"}
-                className={
-                  mapView === "strengthened" ? styles.activeMapView : ""
-                }
-                disabled={!session?.strengthenedCampaign}
-                onClick={() => {
-                  setMapView("strengthened");
-                  setSelectedCell(null);
-                }}
-              >
-                Stronger repair
-              </button>
-            </div>
-          </div>
-          <StressMap
-            scenario={scenario}
-            seed={session?.seed ?? 1842}
-            campaign={campaign}
-            selected={selectedCell}
-            onSelect={explain}
-            busy={busy}
-          />
-          {selectedCell && (
-            <div className={styles.selectedCondition}>
-              <span
-                className={
-                  selectedCell.result.passed
-                    ? styles.conditionPassed
-                    : styles.conditionFailed
-                }
-              >
-                {selectedCell.result.passed ? (
-                  <Check size={18} />
-                ) : (
-                  <X size={18} />
-                )}
-              </span>
-              <div>
-                <strong>{selectedCell.label}</strong>
-                <p>{selectedCell.suite.conditions.join(" · ")}</p>
-              </div>
-              <span>
-                {
-                  selectedCell.result.checks.filter((check) => check.passed)
-                    .length
-                }
-                /{selectedCell.result.checks.length} checks
-              </span>
-            </div>
-          )}
-        </section>
-
-        {witness && (
-          <div ref={witnessRef}>
-            <FailureWitnessView
-              witness={witness}
-              verified={verified}
-              onInspect={() => setPanel("source")}
-              onStrengthen={() => void control.strengthen()}
-              busy={busy}
-            />
-          </div>
-        )}
-
-        <section className={styles.receiptSection}>
-          <div className={styles.receiptIcon}>
-            <FileCheck2 size={30} />
-          </div>
-          <div>
-            <span className={styles.eyebrow}>
-              AN INCIDENT SHOULD LEAVE SOMETHING USEFUL
-            </span>
-            <h2>
-              {verified
-                ? "Keep the test. Keep the confidence."
-                : "Recovery should come with a receipt."}
-            </h2>
-            <p>
-              {verified
-                ? "Save the exact failure as a runnable check. The next repair has to pass it too."
-                : "Requests, failed alternatives, and the tested source stay together in one inspectable record."}
-            </p>
-          </div>
-          <div className={styles.receiptActions}>
-            {witness && verified && (
-              <button
-                className="ns-btn ns-btn-primary"
-                onClick={saveRegression}
-                disabled={exporting}
-              >
-                <ArrowDownToLine size={17} />
-                Save regression test
-              </button>
-            )}
-            <button
-              className="ns-btn ns-btn-secondary"
-              onClick={() => setPanel("report")}
-            >
-              <FileText size={17} />
-              Open incident receipt
-            </button>
-          </div>
         </section>
         <footer className={styles.footer}>
           <Link href="/">
@@ -1255,8 +1375,20 @@ export default function ProductWorkspace({
               {
                 Icon: Activity,
                 title: "Reproduce the customer failure",
-                text: "A reference checkout runs in your browser. Requests execute against its payment ledger or customer catalog, while a fixed fault remains active.",
+                text:
+                  workspaceView === "connected"
+                    ? "An n8n workflow runs the reference checkout on the server. Requests execute against its payment ledger or customer catalog, with a fixed fault still active."
+                    : "A reference checkout runs in your browser. Requests execute against its payment ledger or customer catalog, while a fixed fault remains active.",
               },
+              ...(workspaceView === "connected"
+                ? [
+                    {
+                      Icon: Globe2,
+                      title: "Ground the investigation in cited evidence",
+                      text: "Olostep retrieves relevant documentation and supplies an investigation with source links. External context explains the observed behavior; independent checks determine the repair's result.",
+                    },
+                  ]
+                : []),
               {
                 Icon: GitBranch,
                 title: "Compare executable repair strategies",

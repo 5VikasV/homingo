@@ -11,7 +11,26 @@ Published cutoff: **6 December 2026, 11:59 PM IST**. The team captain submits th
 - [ ] AI development tools, runtime models where used, APIs, and libraries are disclosed.
 - [ ] A short working video shows the real incident, campaign, witness, and repair checks.
 - [ ] The video link opens without an access request.
+- [ ] A short pitch deck covers the problem, approach, architecture, and results; its link opens without an access request.
 - [ ] The team captain saves the submission before the deadline.
+
+## Olostep post reminder
+
+- [ ] After the Olostep integration works and before submitting, publish a LinkedIn or X post showing its useful role in NIGHTSHIFT and tag Olostep. Include the working website or video, and keep the public post link with the submission materials.
+
+This post is required for the separate Olostep prize. The user requested a reminder during final submission preparation. See the [official partner requirements](https://hackathon.homingo.co.in/prizes).
+
+The review-only [post draft](OLOSTEP_POST.md) is ready to adapt after the deployed workflow has passed. It has not been published.
+
+## Pitch deck
+
+Generate the eight-slide PDF locally with the free Python packages `reportlab` and `fonttools` installed:
+
+```bash
+python scripts/create-pitch-deck.py --build-verified --unit-tests 85 --browser-tests 12
+```
+
+The output is `artifacts/nightshift-pitch-deck.pdf`. The default deck keeps full n8n Cloud orchestration marked as pending. Add `--cloud-verified` only after the real deployed workflow succeeds. Update the validation counts to completed results, then publish the PDF at an accessible link for submission.
 
 ## Website and evidence
 
@@ -25,13 +44,15 @@ Published cutoff: **6 December 2026, 11:59 PM IST**. The team captain submits th
 - [ ] Desktop, tablet, phone, keyboard, and reduced-motion checks pass.
 - [ ] Credentials, private telemetry, build output, and local environment files are absent from the public repository.
 - [ ] The submitted commit, deployed site, and video describe the same product behavior.
+- [ ] If connected investigation is enabled, the deployed n8n workflow, Olostep sources, persisted run, and canonical verification result are exercised through the actual accounts.
+- [ ] The connected receipt distinguishes external research from observed reference checkout outcomes.
 - [ ] The optional server integration is described separately and is not advertised as validated without account-backed checks.
 
 ## Short project description
 
 NIGHTSHIFT is a repair verification workspace that makes a fix prove itself. Visitors reproduce payment or pricing failures, test an apparent repair, and explore a stress map of generated conditions. When a repair still fails, NIGHTSHIFT reduces the incident to a small reproducible request sequence and turns it into a portable regression check. The verifier checks customer outcomes rather than trusting successful HTTP responses.
 
-The main product runs an account-free reference system in the browser. Declared repair strategies, seeded conditions, independent checks, and exported evidence are executable. Do not describe this path as calling a runtime language model or operating arbitrary production systems.
+The account-free product runs a reference system in the browser. Declared repair strategies, seeded conditions, independent checks, and exported evidence are executable. Its connected investigation uses n8n to coordinate server stages and retain history, with Olostep supplying cited research. Describe account-backed results only after their actual checks succeed. Neither path claims to repair arbitrary production systems.
 
 ## Initial customer
 

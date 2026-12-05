@@ -2,7 +2,7 @@
 
 **Software breaks. Make the fix prove itself.**
 
-NIGHTSHIFT is a browser-based repair verification workspace for Homingo Hack Days, problem B3 in the Automation track. Reproduce an incorrect customer outcome, compare repair strategies, then challenge the apparent fix with requests ordinary checks did not cover.
+NIGHTSHIFT is a repair verification workspace for Homingo Hack Days, problem B3 in the Automation track. Reproduce an incorrect customer outcome, compare repair strategies, then challenge the apparent fix with requests ordinary checks did not cover.
 
 The defining interaction is a failure hidden inside a plausible repair: the stress map discovers it, a reducer isolates a short reproducer, and an exported regression test keeps that failure in the next repair's acceptance checks.
 
@@ -14,8 +14,9 @@ The defining interaction is a failure hidden inside a plausible repair: the stre
 - **An inspectable stress map:** each cell comes from an executed workload, with its conditions and violated business checks available for inspection.
 - **A small failure witness:** reduction removes unnecessary requests while retaining the same failed invariant, initial state, and fault schedule.
 - **A regression check to keep:** download a standalone Node test containing the execution kernel, workload, rejected policy, and strengthened policy.
+- **A connected investigation:** when configured, n8n coordinates server execution and persistent incident history while Olostep supplies a cited investigation from external sources. The same independent kernel checks the reference checkout's repair.
 
-The reference checkout runs in the browser. Repair strategies are explicit executable policies; this account-free path does not call a runtime language model or connect to production customer systems. Timing introduced by the controlled gateway is modeled application time, while computation duration is measured. A passing campaign establishes the tested conditions rather than universal correctness.
+The account-free reference checkout runs in the browser. Repair strategies are explicit executable policies; this path does not call a runtime language model or connect to production customer systems. The connected path moves reference verification to the server and adds account-backed orchestration, AI research, and history. External research is an attributed hypothesis; the reference ledger and catalog determine the repair's verdict. Timing introduced by the controlled gateway is modeled application time, while computation duration is measured. A passing campaign establishes the tested conditions rather than universal correctness.
 
 ## Run locally
 
@@ -26,7 +27,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. The landing page is at `/`; the product is at `/workspace`.
+Open `http://localhost:3000`. The landing page is at `/`; the product is at `/workspace`. Its Checkout workspace and Connected investigation modes keep one outcome visible at a time while preserving their separate sessions.
 
 To open a fresh payment incident directly:
 
@@ -35,6 +36,8 @@ http://localhost:3000/workspace?scenario=payments&start=incident
 ```
 
 Use `scenario=cache` for the pricing incident.
+
+To configure the n8n and Olostep investigation, follow [CONNECTED_INTEGRATION.md](docs/CONNECTED_INTEGRATION.md). It needs partner credentials; it does not require Groq, Neon, or Vercel Sandbox. Keep actual credentials in the ignored `.env.local` file or server-side Vercel environment settings.
 
 ## How the challenge works
 
@@ -66,7 +69,7 @@ The normal browser suite covers the landing-to-workspace flow, both scenarios, t
 
 Import the public repository into a standard Next.js Vercel project. Use root directory `./`, the default build command (`npm run build`), automatic dependency installation, and the Next.js output default. Leave environment variables empty for the account-free experience.
 
-The optional server integration remains separately gated. It is not required for the main workspace and must not be described as validated without its own account-backed checks. See [LIVE_INTEGRATION.md](docs/LIVE_INTEGRATION.md).
+For connected investigations, configure the server environment and publish the matching n8n workflow using [CONNECTED_INTEGRATION.md](docs/CONNECTED_INTEGRATION.md). Enable that path only after its actual account-backed checks succeed. The older source-repair integration using Groq, Neon, and Vercel Sandbox remains separately gated; see [LIVE_INTEGRATION.md](docs/LIVE_INTEGRATION.md).
 
 ## Architecture and research
 
@@ -79,7 +82,8 @@ See [architecture](docs/ARCHITECTURE.md), [primary-source research](docs/RESEARC
 The competition permits AI development tools and requires disclosure in the repository. This section is technical submission provenance rather than website copy.
 
 - **Development assistant:** OpenAI Codex, used for research, implementation, tests, and documentation with delegated engineering tasks.
-- **Main runtime:** deterministic browser execution with declared repair strategies; no runtime language model is required.
+- **Reference verification:** deterministic execution of declared repair strategies in the browser or server; the verifier's verdict does not depend on a language model's confidence.
+- **Connected investigation:** n8n Cloud workflow execution and Data Tables, plus the Olostep Answers API for structured investigation with source links. Olostep's hosted model supplies research; the canonical reference kernel supplies the repair verdict.
 - **Optional runtime integration:** Groq-hosted `openai/gpt-oss-120b`, Vercel Sandbox, Vercel Workflow, and Neon Postgres. This is disabled until configured and checked.
 - **Application and interaction:** Next.js, React, TypeScript, Tailwind CSS, Lucide React, Motion, and React Bits Threads. Existing server/source inspection dependencies remain pinned in the lockfile.
 - **Typography:** bundled Manrope, subject to its SIL Open Font License.
@@ -89,4 +93,4 @@ Preserve the upstream notices for adapted components and bundled fonts. Original
 
 ## Submission
 
-Homingo requires a public GitHub repository with setup instructions and a short working video. A hosted website and deck are optional additions. The published cutoff is **6 December 2026, 11:59 PM IST**. [Official procedure](https://hackathon.homingo.co.in/how-it-works)
+Homingo requires a public GitHub repository with setup instructions, a short working video, and a short pitch deck. A hosted website is an optional addition. The published cutoff is **6 December 2026, 11:59 PM IST**. [Official procedure](https://hackathon.homingo.co.in/how-it-works)

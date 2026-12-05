@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:browser": "playwright test",
-    "smoke:live": "node --import tsx scripts/smoke-live.ts"
+    "smoke:live": "node --import tsx scripts/smoke-live.ts",
+    "setup:connected": "tsx scripts/setup-connected.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",

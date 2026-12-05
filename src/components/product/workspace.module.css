@@ -3705,3 +3705,87 @@
   width: fit-content;
   font-size: 14px;
 }
+
+.workspaceModes {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px;
+  margin-bottom: 24px;
+  border: 1px solid #dfe6f2;
+  background: #edf2fa;
+  border-radius: 11px;
+}
+.workspaceModes button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 19px;
+  border-radius: 7px;
+  color: #7b8ba2;
+  font-size: 15px;
+  font-weight: 550;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+}
+.workspaceModes button[aria-selected="true"] {
+  background: #fff;
+  color: #325b9d;
+  box-shadow: 0 1px 5px #253f690b;
+}
+.workspaceModes button small {
+  font-size: 10px;
+  color: #8ca1c1;
+  padding: 3px 6px;
+  background: #f4f7fd;
+  border: 1px solid #e7edf7;
+  border-radius: 4px;
+  margin-left: 2px;
+}
+.connectedHeaderLabel {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  color: #6c84aa;
+}
+@media (max-width: 760px) {
+  .workspaceModes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    gap: 4px;
+    margin-bottom: 20px;
+  }
+  .workspaceModes button {
+    padding: 12px;
+    font-size: 13px;
+    gap: 8px;
+    min-height: 49px;
+    line-height: 1.5;
+  }
+  .workspaceModes button > svg {
+    flex-shrink: 0;
+    width: 17px;
+  }
+  .workspaceModes button small {
+    display: none;
+  }
+  .connectedHeaderLabel {
+    font-size: 12px;
+  }
+}
+@media (max-width: 480px) {
+  .workspaceModes button {
+    font-size: 12px;
+    padding: 10px 9px;
+  }
+  .connectedHeaderLabel {
+    font-size: 10px;
+  }
+  .connectedHeaderLabel > svg {
+    width: 14px;
+  }
+}

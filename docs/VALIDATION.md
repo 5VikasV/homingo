@@ -29,3 +29,32 @@ The account-free path evaluates declared policies in a reference application. Ga
 ## Separate cloud boundary
 
 The optional server integration has not been exercised with real Groq, Neon, or Vercel Sandbox credentials during this redesign. It stays gated until those accounts and its independent checks are configured. Local execution and build results do not imply successful cloud source repair.
+
+## Connected investigation validation — 5 December 2026
+
+The n8n and Olostep path is a separate integration from the earlier source-repair stack. The table below records its own checks. Earlier browser results and the existing recording do not establish that this added path has run against the actual accounts.
+
+| Check                                                          | Status                                                                                                              |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Server stage and provider boundary checks                      | Default suite: 85 checks passed, with one opt-in account check skipped                                              |
+| Connected browser progress, errors, and persisted-run behavior | Six connected fixture checks passed after provenance and mode guards                                                |
+| Connected source and credentials absent from browser responses | Public response and source boundaries checked; provider keys remain server-only                                     |
+| Production build with connected routes                         | Optimized production build passed with all connected routes included                                                |
+| n8n account read access                                        | Workflow list and Data Table list returned HTTP 200 on 5 December                                                   |
+| Provisioned n8n investigation Data Table                       | Create returned HTTP 201; dedicated string-column schema configured                                                 |
+| n8n callback credential                                        | Creation returned HTTP 200; no credential values included in evidence                                               |
+| Provisioned n8n workflow                                       | Setup in progress; remains inactive until deployed callbacks are ready                                              |
+| Olostep account balance                                        | Credit endpoint returned HTTP 200, usage allowed, 5,500 credits available                                           |
+| Actual Olostep cited investigation                             | Account-backed stage canary returned accepted cited research                                                        |
+| Actual Data Table storage and server stages                    | Canary completed all six stages in 37.76 seconds, with a two-request witness and 32 passing strengthened conditions |
+| n8n Cloud workflow orchestration                               | Pending deployed-origin workflow check; the stage canary used a no-op trigger                                       |
+| Deployed-origin complete reference investigation               | Pending account-backed check                                                                                        |
+| Updated connected-flow recording                               | Pending complete validated flow                                                                                     |
+
+The initial shell probe encountered a DNS restriction (`EAI_AGAIN`). A subsequent direct HTTP probe established the read-only account access recorded above. No credit-consuming research request or complete investigation is implied by those account checks. Provider values remain in the ignored local environment file and are not included in this validation record.
+
+The account-backed stage canary separately exercised actual Olostep research, n8n Data Table read/write and conditional updates, and all six server stages. It found eight failing candidate conditions, reduced the failure to two requests, and checked all 32 strengthened conditions. Its trigger was deliberately replaced with a no-op, so it establishes the provider and server-stage path rather than an executed n8n Cloud workflow. The local receipt is `artifacts/connected-account-receipt.json`. This canary must not be reused or presented as proof of Cloud orchestration.
+
+Interface validation passed all 12 functional browser checks against the optimized production server, after the mode, cancellation, and orchestration-provenance controls were added. The run completed in 16.2 seconds. The connected tests use isolated research responses and canonical executed reference fixtures. They confirm progress, attribution links, receipt download, independently executed regression export, refresh, malformed-proof withholding, scenario changes, owner-capability cancellation, and 390-pixel layout. Their `connected-interface-*` captures are interface QA rather than account-backed recording evidence.
+
+The eight-slide pitch is generated by `scripts/create-pitch-deck.py` at `artifacts/nightshift-pitch-deck.pdf`. Its current Cloud workflow status remains pending. Regenerate with `--cloud-verified` only after the actual deployed workflow completes. The review-only post draft is [OLOSTEP_POST.md](OLOSTEP_POST.md); no post has been published by this work.

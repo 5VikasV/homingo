@@ -30,6 +30,17 @@ Further foundations:
 - [Stripe advanced error handling](https://docs.stripe.com/error-low-level) explains why a missing acknowledgement leaves the caller uncertain whether an operation executed and why retries need a stable identity. NIGHTSHIFT uses a controlled provider rather than real card processing.
 - [IBM's undo-agent discussion](https://research.ibm.com/blog/undo-agent-for-cloud) establishes rollback as existing research and motivates distinguishing a reversed code change from compensation for earlier side effects.
 
+## Partner integration research
+
+Reviewed again on 5 December 2026. The useful next step is one complete connected investigation with attributable research and independently checked outcomes.
+
+- [n8n Webhook](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/) supplies an authenticated external workflow entry point; its production URL belongs to the published workflow. n8n Cloud operates separately from the Vercel website.
+- [n8n Data Tables](https://docs.n8n.io/data/data-tables/) retain structured workflow data across executions, avoiding reliance on one Vercel function's memory. They suit the bounded incident records in this integration.
+- [Olostep Answers](https://docs.olostep.com/features/answers) returns structured research and source references. Its documented price is 20 credits per request, so the implementation should cache research and avoid charging on each poll. A generated explanation remains separate from observed reference checkout evidence.
+- [Keploy UI capture and replay](https://keploy.io/docs/running-keploy/ui-capture/) can record frontend flows and replay journeys using its CLI. The feature is beta. Recording or creating a pending dashboard test does not establish that a replay passed; a completed test run is required.
+
+The [official partner requirements](https://hackathon.homingo.co.in/prizes) require useful Olostep use plus a LinkedIn or X post tagging Olostep for its separate prize. The submission checklist retains that user-requested reminder. Hooks and Bitsbee Tree fit launch communication; Cyberwave would introduce robotics scope rather than strengthening this particular repair verifier.
+
 ## Visual source and licensing
 
 The landing page adapts [React Bits Threads](https://reactbits.dev/backgrounds/threads) from the [official TypeScript registry](https://reactbits.dev/r/Threads-TS-TW.json). It is a decorative signal motif, not part of the verifier. Upstream [license conditions](https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md) and bundled font notices must accompany the adapted source.
@@ -38,4 +49,4 @@ Manrope's font files and SIL Open Font License are published in the [Google Font
 
 ## Submission facts
 
-The official [Homingo procedure](https://hackathon.homingo.co.in/how-it-works) requires a public GitHub repository, setup instructions, and a short working video. A deployed website and deck are optional. The [Edition 01 page](https://hackathon.homingo.co.in/hackathons/edition-01) publishes the 6 December 2026, 11:59 PM IST cutoff. Required AI development-tool disclosure belongs in the repository; the product interface should remain focused on what visitors can do.
+The official [Homingo procedure](https://hackathon.homingo.co.in/how-it-works) requires a public GitHub repository, setup instructions, a short working video, and a short pitch deck. A deployed website is optional. These requirements were rechecked on 5 December 2026. The [Edition 01 page](https://hackathon.homingo.co.in/hackathons/edition-01) publishes the 6 December 2026, 11:59 PM IST cutoff. Required AI development-tool disclosure belongs in the repository; the product interface should remain focused on what visitors can do.

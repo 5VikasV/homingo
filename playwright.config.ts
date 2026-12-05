@@ -10,7 +10,7 @@ if (recording) process.env.RECORD_SHOWCASE = "1";
 
 export default defineConfig({
   testDir: "./tests",
-  testMatch: "browser.spec.ts",
+  testMatch: ["browser.spec.ts", "browser-connected.spec.ts"],
   fullyParallel: false,
   retries: process.env.CI ? 1 : 0,
   reporter: [["list"], ["html", { open: "never" }]],

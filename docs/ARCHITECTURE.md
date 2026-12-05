@@ -1,6 +1,6 @@
 # Architecture
 
-NIGHTSHIFT separates an intervention from its verdict. The main experience is an account-free reference checkout running in the browser. The verifier checks resulting orders, charges, and prices against authoritative state rather than trusting the repair's name or a status code.
+NIGHTSHIFT separates an intervention from its verdict. The account-free experience is a reference checkout running in the browser. A connected investigation adds n8n orchestration, server verification, persistent n8n Data Tables, and Olostep research. The verifier checks resulting orders, charges, and prices against authoritative state rather than trusting the repair's name, an AI explanation, or a status code.
 
 ```mermaid
 flowchart LR
@@ -23,6 +23,7 @@ flowchart LR
 
 - `/` is the presentation-led entrance, with the product explanation and a small client-side animated signal background.
 - `/workspace` holds the interactive incident session. Query parameters select a scenario and can create a fresh incident directly.
+- Checkout workspace and Connected investigation are separate modes. Only one workflow is visible at a time, preventing a completed server run from appearing beside an unrelated browser incident's failure state. Switching modes preserves each session.
 - Landing and workspace styles are scoped separately. Shared typography and color tokens form the visual identity without globally scaling every element.
 - Raw records and source details belong in inspection views. The current outcome and next action remain central.
 
@@ -66,4 +67,25 @@ All monetary records are reference data. A forward repair prevents subsequent in
 
 ## Optional server integration
 
-The repository also retains a separately gated integration using Vercel Workflow, Groq, Vercel Sandbox, and Neon. Its investigator, trusted provider, and independent HTTP verifier remain separated. The main website does not require those credentials or claim that this path has run. See [LIVE_INTEGRATION.md](LIVE_INTEGRATION.md).
+The connected path uses Vercel route handlers as authenticated stage endpoints and n8n as its external workflow runner. A public request creates a bounded reference investigation, the n8n webhook starts its stages, and the workspace polls the stored run. Records survive Vercel function invocations in a configured n8n Data Table. The browser receives the investigation result and source references, never provider credentials.
+
+```mermaid
+flowchart LR
+  Workspace[Connected investigation panel] --> Start[Vercel investigation API]
+  Start --> Queue[n8n workflow webhook]
+  Queue --> Stages[Authenticated server stages]
+  Stages --> Research[Olostep cited research]
+  Stages --> Kernel[Canonical reference verifier]
+  Stages --> Table[n8n Data Table]
+  Workspace --> Poll[Read stored run]
+  Poll --> Table
+  Kernel --> Proof[Campaign + witness + recovery receipt]
+```
+
+The workflow reproduces the incident, obtains research, challenges the first repair, reduces a surviving failure, verifies the strengthened policy, and completes the receipt. Stage transitions and stored evidence determine progress. A repeated callback must not create another research charge or silently skip verification. An incomplete campaign, failed research call, cancellation, or malformed saved proof cannot become verified recovery.
+
+Olostep's explanation may describe a relevant failure mechanism and cite official references. It does not establish that an external provider caused the reference incident. Measured reference outcomes remain separate from retrieved facts and generated explanations. Only declared policy inputs execute; fetched page content and model output are not evaluated as code.
+
+The connected path needs n8n and Olostep credentials, not Groq, Neon, or Vercel Sandbox. See [CONNECTED_INTEGRATION.md](CONNECTED_INTEGRATION.md) for setup and validation boundaries.
+
+The repository also retains a separate source-repair integration using Vercel Workflow, Groq, Vercel Sandbox, and Neon. Its investigator, trusted provider, and independent HTTP verifier remain separated. It stays gated and must not be described as validated without its own account-backed checks. See [LIVE_INTEGRATION.md](LIVE_INTEGRATION.md).
