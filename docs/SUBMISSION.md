@@ -9,9 +9,10 @@ Published cutoff: **6 December 2026, 11:59 PM IST**. The team captain submits th
 - [ ] The public GitHub repository opens without authentication.
 - [ ] README explains the actual execution method, setup, architecture, evaluation, and limits.
 - [ ] AI development tools, runtime models where used, APIs, and libraries are disclosed.
-- [ ] A short working video shows the real incident, campaign, witness, and repair checks.
+- [x] A short working video shows the actual deployed incident, campaign, witness, connected research, and repair checks.
 - [ ] The video link opens without an access request.
-- [ ] A short pitch deck covers the problem, approach, architecture, and results; its link opens without an access request.
+- [x] The eight-slide pitch deck covers the problem, approach, architecture, results, partner roles, and scope.
+- [ ] Verify the final video and pitch URLs open without an access request after the final asset deployment.
 - [ ] The team captain saves the submission before the deadline.
 
 ## Olostep post reminder
@@ -27,10 +28,10 @@ The review-only [post draft](OLOSTEP_POST.md) is ready to adapt after the deploy
 Generate the eight-slide PDF locally with the free Python packages `reportlab` and `fonttools` installed:
 
 ```bash
-python scripts/create-pitch-deck.py --build-verified --cloud-verified --unit-tests 86 --browser-tests 12
+python scripts/create-pitch-deck.py --build-verified --cloud-verified --unit-tests 86 --browser-tests 13
 ```
 
-The output is `artifacts/nightshift-pitch-deck.pdf`. The deployed private Cloud workflow has passed, so the current PDF uses `--cloud-verified`. The generator defaults to pending for an unverified run; only set that flag for completed account-backed evidence. Update the validation counts to completed results, then publish the PDF at an accessible link for submission.
+The output is `artifacts/nightshift-pitch-deck.pdf`. The deployed private Cloud workflow has passed, so the current PDF uses `--cloud-verified`. The generator defaults to pending for an unverified run; only set that flag for completed account-backed evidence. Update the validation counts to completed results, then include the PDF in the final published assets for submission.
 
 ## Website and evidence
 
@@ -46,7 +47,7 @@ The output is `artifacts/nightshift-pitch-deck.pdf`. The deployed private Cloud 
 - [ ] The submitted commit, deployed site, and video describe the same product behavior.
 - [x] The deployed n8n workflow, Olostep sources, persisted run, and canonical verification result were exercised through the actual accounts using the private canary on 5 December.
 - [x] The connected record distinguishes external research from observed reference checkout outcomes.
-- [ ] The enabled public connected flow passes its final browser run after deployment.
+- [x] The enabled public connected flow passed its account-backed browser run after deployment on 5 December.
 - [ ] The optional server integration is described separately and is not advertised as validated without account-backed checks.
 
 ## Short project description
@@ -60,3 +61,5 @@ The account-free product runs a reference system in the browser. Declared repair
 A small SaaS team without a dedicated SRE group needs operational changes it can inspect and test. The product hypothesis is that a reproducible failure witness and a regression artifact can make repair decisions easier to trust and reduce repeated manual investigation. Connecting approved telemetry and remediation adapters for a specific application stack is a subsequent deployment, not a capability to invent in the submission.
 
 Use [SHOWCASE_SCRIPT.md](SHOWCASE_SCRIPT.md) to prepare the working video and [VALIDATION.md](VALIDATION.md) to report checks actually completed.
+
+Final intended submission URLs: [website](https://homingo-olive.vercel.app/), [working video](https://homingo-olive.vercel.app/showcase.mp4), [pitch deck](https://homingo-olive.vercel.app/nightshift-pitch.pdf), and [public source](https://github.com/5VikasV/homingo). The media URL access checks remain pending the final asset deployment.

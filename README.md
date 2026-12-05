@@ -65,7 +65,7 @@ npm run test:browser
 
 The normal browser suite covers the landing-to-workspace flow, both scenarios, the stress map and witness, report downloads, persistence, and narrow viewports. A separate recording run is described in the [showcase script](docs/SHOWCASE_SCRIPT.md). Completed checks and execution limits are recorded in [VALIDATION.md](docs/VALIDATION.md).
 
-On 5 December 2026, a privately authenticated investigation completed through the deployed n8n Cloud workflow and actual Olostep account: three official sources, a two-request retained failure, and all 32 strengthened conditions passing. The final public browser rollout check remains separately recorded in the validation notes.
+On 5 December 2026, a privately authenticated investigation completed through the deployed n8n Cloud workflow and actual Olostep account: three official sources, a two-request retained failure, and all 32 strengthened conditions passing. The enabled public flow then passed its account-backed browser check. The validation notes keep these account checks separate from isolated interface tests.
 
 ## Deploy to Vercel
 
@@ -96,3 +96,5 @@ Preserve the upstream notices for adapted components and bundled fonts. Original
 ## Submission
 
 Homingo requires a public GitHub repository with setup instructions, a short working video, and a short pitch deck. A hosted website is an optional addition. The published cutoff is **6 December 2026, 11:59 PM IST**. [Official procedure](https://hackathon.homingo.co.in/how-it-works)
+
+Submission media: [working video](https://homingo-olive.vercel.app/showcase.mp4) and [pitch deck](https://homingo-olive.vercel.app/nightshift-pitch.pdf). The final asset deployment and URL checks are tracked in [VALIDATION.md](docs/VALIDATION.md).

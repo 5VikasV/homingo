@@ -16,7 +16,9 @@ Website: https://homingo-olive.vercel.app/
 
 Source: https://github.com/5VikasV/homingo
 
-Working video: [insert the publicly accessible final video link]
+Working video: https://homingo-olive.vercel.app/showcase.mp4
+
+Pitch deck: https://homingo-olive.vercel.app/nightshift-pitch.pdf
 
 [Select the official Olostep account in the platform's mention picker.]
 
@@ -24,9 +26,10 @@ Working video: [insert the publicly accessible final video link]
 
 ## Before publishing
 
-- [ ] The submitted commit is deployed and the public website opens without authentication.
-- [x] A real n8n Cloud workflow completed against the deployed origin on 5 December, with fresh Olostep research and independent verification. The final public browser run is recorded separately.
-- [ ] The linked working video shows the final product and its actual outcomes.
+- [x] The connected implementation is deployed and its public account-backed browser check passed. Final media assets will be included in the last submission commit.
+- [x] A real n8n Cloud workflow completed against the deployed origin on 5 December, with fresh Olostep research and independent verification. The enabled public browser run also passed; both are recorded separately.
+- [x] The recorded working video shows the final product and its actual Cloud outcomes.
+- [ ] Verify that the final video and pitch URLs open after the asset deployment.
 - [ ] The official Olostep account is tagged with a platform account mention.
 - [ ] The post preserves the reference-workload scope and makes no claim of arbitrary production repair.
 - [ ] Save the public post URL with the submission materials.

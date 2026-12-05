@@ -315,6 +315,12 @@ export default function Home() {
         <div>
           <a href="#how-it-works">How it works</a>
           <Link href="/workspace">Workspace</Link>
+          <a href="/showcase.mp4" target="_blank" rel="noreferrer">
+            Watch the workflow
+          </a>
+          <a href="/nightshift-pitch.pdf" target="_blank" rel="noreferrer">
+            Project pitch
+          </a>
           <span>© {new Date().getFullYear()} Nightshift</span>
         </div>
       </footer>
