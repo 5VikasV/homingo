@@ -1,11 +1,11 @@
 .page {
-  --ink: #f0f5ff;
-  --text: #b5c4d6;
-  --muted: #8397ad;
+  --ink: #12253b;
+  --text: #12253b;
+  --muted: #526b85;
   --accent: #42a5ff;
-  --line: #24364a;
-  --paper: #0b0e11;
-  --surface: #0e1721;
+  --line: #cedded;
+  --paper: #f3f8ff;
+  --surface: #f3f8ff;
   background: var(--paper);
   color: var(--ink);
   overflow: hidden;
@@ -24,18 +24,18 @@
 .header nav {
   display: flex;
   gap: 32px;
-  font-size: 14px;
-  color: #acbbca;
+  font-size: 19px;
+  color: #334f6b;
 }
 .header a:hover {
-  color: #c8d6e5;
+  color: #334f6b;
 }
 .headerAction {
   display: flex;
   gap: 24px;
   align-items: center;
-  font-size: 14px;
-  border: 1px solid #375676;
+  font-size: 19px;
+  border: 1px solid #cadbed;
   padding: 10px 16px;
   border-radius: 4px;
 }
@@ -65,7 +65,7 @@
 }
 .eyebrow {
   font:
-    11px/1.5 Consolas,
+    15px/1.5 Consolas,
     "Liberation Mono",
     monospace;
   letter-spacing: 1.8px;
@@ -83,7 +83,7 @@
   box-shadow: 0 0 9px #42a5ff44;
 }
 .hero h1 {
-  font-size: clamp(52px, 6.2vw, 94px);
+  font-size: clamp(58px, 6.2vw, 105px);
   line-height: 1.12;
   letter-spacing: -5.4px;
   font-weight: 450;
@@ -98,9 +98,9 @@
   max-width: 590px;
 }
 .heroDescription {
-  font-size: 18px;
+  font-size: 25px;
   line-height: 1.8;
-  color: #aebccb;
+  color: #334f6b;
   max-width: 540px;
 }
 .heroActions {
@@ -124,16 +124,16 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 14px;
-  color: #cad3dd;
+  font-size: 19px;
+  color: #334f6b;
   white-space: nowrap;
 }
 .secondaryAction:hover {
-  color: #80c6ff;
+  color: #334f6b;
 }
 .heroNote {
-  font-size: 12px;
-  color: #637f9b;
+  font-size: 17px;
+  color: #334f6b;
   margin-top: 24px;
 }
 .paradoxHeroLink {
@@ -142,7 +142,7 @@
   gap: 9px;
   margin-top: 24px;
   color: var(--accent);
-  font-size: 12px;
+  font-size: 17px;
 }
 .paradoxHeroLink:hover {
   text-decoration: underline;
@@ -159,10 +159,10 @@
   justify-content: space-between;
   align-items: center;
   font:
-    10px/1.5 Consolas,
+    14px/1.5 Consolas,
     monospace;
   letter-spacing: 1.1px;
-  color: #768ea7;
+  color: #334f6b;
   gap: 20px;
   z-index: 3;
 }
@@ -173,8 +173,8 @@
   align-items: center;
 }
 .heroFoot > a {
-  font-size: 9px;
-  color: #a7b7c7;
+  font-size: 14px;
+  color: #334f6b;
 }
 .landscape {
   position: absolute;
@@ -207,7 +207,7 @@
   color: #42a5ff;
 }
 .failedPath {
-  color: #ff927f;
+  color: #bd493d;
 }
 .pathBase {
   stroke: currentColor;
@@ -227,32 +227,32 @@
   opacity: 0.8;
 }
 .failureHalo {
-  fill: #ff927f0d;
-  stroke: #ff927f33;
+  fill: #bd493d0d;
+  stroke: #bd493d33;
   stroke-width: 1;
 }
 .failureDot {
-  fill: #ff927f;
+  fill: #bd493d;
 }
 .pathAnnotation {
   position: absolute;
   transform: translate(-100%, 12px);
   text-align: right;
-  color: #ff927f;
+  color: #bd493d;
   max-width: 250px;
   white-space: nowrap;
 }
 .pathAnnotation span {
   display: block;
   font:
-    8px/1.6 Consolas,
+    14px/1.6 Consolas,
     monospace;
   letter-spacing: 1.2px;
   opacity: 0.6;
 }
 .pathAnnotation strong {
   display: block;
-  font-size: 10px;
+  font-size: 14px;
   line-height: 1.5;
   font-weight: 500;
 }
@@ -261,9 +261,9 @@
   top: -24px;
   right: 16%;
   font:
-    8px Consolas,
+    14px Consolas,
     monospace;
-  color: #5e7994;
+  color: #334f6b;
   letter-spacing: 1px;
   display: flex;
   align-items: center;
@@ -277,7 +277,7 @@
 .landscapeKey b {
   font-weight: 400;
   margin-left: 15px;
-  color: #94a7ba;
+  color: #334f6b;
 }
 @keyframes execution {
   to {
@@ -296,15 +296,15 @@
   justify-content: space-between;
   gap: 20px;
   font:
-    10px/1.6 Consolas,
+    14px/1.6 Consolas,
     monospace;
-  color: #758da6;
+  color: #334f6b;
   letter-spacing: 1.2px;
   margin-bottom: 60px;
 }
 .sectionIndex > span:last-child {
   color: #3d5f82;
-  font-size: 9px;
+  font-size: 14px;
 }
 .differenceGrid {
   display: grid;
@@ -314,7 +314,7 @@
 }
 .differenceCopy h2,
 .sectionHeading h2 {
-  font-size: clamp(30px, 3.1vw, 45px);
+  font-size: clamp(34px, 3.1vw, 50px);
   line-height: 1.2;
   letter-spacing: -1.7px;
   font-weight: 450;
@@ -322,11 +322,11 @@
 }
 .differenceCopy h2 span,
 .sectionHeading h2 span {
-  color: #7991aa;
+  color: #334f6b;
 }
 .differenceCopy > p {
-  font-size: 15px;
-  color: #94a7bb;
+  font-size: 21px;
+  color: #334f6b;
   line-height: 1.85;
   max-width: 480px;
 }
@@ -337,8 +337,8 @@
   display: inline-flex;
   align-items: center;
   gap: 27px;
-  font-size: 13px;
-  color: #b8c8d9;
+  font-size: 18px;
+  color: #334f6b;
   margin-top: 30px;
 }
 .textLink:hover {
@@ -359,18 +359,18 @@
 }
 .principles span {
   font:
-    11px/1.8 Consolas,
+    15px/1.8 Consolas,
     monospace;
-  color: #5a738d;
+  color: #334f6b;
 }
 .principles strong {
-  font-size: 15px;
+  font-size: 21px;
   font-weight: 600;
 }
 .principles p {
   grid-column: 2;
-  font-size: 13px;
-  color: #718aa4;
+  font-size: 18px;
+  color: #334f6b;
   margin-top: 10px;
   line-height: 1.8;
   max-width: 280px;
@@ -384,7 +384,7 @@
   border-bottom: 1px solid var(--line);
 }
 .paradoxEntry strong {
-  font-size: clamp(21px, 2.4vw, 32px);
+  font-size: clamp(29px, 2.4vw, 36px);
   font-weight: 450;
   letter-spacing: -1px;
 }
@@ -392,16 +392,16 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  font-size: 12px;
-  color: #a2bdd6;
+  font-size: 17px;
+  color: #334f6b;
 }
 .paradoxEntry:hover strong {
   color: var(--accent);
 }
 .stressPreview {
-  border: 1px solid #223549;
-  background: #0c131a;
-  font-size: 12px;
+  border: 1px solid #cadbed;
+  background: #ffffff;
+  font-size: 17px;
   position: relative;
   border-radius: 4px;
 }
@@ -411,9 +411,9 @@
   align-items: center;
   gap: 12px;
   padding: 18px 20px;
-  border-bottom: 1px solid #1d2e3f;
+  border-bottom: 1px solid #cadbed;
   font:
-    9px/1.6 Consolas,
+    14px/1.6 Consolas,
     monospace;
   letter-spacing: 1px;
 }
@@ -421,14 +421,14 @@
   display: flex;
   gap: 9px;
   align-items: center;
-  color: #a7b7c7;
+  color: #334f6b;
 }
 .ordinaryPass {
   display: flex;
   align-items: center;
   gap: 5px;
   color: #42a5ff;
-  font-size: 8px;
+  font-size: 14px;
   letter-spacing: 0;
 }
 .previewMatrix {
@@ -442,8 +442,8 @@
   margin: 12px 0;
 }
 .previewMatrixRow > span {
-  font-size: 10px;
-  color: #728ba5;
+  font-size: 14px;
+  color: #334f6b;
 }
 .previewMatrixRow > div {
   display: grid;
@@ -456,19 +456,19 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #24384c;
+  border: 1px solid #cadbed;
   border-radius: 2px;
-  background: #121b25;
+  background: #ffffff;
   padding: 0;
-  color: #768ea7;
+  color: #334f6b;
 }
 .previewCell:hover {
   border-color: #a6b8cb;
 }
 .previewCell.previewFail {
-  background: #291c25;
-  color: #ff927f;
-  border-color: #704047;
+  background: #ffffff;
+  color: #bd493d;
+  border-color: #cadbed;
 }
 .previewCell.previewSelected {
   outline: 1px solid #ff927f;
@@ -478,32 +478,32 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  border-top: 1px solid #1d2e3f;
+  border-top: 1px solid #cadbed;
   margin: 0 20px;
   padding: 18px 0;
 }
 .previewResultIcon {
-  color: #ff927f;
+  color: #bd493d;
 }
 .previewResult strong {
-  font-size: 11px;
+  font-size: 15px;
   font-weight: 600;
 }
 .previewResult p {
-  font-size: 10px;
-  color: #6d87a1;
+  font-size: 14px;
+  color: #334f6b;
   margin-top: 4px;
 }
 .previewLink {
   display: flex;
   justify-content: space-between;
-  border-top: 1px solid #1d2e3f;
+  border-top: 1px solid #cadbed;
   padding: 13px 20px;
-  color: #a6b6c6;
-  font-size: 11px;
+  color: #334f6b;
+  font-size: 15px;
 }
 .previewLink:hover {
-  background: #121c26;
+  background: #ffffff;
 }
 .howSection {
   border-top: 1px solid var(--line);
@@ -521,8 +521,8 @@
 }
 .sectionHeading > p {
   max-width: 440px;
-  font-size: 14px;
-  color: #8197ae;
+  font-size: 19px;
+  color: #334f6b;
   line-height: 1.85;
 }
 .howContent {
@@ -544,27 +544,27 @@
   background: transparent;
   padding: 20px 0;
   min-height: 94px;
-  color: #68839f;
+  color: #334f6b;
 }
 .howSteps > button:hover {
-  color: #b8c4d1;
+  color: #334f6b;
 }
 .howSteps > button > div {
   flex: 1;
 }
 .howSteps strong {
-  font-size: 15px;
+  font-size: 21px;
   font-weight: 550;
   display: block;
 }
 .howSteps p {
-  font-size: 12px;
+  font-size: 17px;
   margin-top: 4px;
   line-height: 1.7;
   max-width: 380px;
 }
 .howSteps > button.howStepActive {
-  color: #c3ceda;
+  color: #334f6b;
 }
 .stepSymbol {
   width: 35px;
@@ -574,7 +574,7 @@
 }
 .stepEnd {
   font:
-    16px Consolas,
+    22px Consolas,
     monospace;
   margin-left: 10px;
 }
@@ -583,7 +583,7 @@
   min-height: 495px;
   border: 1px solid var(--line);
   border-radius: 4px;
-  background: #0c1219;
+  background: #ffffff;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -603,10 +603,10 @@
   display: flex;
   justify-content: space-between;
   font:
-    9px Consolas,
+    14px Consolas,
     monospace;
   letter-spacing: 1.1px;
-  color: #64809c;
+  color: #334f6b;
 }
 .loopGraphic {
   width: 310px;
@@ -628,21 +628,21 @@
   left: calc(50% - 31px);
   width: 62px;
   height: 62px;
-  color: #aabbcd;
-  background: #111b25;
-  border: 1px solid #24384d;
+  color: #334f6b;
+  background: #ffffff;
+  border: 1px solid #cadbed;
   border-radius: 8px;
 }
 .loopPoint {
   position: absolute;
   display: grid;
   place-items: center;
-  background: #111b25;
-  color: #64809c;
+  background: #ffffff;
+  color: #334f6b;
   width: 30px;
   height: 30px;
   border-radius: 4px;
-  border: 1px solid #23374b;
+  border: 1px solid #cadbed;
 }
 .loopPointOne {
   left: 17%;
@@ -670,13 +670,13 @@
 }
 .howVisualCaption > span {
   font:
-    8px Consolas,
+    14px Consolas,
     monospace;
   letter-spacing: 1.4px;
-  color: #6b85a0;
+  color: #334f6b;
 }
 .howVisualCaption h3 {
-  font-size: 22px;
+  font-size: 30px;
   font-weight: 450;
   line-height: 1.3;
   letter-spacing: -0.6px;
@@ -684,8 +684,8 @@
   margin: 13px auto;
 }
 .howVisualCaption p {
-  font-size: 12px;
-  color: #738ca6;
+  font-size: 17px;
+  color: #334f6b;
   max-width: 340px;
   margin: auto;
   line-height: 1.8;
@@ -699,7 +699,7 @@
 .howProgress > span {
   width: 20px;
   height: 2px;
-  background: #213447;
+  background: #ffffff;
 }
 .howProgress > span.progressActive {
   background: #42a5ff;
@@ -730,12 +730,12 @@
   display: flex;
   gap: 15px;
   align-items: center;
-  color: #8ca0b5;
+  color: #334f6b;
 }
 .scenarioTop > span {
   flex: 1;
   font:
-    10px Consolas,
+    14px Consolas,
     monospace;
   letter-spacing: 1.3px;
 }
@@ -743,15 +743,15 @@
   opacity: 0.5;
 }
 .scenario h3 {
-  font-size: 36px;
+  font-size: 40px;
   font-weight: 450;
   letter-spacing: -1.5px;
   line-height: 1.2;
   margin-top: 28px;
 }
 .scenario > p {
-  color: #7b92aa;
-  font-size: 14px;
+  color: #334f6b;
+  font-size: 19px;
   line-height: 1.85;
   margin-top: 20px;
   max-width: 440px;
@@ -760,8 +760,8 @@
   display: flex;
   align-items: center;
   gap: 28px;
-  color: #a9bccf;
-  font-size: 12px;
+  color: #334f6b;
+  font-size: 17px;
   margin-top: 28px;
 }
 .finalSection {
@@ -773,10 +773,10 @@
 }
 .finalSection > .eyebrow {
   justify-content: center;
-  font-size: 9px;
+  font-size: 14px;
 }
 .finalSection h2 {
-  font-size: clamp(28px, 4vw, 54px);
+  font-size: clamp(31px, 4vw, 60px);
   letter-spacing: -2px;
   line-height: 1.25;
   font-weight: 450;
@@ -799,20 +799,20 @@
 .finalBranch > svg {
   width: 100%;
   height: 100%;
-  stroke: #8ca0b5;
+  stroke: #334f6b;
   stroke-width: 1;
 }
 .finalBranch circle {
-  fill: #ff927f;
-  stroke: #ff927f;
+  fill: #bd493d;
+  stroke: #bd493d;
 }
 .scope {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 8px;
-  font-size: 10px;
-  color: #487098;
+  font-size: 14px;
+  color: #334f6b;
   margin-top: 32px;
 }
 .footer {
@@ -826,21 +826,21 @@
   align-items: start;
 }
 .footer p {
-  color: #5a738c;
-  font-size: 12px;
+  color: #334f6b;
+  font-size: 17px;
   margin-top: 14px;
 }
 .footerLinks {
   display: flex;
   gap: 26px;
-  font-size: 11px;
-  color: #8da1b6;
+  font-size: 15px;
+  color: #334f6b;
   padding-top: 6px;
 }
 .footer > span {
   grid-column: 1/-1;
   font:
-    9px Consolas,
+    14px Consolas,
     monospace;
   letter-spacing: 1px;
   color: #385878;
@@ -863,7 +863,7 @@
   }
   .heroDescription {
     max-width: 460px;
-    font-size: 16px;
+    font-size: 22px;
   }
   .heroBody {
     max-width: 500px;
@@ -897,7 +897,7 @@
     gap: 6px;
   }
   .previewMatrixRow > span {
-    font-size: 9px;
+    font-size: 14px;
   }
   .previewMatrixRow > div {
     gap: 4px;
@@ -906,7 +906,7 @@
     padding: 15px 14px;
   }
   .stressPreviewTop > span:first-child {
-    font-size: 8px;
+    font-size: 14px;
     letter-spacing: 0;
   }
   .previewMatrix {
@@ -932,10 +932,10 @@
     gap: 15px;
   }
   .sectionIndex {
-    font-size: 9px;
+    font-size: 14px;
   }
   .sectionIndex > span:last-child {
-    font-size: 8px;
+    font-size: 14px;
   }
   .principles {
     gap: 24px;
@@ -944,7 +944,7 @@
     column-gap: 9px;
   }
   .principles strong {
-    font-size: 13px;
+    font-size: 18px;
   }
   .heroNote {
     max-width: 310px;
@@ -962,7 +962,7 @@
     display: none;
   }
   .headerAction {
-    font-size: 11px;
+    font-size: 15px;
     gap: 12px;
     padding: 9px 12px;
   }
@@ -970,7 +970,7 @@
     padding: 48px 22px 230px;
   }
   .hero h1 {
-    font-size: clamp(36px, 7.1vw, 54px);
+    font-size: clamp(40px, 7.1vw, 60px);
     line-height: 1.2;
     letter-spacing: -2.3px;
     white-space: normal;
@@ -985,7 +985,7 @@
     display: none;
   }
   .hero .eyebrow {
-    font-size: 8px;
+    font-size: 14px;
     letter-spacing: 1.4px;
   }
   .heroBody {
@@ -994,7 +994,7 @@
   }
   .heroDescription {
     max-width: 480px;
-    font-size: 14px;
+    font-size: 19px;
     line-height: 1.9;
   }
   .heroActions {
@@ -1003,17 +1003,17 @@
     flex-wrap: wrap;
   }
   .heroActions :global(.ns-btn) {
-    font-size: 12px;
+    font-size: 17px;
     min-height: 46px;
     padding: 12px 17px;
     gap: 12px;
   }
   .secondaryAction {
-    font-size: 12px;
+    font-size: 17px;
     gap: 7px;
   }
   .heroNote {
-    font-size: 10px;
+    font-size: 14px;
     max-width: none;
     margin-top: 20px;
   }
@@ -1036,13 +1036,13 @@
     );
   }
   .pathAnnotation strong {
-    font-size: 9px;
+    font-size: 14px;
   }
   .pathAnnotation span {
-    font-size: 7px;
+    font-size: 14px;
   }
   .landscapeKey {
-    font-size: 6px;
+    font-size: 14px;
     right: 15%;
     top: -14px;
   }
@@ -1050,11 +1050,11 @@
     left: 22px;
     right: 22px;
     bottom: 21px;
-    font-size: 7px;
+    font-size: 14px;
     letter-spacing: 0.4px;
   }
   .heroFoot > a {
-    font-size: 7px;
+    font-size: 14px;
   }
   .heroFoot > span {
     max-width: 200px;
@@ -1070,7 +1070,7 @@
   }
   .sectionIndex {
     margin-bottom: 32px;
-    font-size: 8px;
+    font-size: 14px;
     letter-spacing: 0.8px;
   }
   .sectionIndex > span:last-child {
@@ -1082,15 +1082,15 @@
   }
   .differenceCopy h2,
   .sectionHeading h2 {
-    font-size: 32px;
+    font-size: 36px;
     letter-spacing: -1.3px;
   }
   .differenceCopy > p {
-    font-size: 13px;
+    font-size: 18px;
     max-width: 560px;
   }
   .textLink {
-    font-size: 12px;
+    font-size: 17px;
     margin-top: 24px;
   }
   .stressPreview {
@@ -1102,10 +1102,10 @@
     padding: 15px 14px;
   }
   .stressPreviewTop > span:first-child {
-    font-size: 9px;
+    font-size: 14px;
   }
   .ordinaryPass {
-    font-size: 8px;
+    font-size: 14px;
   }
   .previewMatrixRow {
     grid-template-columns: 125px 1fr;
@@ -1118,16 +1118,16 @@
     height: 24px;
   }
   .previewMatrixRow > span {
-    font-size: 10px;
+    font-size: 14px;
   }
   .previewResult {
     margin: 0 14px;
   }
   .previewResult strong {
-    font-size: 10px;
+    font-size: 14px;
   }
   .previewLink {
-    font-size: 10px;
+    font-size: 14px;
     padding: 13px 14px;
   }
   .principles {
@@ -1140,11 +1140,11 @@
     padding: 20px 0;
   }
   .principles strong {
-    font-size: 14px;
+    font-size: 19px;
   }
   .principles p {
     max-width: none;
-    font-size: 12px;
+    font-size: 17px;
     margin-top: 5px;
   }
   .sectionHeading {
@@ -1154,7 +1154,7 @@
   .sectionHeading > p {
     max-width: 520px;
     margin-top: 22px;
-    font-size: 13px;
+    font-size: 18px;
   }
   .howContent {
     grid-template-columns: 1fr;
@@ -1165,11 +1165,11 @@
     min-height: 82px;
   }
   .howSteps p {
-    font-size: 11px;
+    font-size: 15px;
     max-width: 500px;
   }
   .howSteps strong {
-    font-size: 14px;
+    font-size: 19px;
   }
   .howVisual {
     min-height: 440px;
@@ -1184,7 +1184,7 @@
     margin-top: 0;
   }
   .howVisualCaption h3 {
-    font-size: 21px;
+    font-size: 29px;
   }
   .scenarioGrid {
     grid-template-columns: 1fr;
@@ -1198,40 +1198,40 @@
     border-top: 1px solid var(--line);
   }
   .scenario h3 {
-    font-size: 33px;
+    font-size: 37px;
     margin-top: 22px;
   }
   .scenario > p {
-    font-size: 13px;
+    font-size: 18px;
   }
   .scenarioTop > span {
-    font-size: 9px;
+    font-size: 14px;
   }
   .scenarioTop > svg:last-child {
     width: 18px;
   }
   .scenarioLink {
-    font-size: 12px;
+    font-size: 17px;
   }
   .finalSection {
     padding: 58px 22px;
   }
   .finalSection > .eyebrow {
-    font-size: 7px;
+    font-size: 14px;
     letter-spacing: 1px;
     gap: 7px;
   }
   .finalSection h2 {
-    font-size: 34px;
+    font-size: 38px;
     letter-spacing: -1.6px;
     max-width: 440px;
     margin: 24px auto;
   }
   .finalSection :global(.ns-btn) {
-    font-size: 13px;
+    font-size: 18px;
   }
   .scope {
-    font-size: 8px;
+    font-size: 14px;
     max-width: 300px;
     margin: 26px auto 0;
     line-height: 1.8;
@@ -1249,13 +1249,13 @@
   .footerLinks {
     flex-wrap: wrap;
     gap: 16px 22px;
-    font-size: 11px;
+    font-size: 15px;
   }
   .footer p {
-    font-size: 11px;
+    font-size: 15px;
   }
   .footer > span {
-    font-size: 8px;
+    font-size: 14px;
   }
 }
 @media (max-width: 390px) {
@@ -1263,29 +1263,29 @@
     gap: 16px;
   }
   .heroActions :global(.ns-btn) {
-    font-size: 11px;
+    font-size: 15px;
     padding: 12px 13px;
   }
   .secondaryAction {
-    font-size: 11px;
+    font-size: 15px;
   }
   .header :global(.ns-brand) {
-    font-size: 20px;
+    font-size: 28px;
   }
   .headerAction {
-    font-size: 10px;
+    font-size: 14px;
   }
   .headerAction > svg {
     display: none;
   }
   .hero h1 {
-    font-size: 36px;
+    font-size: 40px;
   }
   .previewMatrixRow {
     grid-template-columns: 110px 1fr;
   }
   .previewMatrixRow > span {
-    font-size: 9px;
+    font-size: 14px;
   }
   .previewMatrixRow > div {
     gap: 3px;
@@ -1298,5 +1298,25 @@
   }
   .pathPulse {
     opacity: 0;
+  }
+}
+
+/* Keep full-size failure labels separated on narrow execution landscapes. */
+@media (max-width: 760px) {
+  .heroInner {
+    padding-bottom: 310px;
+  }
+  .landscape {
+    aspect-ratio: 5 / 3.7;
+    bottom: 85px;
+  }
+  .pathAnnotation span {
+    display: none;
+  }
+  .pathAnnotation:nth-of-type(even) {
+    display: none;
+  }
+  .pathAnnotation {
+    transform: translate(-100%, 8px);
   }
 }

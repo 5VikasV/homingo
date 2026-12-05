@@ -1,18 +1,18 @@
 @import "tailwindcss";
 :root {
-  color-scheme: dark;
-  --ink: #f0f5ff;
-  --text: #b5c4d6;
-  --muted: #8397ad;
+  color-scheme: light;
+  --ink: #12253b;
+  --text: #12253b;
+  --muted: #526b85;
   --accent: #42a5ff;
-  --accent-soft: #15202c;
-  --line: #24364a;
-  --paper: #0b0e11;
-  --surface: #0e1721;
+  --accent-soft: #f3f8ff;
+  --line: #cedded;
+  --paper: #f3f8ff;
+  --surface: #f3f8ff;
   --success: #42a5ff;
-  --success-soft: #15202c;
-  --danger: #ff927f;
-  --danger-soft: #291c25;
+  --success-soft: #f3f8ff;
+  --danger: #bd493d;
+  --danger-soft: #f3f8ff;
   --lime: #42a5ff;
   --radius: 16px;
 }
@@ -28,7 +28,7 @@ body {
   color: var(--ink);
   background: var(--paper);
   font-family: var(--font-manrope), Arial, sans-serif;
-  font-size: 18px;
+  font-size: 25px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
@@ -87,7 +87,7 @@ kbd,
   align-items: center;
   gap: 10px;
   color: var(--ink);
-  font-size: 25px;
+  font-size: 34px;
   font-weight: 800;
   letter-spacing: -1.3px;
   line-height: 1;
@@ -110,7 +110,7 @@ kbd,
   padding: 13px 23px;
   border: 1px solid transparent;
   border-radius: 4px;
-  font-size: 16px;
+  font-size: 22px;
   line-height: 1.4;
   font-weight: 650;
   transition:
@@ -138,16 +138,16 @@ kbd,
   background: #cbd4dd;
 }
 .ns-btn-secondary {
-  background: #0e1721;
+  background: #ffffff;
   border-color: var(--line);
-  color: #b3c0ce;
+  color: #334f6b;
 }
 .ns-btn-secondary:hover {
   border-color: #42a5ff;
-  background: #121c26;
+  background: #ffffff;
 }
 .ns-label {
-  font-size: 13px;
+  font-size: 18px;
   line-height: 1.5;
   letter-spacing: 1.7px;
   font-weight: 700;
@@ -169,7 +169,7 @@ kbd,
 }
 .route-message h1 {
   margin: 20px 0;
-  font-size: 40px;
+  font-size: 45px;
   line-height: 1.2;
   letter-spacing: -1.5px;
 }
@@ -188,10 +188,10 @@ kbd,
 }
 @media (max-width: 600px) {
   body {
-    font-size: 17px;
+    font-size: 23px;
   }
   .ns-brand {
-    font-size: 23px;
+    font-size: 32px;
   }
   .ns-brand-mark {
     width: 28px;

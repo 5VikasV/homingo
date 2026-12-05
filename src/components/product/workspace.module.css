@@ -1,23 +1,23 @@
 .workspace {
-  --ink: #eef5ff;
-  --text: #c0d1e8;
-  --muted: #91a9c8;
+  --ink: #12253b;
+  --text: #12253b;
+  --muted: #526b85;
   --accent: #42a5ff;
-  --accent-soft: #11263f;
-  --line: #233851;
-  --paper: #0d1626;
-  --surface: #070d19;
+  --accent-soft: #f3f8ff;
+  --line: #cedded;
+  --paper: #f3f8ff;
+  --surface: #f3f8ff;
   --success: #42a5ff;
-  --danger: #ff927f;
+  --danger: #bd493d;
   min-height: 100vh;
-  background: var(--surface, #10223b);
-  color: var(--ink, #eef5ff);
+  background: var(--surface, #ffffff);
+  color: var(--ink, #334f6b);
   font-size: 1rem;
 }
 .header {
   height: 88px;
   border-bottom: 1px solid var(--line);
-  background: #0d1626;
+  background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -29,8 +29,8 @@
   align-items: center;
   gap: 32px;
   margin-left: 40px;
-  color: #b8cbe6;
-  font-size: 16px;
+  color: #334f6b;
+  font-size: 22px;
 }
 .header nav a:hover {
   color: var(--accent);
@@ -60,8 +60,8 @@
   display: flex;
   gap: 8px;
   align-items: center;
-  color: #b8cbe6;
-  font-size: 16px;
+  color: #334f6b;
+  font-size: 22px;
 }
 .main {
   max-width: 1384px;
@@ -79,20 +79,20 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 14px;
-  color: #91a9c8;
+  font-size: 19px;
+  color: #334f6b;
 }
 .breadcrumb > a {
   letter-spacing: 1px;
   font-weight: 700;
-  color: #b8cbe6;
+  color: #334f6b;
 }
 .methodButton {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 15px;
-  color: #b8cbe6;
+  font-size: 21px;
+  color: #334f6b;
 }
 .methodButton:hover {
   color: var(--accent);
@@ -111,10 +111,10 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  font-size: 13px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: 1.5px;
-  color: #b8cbe6;
+  color: #334f6b;
   line-height: 1.6;
 }
 .blueLine,
@@ -129,7 +129,7 @@
   background: var(--danger);
 }
 .intro h1 {
-  font-size: 48px;
+  font-size: 54px;
   font-weight: 600;
   letter-spacing: -2.2px;
   line-height: 1.12;
@@ -139,8 +139,8 @@
   color: var(--accent);
 }
 .intro > div > p {
-  font-size: 19px;
-  color: #b8cbe6;
+  font-size: 26px;
+  color: #334f6b;
   line-height: 1.75;
 }
 .mobileBreak {
@@ -156,22 +156,22 @@
   height: 8px;
   width: 8px;
   box-shadow: 0 0 0 5px #00000000;
-  background: #0d1626;
+  background: #ffffff;
   border-radius: 50%;
   margin: 0 5px;
 }
 .sessionMeta > div > span {
   display: block;
-  font-size: 12px;
+  font-size: 17px;
   letter-spacing: 1.2px;
-  color: #91a9c8;
+  color: #334f6b;
   margin-bottom: 5px;
   font-weight: 600;
 }
 .sessionMeta strong {
-  font-size: 15px;
+  font-size: 21px;
   font-weight: 550;
-  color: #b8cbe6;
+  color: #334f6b;
 }
 .toolbar {
   display: flex;
@@ -182,8 +182,8 @@
 }
 .scenarioSwitch {
   display: flex;
-  border: 1px solid #233851;
-  background: #10223b;
+  border: 1px solid #cadbed;
+  background: #ffffff;
   border-radius: 9px;
   padding: 4px;
   gap: 3px;
@@ -194,16 +194,16 @@
   gap: 9px;
   border-radius: 6px;
   padding: 10px 15px;
-  font-size: 15px;
-  color: #b8cbe6;
+  font-size: 21px;
+  color: #334f6b;
   transition:
     background 0.2s,
     color 0.2s;
 }
 .scenarioSwitch button.activeScenario {
-  background: #0d1626;
+  background: #ffffff;
   box-shadow: 0 1px 5px #0000000b;
-  color: #eef5ff;
+  color: #334f6b;
   font-weight: 650;
 }
 .scenarioSwitch button:disabled {
@@ -213,14 +213,14 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #91a9c8;
+  color: #334f6b;
   font-family: monospace;
-  font-size: 13px;
+  font-size: 18px;
   letter-spacing: 0.8px;
 }
 .seedControl b {
   font-weight: 400;
-  color: #b8cbe6;
+  color: #334f6b;
 }
 .iconButton {
   display: inline-flex;
@@ -230,10 +230,10 @@
   width: 34px;
   height: 34px;
   border-radius: 7px;
-  color: #91a9c8;
+  color: #334f6b;
 }
 .iconButton:hover {
-  background: #10223b;
+  background: #ffffff;
   color: var(--accent);
 }
 .iconButton:disabled {
@@ -244,7 +244,7 @@
   grid-template-columns: repeat(5, 1fr);
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #0d1626;
+  background: #ffffff;
   padding: 18px 25px;
   margin-bottom: 24px;
 }
@@ -260,18 +260,18 @@
   height: 30px;
   display: grid;
   place-items: center;
-  border: 1px solid #233851;
+  border: 1px solid #cadbed;
   border-radius: 50%;
-  color: #91a9c8;
-  background: #10223b;
+  color: #334f6b;
+  background: #ffffff;
   z-index: 1;
   flex-shrink: 0;
 }
 .stage strong {
-  font-size: 15px;
+  font-size: 21px;
   font-weight: 500;
-  color: #91a9c8;
-  background: #0d1626;
+  color: #334f6b;
+  background: #ffffff;
   position: relative;
   z-index: 1;
   padding-right: 17px;
@@ -280,24 +280,24 @@
   position: absolute;
   top: 15px;
   height: 1px;
-  background: #10223b;
+  background: #ffffff;
   left: 90px;
   right: 18px;
 }
 .stageActive > span {
-  background: #10223b;
+  background: #ffffff;
   color: var(--accent);
-  border-color: #233851;
+  border-color: #cadbed;
   box-shadow: 0 0 0 4px #00000000;
 }
 .stageActive strong {
-  color: #b8cbe6;
+  color: #334f6b;
   font-weight: 650;
 }
 .stageDone > span {
-  background: #11263f;
+  background: #ffffff;
   color: var(--success);
-  border-color: #32658d;
+  border-color: #cadbed;
 }
 .stageDone strong {
   color: #42a5ff;
@@ -309,7 +309,7 @@
   margin-bottom: 28px;
 }
 .outcomePanel {
-  background: #0d1626;
+  background: #ffffff;
   border: 1px solid var(--line);
   border-radius: 14px;
   overflow: hidden;
@@ -325,13 +325,13 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 13px;
+  font-size: 18px;
   line-height: 1.4;
-  border: 1px solid #233851;
+  border: 1px solid #cadbed;
   border-radius: 6px;
   padding: 6px 9px;
-  color: #b8cbe6;
-  background: #10223b;
+  color: #334f6b;
+  background: #ffffff;
   white-space: nowrap;
 }
 .phasePill > span {
@@ -341,17 +341,17 @@
   background: currentColor;
 }
 .phaseSuccess {
-  background: #11263f;
-  border-color: #32658d;
+  background: #ffffff;
+  border-color: #cadbed;
   color: #42a5ff;
 }
 .phaseDanger {
-  background: #291c25;
-  border-color: #69413e;
-  color: #ff927f;
+  background: #ffffff;
+  border-color: #cadbed;
+  color: #bd493d;
 }
 .outcomePanel > h2 {
-  font-size: 23px;
+  font-size: 32px;
   font-weight: 550;
   letter-spacing: -0.7px;
   line-height: 1.45;
@@ -365,13 +365,13 @@
   gap: 0;
   min-height: 249px;
   padding: 24px 28px 27px;
-  background-image: radial-gradient(#10223b 0.8px, transparent 0.8px);
+  background-image: radial-gradient(#ffffff 0.8px, transparent 0.8px);
   background-size: 16px 16px;
   margin-top: 20px;
 }
 .transactionRequest {
-  background: #0d1626;
-  border: 1px solid #233851;
+  background: #ffffff;
+  border: 1px solid #cadbed;
   border-radius: 10px;
   box-shadow: 0 6px 18px #00000005;
   padding: 19px 17px;
@@ -386,20 +386,20 @@
   height: 44px;
   width: 44px;
   border-radius: 10px;
-  background: #10223b;
-  border: 1px solid #233851;
+  background: #ffffff;
+  border: 1px solid #cadbed;
   display: grid;
   place-items: center;
-  color: #91a9c8;
+  color: #334f6b;
   flex-shrink: 0;
 }
 .transactionRequest .eyebrow {
-  font-size: 12px;
+  font-size: 17px;
   letter-spacing: 1px;
 }
 .transactionRequest strong {
   display: block;
-  font-size: 25px;
+  font-size: 34px;
   line-height: 1.35;
   letter-spacing: -0.9px;
   font-weight: 600;
@@ -408,8 +408,8 @@
 .transactionRequest small {
   display: block;
   font-family: monospace;
-  font-size: 12px;
-  color: #91a9c8;
+  font-size: 17px;
+  color: #334f6b;
   max-width: 135px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -419,11 +419,11 @@
   position: absolute;
   top: -11px;
   right: 13px;
-  background: #11263f;
-  border: 1px solid #32658d;
+  background: #ffffff;
+  border: 1px solid #cadbed;
   border-radius: 5px;
   padding: 4px 6px;
-  font: 9px/1.2 monospace;
+  font: 14px/1.2 monospace;
   color: #42a5ff;
 }
 .requestPath {
@@ -434,7 +434,7 @@
   flex-shrink: 1;
   min-width: 50px;
   height: 2px;
-  background: #10223b;
+  background: #ffffff;
 }
 .requestPath:before,
 .requestPath:after {
@@ -443,7 +443,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #0d1626;
+  background: #ffffff;
   top: -1.5px;
 }
 .requestPath:before {
@@ -465,14 +465,14 @@
   bottom: 11px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 12px;
+  font-size: 17px;
   white-space: nowrap;
-  color: #91a9c8;
+  color: #334f6b;
   letter-spacing: 0.5px;
 }
 .ledgerOutcome {
-  background: #11263f;
-  border: 1px solid #32658d;
+  background: #ffffff;
+  border: 1px solid #cadbed;
   border-radius: 10px;
   padding: 17px 20px;
   min-width: 227px;
@@ -480,8 +480,8 @@
   box-shadow: 0 6px 18px #00000005;
 }
 .ledgerIncorrect {
-  border-color: #69413e;
-  background: #291c25;
+  border-color: #cadbed;
+  background: #ffffff;
 }
 .ledgerHeading {
   display: flex;
@@ -491,13 +491,13 @@
   color: #42a5ff;
 }
 .ledgerHeading .eyebrow {
-  font-size: 12px;
+  font-size: 17px;
   letter-spacing: 1px;
   color: #42a5ff;
 }
 .ledgerIncorrect .ledgerHeading,
 .ledgerIncorrect .ledgerHeading .eyebrow {
-  color: #ff927f;
+  color: #bd493d;
 }
 .ledgerMain {
   display: flex;
@@ -506,34 +506,34 @@
   margin: 12px 0 9px;
 }
 .ledgerMain > strong {
-  font-size: 58px;
+  font-size: 65px;
   line-height: 1;
   letter-spacing: -2.7px;
   font-weight: 500;
   color: #42a5ff;
 }
 .ledgerIncorrect .ledgerMain > strong {
-  color: #ff927f;
+  color: #bd493d;
 }
 .ledgerMain > span {
-  font-size: 20px;
+  font-size: 28px;
   line-height: 1.4;
   color: #42a5ff;
 }
 .ledgerIncorrect .ledgerMain > span {
-  color: #ff927f;
+  color: #bd493d;
 }
 .ledgerMain small {
   display: block;
-  font-size: 12px;
+  font-size: 17px;
   color: #42a5ff;
   margin-top: 2px;
 }
 .ledgerIncorrect .ledgerMain small {
-  color: #ff927f;
+  color: #bd493d;
 }
 .ledgerMain .priceValue {
-  font-size: 29px;
+  font-size: 32px;
   letter-spacing: -1.2px;
 }
 .ledgerOutcome:has(.priceValue) .ledgerMain {
@@ -542,27 +542,27 @@
   gap: 8px;
 }
 .ledgerOutcome:has(.priceValue) .ledgerMain > span {
-  font-size: 13px;
+  font-size: 18px;
 }
 .outcomeLabel {
-  font-size: 12px;
+  font-size: 17px;
   color: #42a5ff;
   line-height: 1.6;
   display: block;
   max-width: 200px;
 }
 .ledgerIncorrect .outcomeLabel {
-  color: #ff927f;
+  color: #bd493d;
 }
 .outcomeFoot {
-  border-top: 1px solid #233851;
+  border-top: 1px solid #cadbed;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 15px;
   padding: 14px 25px;
-  font-size: 13px;
-  color: #91a9c8;
+  font-size: 18px;
+  color: #334f6b;
 }
 .outcomeFoot > span {
   display: flex;
@@ -572,15 +572,15 @@
 .miniDot {
   width: 4px;
   height: 4px;
-  background: #0d1626;
+  background: #ffffff;
   border-radius: 50%;
 }
 .textButton {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 14px;
-  color: #b8cbe6;
+  font-size: 19px;
+  color: #334f6b;
 }
 .textButton:hover {
   color: var(--accent);
@@ -589,7 +589,7 @@
   border-radius: 14px;
   background: var(--accent);
   padding: 25px 24px 23px;
-  color: #eef5ff;
+  color: #334f6b;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -601,7 +601,7 @@
   position: absolute;
   height: 230px;
   width: 230px;
-  border: 1px solid #23385112;
+  border: 1px solid #cadbed12;
   border-radius: 50%;
   right: -92px;
   top: -95px;
@@ -611,7 +611,7 @@
   position: absolute;
   height: 180px;
   width: 180px;
-  border: 1px solid #23385112;
+  border: 1px solid #cadbed12;
   border-radius: 50%;
   right: -67px;
   top: -70px;
@@ -623,21 +623,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #0d162614;
-  border: 1px solid #2338511d;
+  background: #ffffff14;
+  border: 1px solid #cadbed1d;
   margin-bottom: 17px;
   position: relative;
   z-index: 1;
 }
 .actionKicker {
-  font-size: 12px;
+  font-size: 17px;
   font-weight: 600;
   letter-spacing: 1.6px;
-  color: #91a9c8;
+  color: #334f6b;
   margin-bottom: 11px;
 }
 .actionPanel h2 {
-  font-size: 25px;
+  font-size: 34px;
   line-height: 1.28;
   font-weight: 550;
   letter-spacing: -0.8px;
@@ -646,26 +646,26 @@
   z-index: 1;
 }
 .actionPanel > p {
-  font-size: 15px;
+  font-size: 21px;
   line-height: 1.85;
-  color: #91a9c8;
+  color: #334f6b;
   margin-bottom: 24px;
   position: relative;
   z-index: 1;
 }
 .actionButton {
   width: 100%;
-  background: #0d1626;
-  border: 1px solid #233851;
+  background: #ffffff;
+  border: 1px solid #cadbed;
   border-radius: 7px;
   padding: 13px 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 15px;
+  font-size: 21px;
   font-weight: 650;
-  color: #b8cbe6;
+  color: #334f6b;
   margin-top: auto;
   line-height: 1.4;
   position: relative;
@@ -673,7 +673,7 @@
   min-height: 46px;
 }
 .actionButton:hover:not(:disabled) {
-  background: #10223b;
+  background: #ffffff;
   box-shadow: 0 3px 12px #00000022;
 }
 .actionButton:disabled {
@@ -685,13 +685,13 @@
   justify-content: center;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
-  color: #91a9c8;
+  font-size: 17px;
+  color: #334f6b;
   margin-top: 13px;
   line-height: 1.6;
 }
 .actionSuccess {
-  background: #11263f;
+  background: #ffffff;
   box-shadow: 0 9px 24px #00000015;
 }
 .actionSuccess .actionKicker,
@@ -707,9 +707,9 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  color: #91a9c8;
+  color: #334f6b;
   margin: 10px auto 0;
-  font-size: 13px;
+  font-size: 18px;
 }
 .insights {
   display: grid;
@@ -717,39 +717,39 @@
   gap: 0;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #0d1626;
+  background: #ffffff;
   margin-bottom: 40px;
 }
 .insights > div {
   position: relative;
   padding: 24px 25px;
-  border-right: 1px solid #233851;
+  border-right: 1px solid #cadbed;
 }
 .insights > div:last-child {
   border: 0;
 }
 .insights .eyebrow {
-  font-size: 12px;
+  font-size: 17px;
   letter-spacing: 1.3px;
-  color: #91a9c8;
+  color: #334f6b;
   margin-left: 28px;
 }
 .insightIcon {
   position: absolute;
   left: 24px;
   top: 25px;
-  color: #91a9c8;
+  color: #334f6b;
 }
 .insights p {
-  font-size: 15px;
+  font-size: 21px;
   line-height: 1.85;
-  color: #b8cbe6;
+  color: #334f6b;
   margin: 12px 0 0;
 }
 .challengePanel {
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: #0d1626;
+  background: #ffffff;
   overflow: hidden;
   scroll-margin-top: 24px;
   margin-bottom: 40px;
@@ -762,11 +762,11 @@
   padding: 27px 28px 25px;
 }
 .sectionHeading .eyebrow {
-  font-size: 12px;
+  font-size: 17px;
   letter-spacing: 1.4px;
 }
 .sectionHeading h2 {
-  font-size: 28px;
+  font-size: 31px;
   letter-spacing: -1px;
   font-weight: 550;
   line-height: 1.25;
@@ -776,31 +776,31 @@
   color: var(--accent);
 }
 .sectionHeading p {
-  font-size: 15px;
+  font-size: 21px;
   line-height: 1.8;
-  color: #b8cbe6;
+  color: #334f6b;
   max-width: 650px;
 }
 .mapSwitch {
   display: flex;
   gap: 3px;
   padding: 4px;
-  border: 1px solid #233851;
-  background: #10223b;
+  border: 1px solid #cadbed;
+  background: #ffffff;
   border-radius: 7px;
   flex-shrink: 0;
 }
 .mapSwitch button {
   padding: 8px 10px;
-  font-size: 12px;
+  font-size: 17px;
   white-space: nowrap;
   border-radius: 4px;
-  color: #91a9c8;
+  color: #334f6b;
   line-height: 1.4;
 }
 .mapSwitch .activeMapView {
-  color: #b8cbe6;
-  background: #0d1626;
+  color: #334f6b;
+  background: #ffffff;
   box-shadow: 0 1px 4px #00000009;
   font-weight: 650;
 }
@@ -811,7 +811,7 @@
 .stressContent {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 225px;
-  border-top: 1px solid #233851;
+  border-top: 1px solid #cadbed;
 }
 .mapArea {
   padding: 22px 26px 16px;
@@ -827,63 +827,63 @@
   min-width: 590px;
 }
 .gridCorner {
-  font-size: 12px;
-  color: #91a9c8;
+  font-size: 17px;
+  color: #334f6b;
   letter-spacing: 1px;
   font-weight: 600;
   padding-bottom: 7px;
 }
 .columnLabel {
   text-align: center;
-  font: 9px/1.2 monospace;
-  color: #91a9c8;
+  font: 14px/1.2 monospace;
+  color: #334f6b;
   padding-bottom: 7px;
 }
 .rowLabel {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 13px;
-  color: #91a9c8;
+  font-size: 18px;
+  color: #334f6b;
   font-weight: 500;
   padding-right: 12px;
   line-height: 1.5;
 }
 .rowGlyph {
-  color: #91a9c8;
+  color: #334f6b;
   display: flex;
 }
 .stressCell {
   height: 43px;
   width: 100%;
-  border: 1px solid #233851;
+  border: 1px solid #cadbed;
   border-radius: 7px;
   display: grid;
   place-items: center;
-  background: #10223b;
-  color: #91a9c8;
+  background: #ffffff;
+  color: #334f6b;
   transition:
     border-color 0.15s,
     background 0.15s;
   min-width: 35px;
 }
 .stressCell.passed {
-  background: #11263f;
-  border-color: #32658d;
+  background: #ffffff;
+  border-color: #cadbed;
   color: #42a5ff;
 }
 .stressCell.failed {
-  background: #291c25;
-  border-color: #69413e;
-  color: #ff927f;
+  background: #ffffff;
+  border-color: #cadbed;
+  color: #bd493d;
 }
 .stressCell.selectedCell {
   box-shadow: 0 0 0 2px #00000000;
-  border-color: #233851;
+  border-color: #cadbed;
 }
 .stressCell:hover:not(:disabled) {
   filter: brightness(0.98);
-  border-color: #233851;
+  border-color: #cadbed;
 }
 .stressCell:disabled:not(.unchecked) {
   cursor: default;
@@ -892,7 +892,7 @@
   height: 3px;
   width: 3px;
   border-radius: 50%;
-  background: #10223b;
+  background: #ffffff;
 }
 .mapLegend {
   display: flex;
@@ -900,8 +900,8 @@
   gap: 16px;
   margin-top: 18px;
   flex-wrap: wrap;
-  font-size: 12px;
-  color: #91a9c8;
+  font-size: 17px;
+  color: #334f6b;
 }
 .mapLegend > span {
   display: flex;
@@ -918,65 +918,65 @@
   flex-shrink: 0;
 }
 .legendPass {
-  background: #11263f;
+  background: #ffffff;
 }
 .legendFail {
-  background: #291c25;
+  background: #ffffff;
 }
 .legendUnchecked {
-  background: #10223b;
+  background: #ffffff;
 }
 .mapLegendNote {
   margin-left: auto;
-  font-size: 12px;
+  font-size: 17px;
 }
 .campaignSummary {
-  background: #10223b;
-  border-left: 1px solid #233851;
+  background: #ffffff;
+  border-left: 1px solid #cadbed;
   padding: 25px 23px;
 }
 .campaignSummary > .eyebrow {
-  font-size: 12px;
+  font-size: 17px;
   letter-spacing: 1px;
-  color: #91a9c8;
+  color: #334f6b;
 }
 .coverageNumber {
-  font-size: 49px;
+  font-size: 55px;
   font-weight: 500;
   letter-spacing: -2px;
   line-height: 1.2;
   margin-top: 12px;
-  color: #b8cbe6;
+  color: #334f6b;
 }
 .coverageNumber > span {
-  font-size: 22px;
+  font-size: 30px;
   letter-spacing: -0.7px;
-  color: #91a9c8;
+  color: #334f6b;
   margin-left: 6px;
 }
 .campaignSummary > p {
-  font-size: 12px;
-  color: #91a9c8;
+  font-size: 17px;
+  color: #334f6b;
   line-height: 1.7;
 }
 .coverageTrack {
   height: 4px;
-  background: #10223b;
+  background: #ffffff;
   border-radius: 4px;
   overflow: hidden;
   margin: 15px 0 12px;
 }
 .coverageTrack > span {
   display: block;
-  background: #0d1626;
+  background: #ffffff;
   height: 100%;
   transition: width 0.18s ease;
 }
 .coverageCounts {
   display: flex;
   gap: 13px;
-  font-size: 12px;
-  color: #91a9c8;
+  font-size: 17px;
+  color: #334f6b;
   margin-bottom: 13px;
 }
 .coverageCounts > span {
@@ -985,10 +985,10 @@
   gap: 4px;
 }
 .campaignSummary > p.campaignHint {
-  font-size: 12px;
-  color: #91a9c8;
+  font-size: 17px;
+  color: #334f6b;
   line-height: 1.8;
-  border-top: 1px solid #233851;
+  border-top: 1px solid #cadbed;
   padding-top: 12px;
 }
 .selectedCondition {
@@ -996,26 +996,26 @@
   gap: 12px;
   align-items: center;
   padding: 17px 28px;
-  border-top: 1px solid #233851;
-  background: #10223b;
+  border-top: 1px solid #cadbed;
+  background: #ffffff;
 }
 .selectedCondition > div {
   flex: 1;
 }
 .selectedCondition strong {
-  font-size: 14px;
-  color: #b8cbe6;
+  font-size: 19px;
+  color: #334f6b;
   font-weight: 550;
 }
 .selectedCondition p {
-  font-size: 12px;
-  color: #91a9c8;
+  font-size: 17px;
+  color: #334f6b;
   line-height: 1.7;
   margin-top: 4px;
 }
 .selectedCondition > span:last-child {
-  font-size: 12px;
-  color: #91a9c8;
+  font-size: 17px;
+  color: #334f6b;
   white-space: nowrap;
 }
 .conditionPassed,
@@ -1025,31 +1025,31 @@
   display: grid;
   place-items: center;
   border-radius: 7px;
-  background: #11263f;
+  background: #ffffff;
   color: #42a5ff;
   flex-shrink: 0;
 }
 .conditionFailed {
-  background: #291c25;
-  color: #ff927f;
+  background: #ffffff;
+  color: #bd493d;
 }
 .witnessPanel {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   gap: 50px;
-  background: #0d1626;
+  background: #ffffff;
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 37px;
   margin-bottom: 40px;
 }
 .witnessIntro > .eyebrow {
-  font-size: 12px;
+  font-size: 17px;
   letter-spacing: 1.25px;
-  color: #ff927f;
+  color: #bd493d;
 }
 .witnessIntro h2 {
-  font-size: 34px;
+  font-size: 38px;
   font-weight: 550;
   letter-spacing: -1.2px;
   line-height: 1.3;
@@ -1057,11 +1057,11 @@
 }
 .witnessIntro h2 em {
   font-style: normal;
-  color: #ff927f;
+  color: #bd493d;
 }
 .witnessIntro > p {
-  font-size: 16px;
-  color: #b8cbe6;
+  font-size: 22px;
+  color: #334f6b;
   line-height: 1.85;
   max-width: 420px;
 }
@@ -1070,32 +1070,32 @@
   align-items: center;
   gap: 8px;
   padding: 11px 12px;
-  background: #291c25;
-  border: 1px solid #69413e;
+  background: #ffffff;
+  border: 1px solid #cadbed;
   border-radius: 7px;
   margin-top: 20px;
   width: fit-content;
-  font-size: 12px;
-  color: #ff927f;
+  font-size: 17px;
+  color: #bd493d;
 }
 .reductionBadge strong {
   font-weight: 550;
-  color: #ff927f;
+  color: #bd493d;
 }
 .reductionSlash {
   margin: 0 3px;
-  color: #ff927f;
+  color: #bd493d;
 }
 .witnessIntro > p.witnessFinding {
-  font-size: 13px;
+  font-size: 18px;
   line-height: 1.8;
-  color: #ff927f;
+  color: #bd493d;
   margin-top: 14px;
   max-width: 430px;
 }
 .witnessIntro > .textButton {
   margin-top: 19px;
-  font-size: 13px;
+  font-size: 18px;
 }
 .witnessDiagram {
   align-self: center;
@@ -1106,9 +1106,9 @@
   gap: 15px;
 }
 .requestCard {
-  border: 1px solid #233851;
+  border: 1px solid #cadbed;
   border-radius: 9px;
-  background: #0d1626;
+  background: #ffffff;
   padding: 15px;
   box-shadow: 0 4px 15px #00000004;
 }
@@ -1117,21 +1117,21 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: 17px;
   letter-spacing: 1px;
   font-weight: 600;
-  color: #91a9c8;
+  color: #334f6b;
 }
 .requestMarker {
   width: 20px;
   height: 20px;
-  background: #10223b;
-  border: 1px solid #233851;
+  background: #ffffff;
+  border: 1px solid #cadbed;
   border-radius: 5px;
   display: grid;
   place-items: center;
-  color: #91a9c8;
-  font-size: 12px;
+  color: #334f6b;
+  font-size: 17px;
 }
 .requestCard dl {
   margin: 14px 0 0;
@@ -1145,14 +1145,14 @@
   gap: 4px;
 }
 .requestCard dt {
-  font-size: 12px;
-  color: #91a9c8;
+  font-size: 17px;
+  color: #334f6b;
 }
 .requestCard dd {
   font-family: monospace;
   margin: 0;
-  font-size: 14px;
-  color: #91a9c8;
+  font-size: 19px;
+  color: #334f6b;
   overflow-wrap: anywhere;
   line-height: 1.5;
 }
@@ -1162,8 +1162,8 @@
   justify-content: center;
   position: relative;
   height: 46px;
-  color: #ff927f;
-  font-size: 12px;
+  color: #bd493d;
+  font-size: 17px;
   gap: 6px;
 }
 .identityJoin > span:first-child,
@@ -1171,7 +1171,7 @@
   position: absolute;
   width: 1px;
   height: 22px;
-  background: #291c25;
+  background: #ffffff;
   top: 0;
   left: 24%;
 }
@@ -1183,7 +1183,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  background: #0d1626;
+  background: #ffffff;
   padding: 4px 7px;
   position: relative;
   z-index: 1;
@@ -1191,12 +1191,12 @@
 .collisionKey {
   display: block;
   text-align: center;
-  font-size: 14px;
+  font-size: 19px;
   padding: 11px 15px;
-  border: 1px solid #69413e;
+  border: 1px solid #cadbed;
   border-radius: 7px;
-  background: #291c25;
-  color: #ff927f;
+  background: #ffffff;
+  color: #bd493d;
   overflow-wrap: anywhere;
   line-height: 1.7;
 }
@@ -1205,8 +1205,8 @@
   align-items: center;
   gap: 12px;
   padding: 17px;
-  background: #10223b;
-  border: 1px solid #233851;
+  background: #ffffff;
+  border: 1px solid #cadbed;
   border-radius: 8px;
   margin-top: 17px;
 }
@@ -1215,32 +1215,32 @@
   height: 38px;
   display: grid;
   place-items: center;
-  background: #10223b;
-  border: 1px solid #233851;
+  background: #ffffff;
+  border: 1px solid #cadbed;
   border-radius: 9px;
-  color: #91a9c8;
+  color: #334f6b;
   flex-shrink: 0;
 }
 .witnessVerdict strong {
   display: block;
-  font-size: 13px;
-  color: #91a9c8;
+  font-size: 18px;
+  color: #334f6b;
   font-weight: 550;
   line-height: 1.7;
 }
 .witnessVerdict p {
-  font-size: 12px;
-  color: #91a9c8;
+  font-size: 17px;
+  color: #334f6b;
   line-height: 1.8;
   margin-top: 4px;
 }
 .witnessVerified {
-  background: #11263f;
-  border-color: #32658d;
+  background: #ffffff;
+  border-color: #cadbed;
 }
 .witnessVerified .witnessVerdictIcon {
-  background: #11263f;
-  border-color: #32658d;
+  background: #ffffff;
+  border-color: #cadbed;
   color: #42a5ff;
 }
 .witnessVerified strong,
@@ -1254,9 +1254,9 @@
   display: flex;
   align-items: center;
   gap: 24px;
-  border: 1px solid #233851;
+  border: 1px solid #cadbed;
   border-radius: 14px;
-  background: linear-gradient(120deg, #10223b, #0d1626);
+  background: linear-gradient(120deg, #ffffff, #ffffff);
   padding: 29px 30px;
   margin-bottom: 39px;
 }
@@ -1265,9 +1265,9 @@
   width: 61px;
   display: grid;
   place-items: center;
-  background: #10223b;
-  border: 1px solid #233851;
-  color: #91a9c8;
+  background: #ffffff;
+  border: 1px solid #cadbed;
+  color: #334f6b;
   border-radius: 15px;
   flex-shrink: 0;
 }
@@ -1275,21 +1275,21 @@
   flex: 1;
 }
 .receiptSection .eyebrow {
-  font-size: 12px;
+  font-size: 17px;
   letter-spacing: 1.1px;
-  color: #91a9c8;
+  color: #334f6b;
 }
 .receiptSection h2 {
-  font-size: 22px;
+  font-size: 30px;
   letter-spacing: -0.7px;
   font-weight: 550;
   line-height: 1.5;
   margin: 6px 0;
 }
 .receiptSection p {
-  font-size: 14px;
+  font-size: 19px;
   line-height: 1.8;
-  color: #91a9c8;
+  color: #334f6b;
   max-width: 610px;
 }
 .receiptActions {
@@ -1298,17 +1298,17 @@
   gap: 8px;
 }
 .receiptActions :global(.ns-btn) {
-  font-size: 13px;
+  font-size: 18px;
   min-height: 36px;
 }
 .footer {
   display: flex;
   align-items: center;
   gap: 16px;
-  border-top: 1px solid #233851;
+  border-top: 1px solid #cadbed;
   padding: 25px 0 28px;
-  color: #91a9c8;
-  font-size: 13px;
+  color: #334f6b;
+  font-size: 18px;
 }
 .footer > span {
   margin-left: 3px;
@@ -1318,13 +1318,13 @@
   align-items: center;
   gap: 6px;
   margin-left: auto;
-  color: #91a9c8;
-  font-size: 13px;
+  color: #334f6b;
+  font-size: 18px;
 }
 .backdrop {
   position: fixed;
   inset: 0;
-  background: #0d162657;
+  background: #ffffff57;
   backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
@@ -1337,8 +1337,8 @@
   width: 100%;
   max-width: 690px;
   max-height: calc(100dvh - 56px);
-  background: #0d1626;
-  border: 1px solid #233851;
+  background: #ffffff;
+  border: 1px solid #cadbed;
   border-radius: 16px;
   overflow: auto;
   box-shadow: 0 24px 90px #00000030;
@@ -1356,16 +1356,16 @@
   border-bottom: 1px solid var(--line);
   position: sticky;
   top: 0;
-  background: #0d1626;
+  background: #ffffff;
   z-index: 1;
 }
 .dialogHeader .eyebrow {
-  font-size: 12px;
+  font-size: 17px;
   letter-spacing: 1.3px;
-  color: #91a9c8;
+  color: #334f6b;
 }
 .dialogHeader h2 {
-  font-size: 28px;
+  font-size: 31px;
   font-weight: 550;
   line-height: 1.3;
   letter-spacing: -1px;
@@ -1377,32 +1377,32 @@
 .drawerTabs {
   display: flex;
   gap: 27px;
-  border-bottom: 1px solid #233851;
+  border-bottom: 1px solid #cadbed;
   margin-bottom: 20px;
 }
 .drawerTabs > button {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 14px;
+  font-size: 19px;
   padding: 0 0 13px;
-  color: #91a9c8;
+  color: #334f6b;
   border-bottom: 2px solid transparent;
 }
 .drawerTabs > .drawerTabActive {
-  color: #b8cbe6;
-  border-color: #233851;
+  color: #334f6b;
+  border-color: #cadbed;
 }
 .drawerIntro {
-  font-size: 16px;
-  color: #91a9c8;
+  font-size: 22px;
+  color: #334f6b;
   line-height: 1.85;
   margin-bottom: 20px;
 }
 .sourceColumns {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  border: 1px solid #233851;
+  border: 1px solid #cadbed;
   border-radius: 8px;
   overflow: hidden;
 }
@@ -1410,29 +1410,29 @@
   min-width: 0;
 }
 .sourceColumns > section + section {
-  border-left: 1px solid #233851;
-  background: #11263f;
+  border-left: 1px solid #cadbed;
+  background: #ffffff;
 }
 .sourceColumns > section > span {
   display: block;
-  background: #10223b;
+  background: #ffffff;
   padding: 11px 14px;
-  font-size: 12px;
+  font-size: 17px;
   letter-spacing: 1px;
   font-weight: 600;
-  color: #91a9c8;
-  border-bottom: 1px solid #233851;
+  color: #334f6b;
+  border-bottom: 1px solid #cadbed;
 }
 .sourceColumns > section + section > span {
-  background: #11263f;
+  background: #ffffff;
   color: #42a5ff;
 }
 .sourceColumns pre {
   margin: 0;
   padding: 17px 15px;
   overflow: auto;
-  font-size: 14px;
-  color: #91a9c8;
+  font-size: 19px;
+  color: #334f6b;
   line-height: 1.9;
 }
 .sourceColumns > section + section pre {
@@ -1443,24 +1443,24 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  font-size: 12px;
-  color: #91a9c8;
+  font-size: 17px;
+  color: #334f6b;
   margin-top: 18px;
   line-height: 1.8;
 }
 .fingerprint code {
   overflow-wrap: anywhere;
-  font-size: 12px;
-  color: #91a9c8;
+  font-size: 17px;
+  color: #334f6b;
 }
 .evidenceSearch {
   display: flex;
   align-items: center;
   gap: 10px;
-  border: 1px solid #233851;
+  border: 1px solid #cadbed;
   padding: 12px 14px;
   border-radius: 7px;
-  color: #91a9c8;
+  color: #334f6b;
   margin-bottom: 17px;
 }
 .evidenceSearch input {
@@ -1469,20 +1469,20 @@
   width: 100%;
   outline: none;
   min-width: 0;
-  font-size: 15px;
-  color: #b8cbe6;
+  font-size: 21px;
+  color: #334f6b;
 }
 .evidenceSearch input::placeholder {
-  color: #91a9c8;
+  color: #334f6b;
 }
 .evidenceSearch button {
   display: flex;
-  color: #91a9c8;
+  color: #334f6b;
 }
 .evidenceTableWrap {
   overflow: auto;
   max-height: 480px;
-  border: 1px solid #233851;
+  border: 1px solid #cadbed;
   border-radius: 8px;
 }
 .evidenceTable {
@@ -1493,19 +1493,19 @@
 }
 .evidenceTable th {
   padding: 13px 15px;
-  font-size: 12px;
+  font-size: 17px;
   font-weight: 550;
-  background: #10223b;
-  color: #91a9c8;
+  background: #ffffff;
+  color: #334f6b;
   position: sticky;
   top: 0;
 }
 .evidenceTable td {
   padding: 14px 15px;
-  font-size: 14px;
-  color: #b8cbe6;
+  font-size: 19px;
+  color: #334f6b;
   vertical-align: top;
-  border-top: 1px solid #233851;
+  border-top: 1px solid #cadbed;
 }
 .evidenceTable td:nth-child(2) {
   min-width: 145px;
@@ -1515,8 +1515,8 @@
 }
 .evidenceTable small {
   display: block;
-  color: #91a9c8;
-  font-size: 12px;
+  color: #334f6b;
+  font-size: 17px;
   margin-top: 5px;
   max-width: 220px;
   overflow-wrap: anywhere;
@@ -1524,32 +1524,32 @@
 .logLevel {
   display: inline-flex;
   padding: 3px 6px;
-  background: #10223b;
+  background: #ffffff;
   border-radius: 4px;
-  color: #91a9c8;
-  font-size: 12px;
+  color: #334f6b;
+  font-size: 17px;
   text-transform: uppercase;
   font-family: monospace;
 }
 .logError {
-  background: #291c25;
-  color: #ff927f;
+  background: #ffffff;
+  color: #bd493d;
 }
 .logWarning {
-  background: #291c25;
-  color: #ff927f;
+  background: #ffffff;
+  color: #bd493d;
 }
 .drawerNote {
-  color: #91a9c8;
-  font-size: 12px;
+  color: #334f6b;
+  font-size: 17px;
   line-height: 1.8;
   margin-top: 15px;
 }
 .emptyNote {
   text-align: center;
-  font-size: 16px;
+  font-size: 22px;
   line-height: 1.9;
-  color: #91a9c8;
+  color: #334f6b;
   padding: 30px;
 }
 .reportTop {
@@ -1562,66 +1562,66 @@
   align-self: flex-start;
 }
 .reportTop .eyebrow {
-  font-size: 12px;
+  font-size: 17px;
   letter-spacing: 1.2px;
 }
 .reportTop h3 {
-  font-size: 25px;
+  font-size: 34px;
   letter-spacing: -0.8px;
   line-height: 1.5;
   margin: 7px 0;
   font-weight: 550;
 }
 .reportTop p {
-  font-size: 14px;
-  color: #91a9c8;
+  font-size: 19px;
+  color: #334f6b;
 }
 .reportStats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  background: #10223b;
-  border: 1px solid #233851;
+  background: #ffffff;
+  border: 1px solid #cadbed;
   border-radius: 9px;
   margin: 24px 0;
 }
 .reportStats > div {
   padding: 19px 21px;
-  border-right: 1px solid #233851;
+  border-right: 1px solid #cadbed;
 }
 .reportStats > div:last-child {
   border: 0;
 }
 .reportStats span {
   display: block;
-  font-size: 13px;
-  color: #91a9c8;
+  font-size: 18px;
+  color: #334f6b;
   line-height: 1.6;
 }
 .reportStats strong {
   display: block;
-  font-size: 35px;
+  font-size: 39px;
   letter-spacing: -1.5px;
-  color: #91a9c8;
+  color: #334f6b;
   font-weight: 500;
   margin-top: 6px;
 }
 .reportStats small {
-  font-size: 19px;
-  color: #91a9c8;
+  font-size: 26px;
+  color: #334f6b;
 }
 .reportBlock {
   margin: 25px 0;
 }
 .reportBlock h4 {
-  font-size: 16px;
+  font-size: 22px;
   font-weight: 600;
-  color: #91a9c8;
+  color: #334f6b;
   margin-bottom: 12px;
 }
 .reportBlock > p {
-  font-size: 16px;
+  font-size: 22px;
   line-height: 1.9;
-  color: #91a9c8;
+  color: #334f6b;
 }
 .reportCheck {
   display: flex;
@@ -1630,22 +1630,22 @@
   margin-bottom: 15px;
 }
 .reportCheck strong {
-  font-size: 15px;
+  font-size: 21px;
   line-height: 1.8;
   font-weight: 550;
-  color: #91a9c8;
+  color: #334f6b;
 }
 .reportCheck p {
-  font-size: 14px;
+  font-size: 19px;
   line-height: 1.85;
-  color: #91a9c8;
+  color: #334f6b;
   margin-top: 3px;
 }
 .checkPassed {
   color: #42a5ff;
 }
 .checkFailed {
-  color: #ff927f;
+  color: #bd493d;
 }
 .reportCheck > .checkPassed,
 .reportCheck > .checkFailed {
@@ -1668,31 +1668,31 @@
   top: 13px;
   height: calc(100% + 10px);
   width: 1px;
-  background: #10223b;
+  background: #ffffff;
 }
 .eventDot {
   height: 7px;
   width: 7px;
   border-radius: 50%;
-  background: #0d1626;
+  background: #ffffff;
   margin-top: 6px;
   flex-shrink: 0;
   position: relative;
 }
 .eventList strong {
-  font-size: 14px;
-  color: #91a9c8;
+  font-size: 19px;
+  color: #334f6b;
   font-weight: 550;
 }
 .eventList p {
-  font-size: 13px;
+  font-size: 18px;
   line-height: 1.8;
-  color: #91a9c8;
+  color: #334f6b;
   margin-top: 4px;
 }
 .eventList time {
-  font-size: 12px;
-  color: #91a9c8;
+  font-size: 17px;
+  color: #334f6b;
   display: block;
   margin-top: 6px;
 }
@@ -1700,20 +1700,20 @@
   display: flex;
   align-items: flex-start;
   gap: 11px;
-  background: #10223b;
-  border: 1px solid #233851;
+  background: #ffffff;
+  border: 1px solid #cadbed;
   border-radius: 8px;
   padding: 17px;
-  color: #91a9c8;
+  color: #334f6b;
   margin: 23px 0;
 }
 .methodNote > svg {
   margin-top: 3px;
 }
 .methodNote p {
-  font-size: 14px;
+  font-size: 19px;
   line-height: 1.9;
-  color: #91a9c8;
+  color: #334f6b;
 }
 .reportActions {
   display: flex;
@@ -1721,7 +1721,7 @@
   flex-wrap: wrap;
 }
 .reportActions :global(.ns-btn) {
-  font-size: 14px;
+  font-size: 19px;
 }
 .historyList {
   display: flex;
@@ -1732,59 +1732,59 @@
   display: flex;
   align-items: center;
   gap: 13px;
-  border: 1px solid #233851;
+  border: 1px solid #cadbed;
   border-radius: 9px;
   text-align: left;
   padding: 15px;
 }
 .historyList > button:hover {
-  background: #10223b;
+  background: #ffffff;
 }
 .historyIcon {
   height: 35px;
   width: 35px;
   display: grid;
   place-items: center;
-  background: #10223b;
-  border: 1px solid #233851;
+  background: #ffffff;
+  border: 1px solid #cadbed;
   border-radius: 8px;
-  color: #91a9c8;
+  color: #334f6b;
   flex-shrink: 0;
 }
 .historyList > button > div {
   flex: 1;
 }
 .historyList strong {
-  font-size: 15px;
+  font-size: 21px;
   font-weight: 550;
-  color: #91a9c8;
+  color: #334f6b;
   display: block;
 }
 .historyList small {
-  font-size: 12px;
-  color: #91a9c8;
+  font-size: 17px;
+  color: #334f6b;
   margin-top: 5px;
   display: block;
 }
 .historyPhase,
 .historyList > button > .checkPassed {
-  font-size: 12px;
-  color: #91a9c8;
+  font-size: 17px;
+  color: #334f6b;
 }
 .previousHistory {
   margin-top: 25px;
-  border-top: 1px solid #233851;
+  border-top: 1px solid #cadbed;
   padding-top: 20px;
 }
 .previousHistory h3 {
-  font-size: 16px;
+  font-size: 22px;
   font-weight: 550;
-  color: #91a9c8;
+  color: #334f6b;
 }
 .previousHistory p {
-  font-size: 13px;
+  font-size: 18px;
   line-height: 1.9;
-  color: #91a9c8;
+  color: #334f6b;
   margin: 8px 0 13px;
 }
 .previousHistory button {
@@ -1793,14 +1793,14 @@
   gap: 8px;
   width: 100%;
   padding: 10px 0;
-  font-size: 14px;
-  color: #91a9c8;
+  font-size: 19px;
+  color: #334f6b;
 }
 .previousHistory button > span {
   margin-left: auto;
   font-family: monospace;
-  font-size: 12px;
-  color: #91a9c8;
+  font-size: 17px;
+  color: #334f6b;
 }
 .methodSteps {
   display: flex;
@@ -1817,31 +1817,31 @@
   width: 38px;
   display: grid;
   place-items: center;
-  border: 1px solid #233851;
-  background: #10223b;
+  border: 1px solid #cadbed;
+  background: #ffffff;
   border-radius: 9px;
-  color: #91a9c8;
+  color: #334f6b;
   flex-shrink: 0;
 }
 .methodSteps h3 {
-  font-size: 18px;
+  font-size: 25px;
   font-weight: 550;
   line-height: 1.6;
-  color: #91a9c8;
+  color: #334f6b;
   margin-bottom: 7px;
 }
 .methodSteps p {
-  font-size: 15px;
+  font-size: 21px;
   line-height: 1.85;
-  color: #91a9c8;
+  color: #334f6b;
 }
 .toast {
   position: fixed;
   bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
-  background: #0d1626;
-  border: 1px solid #233851;
+  background: #ffffff;
+  border: 1px solid #cadbed;
   border-radius: 10px;
   box-shadow: 0 8px 35px #00000019;
   padding: 15px 18px;
@@ -1849,15 +1849,15 @@
   align-items: center;
   gap: 11px;
   z-index: 150;
-  font-size: 15px;
+  font-size: 21px;
   line-height: 1.7;
-  color: #91a9c8;
+  color: #334f6b;
   max-width: calc(100vw - 32px);
   width: max-content;
 }
 .toast > button {
   display: flex;
-  color: #91a9c8;
+  color: #334f6b;
   margin-left: 12px;
 }
 .storageNotice {
@@ -1865,9 +1865,9 @@
   bottom: 0;
   left: 0;
   right: 0;
-  background: #291c25;
-  color: #ff927f;
-  font-size: 14px;
+  background: #ffffff;
+  color: #bd493d;
+  font-size: 19px;
   padding: 10px 20px;
   text-align: center;
   z-index: 150;
@@ -1887,13 +1887,13 @@
 .drawerIntro,
 .reportBlock > p,
 .methodSteps p {
-  color: #b8cbe6;
+  color: #334f6b;
 }
 .outcomePanel > h2,
 .sectionHeading h2,
 .witnessIntro h2,
 .receiptSection h2 {
-  color: #eef5ff;
+  color: #334f6b;
 }
 .rowLabel,
 .transactionRequest small,
@@ -1916,238 +1916,238 @@
 .methodNote p,
 .historyList small,
 .previousHistory p {
-  color: #b8cbe6;
+  color: #334f6b;
 }
 .eyebrow {
-  font-size: 14px;
+  font-size: 19px;
 }
 .panelTop > .eyebrow,
 .actionKicker {
-  font-size: 13px;
+  font-size: 18px;
 }
 .intro h1 {
-  font-size: 48px;
+  font-size: 54px;
 }
 .outcomePanel > h2 {
-  font-size: 24px;
+  font-size: 33px;
 }
 .transactionRequest .eyebrow,
 .ledgerHeading .eyebrow {
-  font-size: 12px;
+  font-size: 17px;
 }
 .transactionRequest small,
 .ledgerMain small,
 .outcomeLabel {
-  font-size: 14px;
+  font-size: 19px;
 }
 .httpPill {
-  font-size: 13px;
+  font-size: 18px;
 }
 .pathLabel {
-  font-size: 12px;
+  font-size: 17px;
 }
 .outcomeFoot,
 .textButton {
-  font-size: 15px;
+  font-size: 21px;
 }
 .actionPanel > p {
-  font-size: 17px;
+  font-size: 23px;
 }
 .actionPanel h2 {
-  font-size: 28px;
+  font-size: 31px;
 }
 .actionButton {
-  font-size: 17px;
+  font-size: 23px;
   min-height: 49px;
 }
 .actionFoot {
-  font-size: 13px;
+  font-size: 18px;
 }
 .insights p {
-  font-size: 17px;
+  font-size: 23px;
 }
 .insights .eyebrow {
-  font-size: 13px;
+  font-size: 18px;
 }
 .sectionHeading p {
-  font-size: 17px;
+  font-size: 23px;
 }
 .sectionHeading .eyebrow {
-  font-size: 13px;
+  font-size: 18px;
 }
 .mapSwitch button {
-  font-size: 14px;
+  font-size: 19px;
 }
 .rowLabel {
-  font-size: 15px;
+  font-size: 21px;
 }
 .columnLabel,
 .gridCorner {
-  font-size: 13px;
+  font-size: 18px;
 }
 .mapLegend {
-  font-size: 13px;
+  font-size: 18px;
 }
 .mapLegendNote {
-  font-size: 12px;
+  font-size: 17px;
 }
 .campaignSummary > .eyebrow {
-  font-size: 12px;
+  font-size: 17px;
 }
 .campaignSummary > p,
 .campaignSummary > p.campaignHint {
-  font-size: 14px;
+  font-size: 19px;
 }
 .coverageCounts {
-  font-size: 13px;
+  font-size: 18px;
 }
 .selectedCondition strong {
-  font-size: 16px;
+  font-size: 22px;
 }
 .selectedCondition p,
 .selectedCondition > span:last-child {
-  font-size: 14px;
+  font-size: 19px;
 }
 .witnessIntro > .eyebrow {
-  font-size: 13px;
+  font-size: 18px;
 }
 .witnessIntro > p {
-  font-size: 18px;
+  font-size: 25px;
 }
 .reductionBadge,
 .witnessIntro > p.witnessFinding {
-  font-size: 14px;
+  font-size: 19px;
 }
 .requestLabel {
-  font-size: 12px;
+  font-size: 17px;
 }
 .requestCard dt {
-  font-size: 13px;
+  font-size: 18px;
 }
 .requestCard dd {
-  font-size: 16px;
+  font-size: 22px;
 }
 .identityJoin {
-  font-size: 13px;
+  font-size: 18px;
 }
 .collisionKey {
-  font-size: 16px;
+  font-size: 22px;
 }
 .witnessVerdict strong {
-  font-size: 15px;
+  font-size: 21px;
 }
 .witnessVerdict p {
-  font-size: 14px;
+  font-size: 19px;
 }
 .receiptSection .eyebrow {
-  font-size: 12px;
+  font-size: 17px;
 }
 .receiptSection p {
-  font-size: 16px;
+  font-size: 22px;
 }
 .receiptActions :global(.ns-btn) {
-  font-size: 15px;
+  font-size: 21px;
   min-height: 40px;
 }
 .footer {
-  font-size: 14px;
+  font-size: 19px;
 }
 .footer > button {
-  font-size: 14px;
+  font-size: 19px;
 }
 .drawerTabs > button {
-  font-size: 16px;
+  font-size: 22px;
 }
 .sourceColumns > section > span {
-  font-size: 13px;
+  font-size: 18px;
 }
 .sourceColumns pre {
-  font-size: 16px;
+  font-size: 22px;
 }
 .fingerprint,
 .fingerprint code {
-  font-size: 14px;
+  font-size: 19px;
 }
 .evidenceSearch input {
-  font-size: 17px;
+  font-size: 23px;
 }
 .evidenceTable th {
-  font-size: 14px;
+  font-size: 19px;
 }
 .evidenceTable td {
-  font-size: 16px;
+  font-size: 22px;
 }
 .evidenceTable small {
-  font-size: 13px;
+  font-size: 18px;
 }
 .logLevel {
-  font-size: 13px;
+  font-size: 18px;
 }
 .drawerNote {
-  font-size: 14px;
+  font-size: 19px;
 }
 .reportTop .eyebrow {
-  font-size: 13px;
+  font-size: 18px;
 }
 .reportTop p,
 .reportStats span {
-  font-size: 16px;
+  font-size: 22px;
 }
 .reportBlock h4 {
-  font-size: 18px;
+  font-size: 25px;
 }
 .reportCheck strong {
-  font-size: 17px;
+  font-size: 23px;
 }
 .reportCheck p {
-  font-size: 16px;
+  font-size: 22px;
 }
 .eventList strong {
-  font-size: 16px;
+  font-size: 22px;
 }
 .eventList p {
-  font-size: 15px;
+  font-size: 21px;
 }
 .eventList time {
-  font-size: 13px;
+  font-size: 18px;
 }
 .methodNote p {
-  font-size: 16px;
+  font-size: 22px;
 }
 .historyList strong {
-  font-size: 17px;
+  font-size: 23px;
 }
 .historyList small {
-  font-size: 14px;
+  font-size: 19px;
 }
 .historyPhase,
 .historyList > button > .checkPassed {
-  font-size: 14px;
+  font-size: 19px;
 }
 .previousHistory h3 {
-  font-size: 18px;
+  font-size: 25px;
 }
 .previousHistory p {
-  font-size: 15px;
+  font-size: 21px;
 }
 .previousHistory button {
-  font-size: 16px;
+  font-size: 22px;
 }
 .previousHistory button > span {
-  font-size: 14px;
+  font-size: 19px;
 }
 .methodSteps h3 {
-  font-size: 20px;
+  font-size: 28px;
 }
 .methodSteps p {
-  font-size: 17px;
+  font-size: 23px;
 }
 @media (min-width: 1550px) {
   .main {
     padding-top: 38px;
   }
   .intro h1 {
-    font-size: 54px;
+    font-size: 60px;
   }
   .transactionScene {
     min-height: 280px;
@@ -2191,7 +2191,7 @@
     gap: 10px;
   }
   .transactionRequest strong {
-    font-size: 23px;
+    font-size: 32px;
   }
   .sceneIcon {
     height: 35px;
@@ -2202,29 +2202,29 @@
     padding: 15px;
   }
   .ledgerMain > strong {
-    font-size: 52px;
+    font-size: 58px;
   }
   .requestPath {
     min-width: 35px;
   }
   .pathLabel {
-    font-size: 12px;
+    font-size: 17px;
   }
   .outcomeLabel {
-    font-size: 12px;
+    font-size: 17px;
   }
   .transactionRequest .eyebrow,
   .ledgerHeading .eyebrow {
-    font-size: 12px;
+    font-size: 17px;
   }
   .actionPanel h2 {
-    font-size: 25px;
+    font-size: 34px;
   }
   .actionPanel > p {
-    font-size: 15px;
+    font-size: 21px;
   }
   .actionButton {
-    font-size: 15px;
+    font-size: 21px;
   }
   .sectionHeading {
     flex-wrap: wrap;
@@ -2245,7 +2245,7 @@
     min-width: 530px;
   }
   .rowLabel {
-    font-size: 13px;
+    font-size: 18px;
     gap: 7px;
   }
   .rowGlyph svg {
@@ -2256,10 +2256,10 @@
     gap: 30px;
   }
   .witnessIntro h2 {
-    font-size: 30px;
+    font-size: 34px;
   }
   .witnessIntro > p {
-    font-size: 16px;
+    font-size: 22px;
   }
   .requestPair {
     gap: 10px;
@@ -2268,10 +2268,10 @@
     padding: 12px;
   }
   .requestCard dd {
-    font-size: 14px;
+    font-size: 19px;
   }
   .reductionBadge {
-    font-size: 12px;
+    font-size: 17px;
     gap: 6px;
   }
   .receiptSection {
@@ -2279,23 +2279,23 @@
     padding: 26px;
   }
   .receiptSection h2 {
-    font-size: 21px;
+    font-size: 29px;
   }
   .receiptActions :global(.ns-btn) {
-    font-size: 13px;
+    font-size: 18px;
   }
   .receiptSection p {
-    font-size: 14px;
+    font-size: 19px;
   }
   .receiptSection .eyebrow {
-    font-size: 12px;
+    font-size: 17px;
   }
   .receiptIcon {
     width: 50px;
     height: 50px;
   }
   .intro h1 {
-    font-size: 44px;
+    font-size: 49px;
   }
   .sessionMeta {
     display: none;
@@ -2304,7 +2304,7 @@
     padding: 16px 20px;
   }
   .stage strong {
-    font-size: 14px;
+    font-size: 19px;
     padding-right: 10px;
   }
   .stage {
@@ -2322,10 +2322,10 @@
     top: 23px;
   }
   .insights p {
-    font-size: 15px;
+    font-size: 21px;
   }
   .insights .eyebrow {
-    font-size: 12px;
+    font-size: 17px;
   }
 }
 @media (max-width: 980px) {
@@ -2353,16 +2353,16 @@
     margin: 8px 0;
   }
   .ledgerMain > strong {
-    font-size: 46px;
+    font-size: 52px;
   }
   .ledgerOutcome .ledgerMain > span {
-    font-size: 17px;
+    font-size: 23px;
   }
   .requestPath {
     height: 35px;
     width: 1px;
     min-width: 1px;
-    background: #10223b;
+    background: #ffffff;
   }
   .requestPath:before,
   .requestPath:after {
@@ -2382,36 +2382,36 @@
     left: 16px;
     transform: none;
     bottom: 10px;
-    font-size: 12px;
+    font-size: 17px;
   }
   .transactionScene .ledgerOutcome {
     padding: 15px 18px;
   }
   .ledgerHeading .eyebrow,
   .transactionRequest .eyebrow {
-    font-size: 12px;
+    font-size: 17px;
   }
   .outcomeLabel {
-    font-size: 13px;
+    font-size: 18px;
     max-width: none;
   }
   .transactionRequest small {
-    font-size: 13px;
+    font-size: 18px;
   }
   .actionPanel {
     padding: 24px 21px;
   }
   .actionPanel h2 {
-    font-size: 26px;
+    font-size: 36px;
   }
   .actionPanel > p {
-    font-size: 17px;
+    font-size: 23px;
   }
   .actionButton {
-    font-size: 16px;
+    font-size: 22px;
   }
   .outcomePanel > h2 {
-    font-size: 21px;
+    font-size: 29px;
   }
   .panelTop {
     padding: 20px 20px 0;
@@ -2427,18 +2427,18 @@
     flex-wrap: wrap;
   }
   .phasePill {
-    font-size: 12px;
+    font-size: 17px;
   }
   .insights {
     grid-template-columns: 1fr;
   }
   .insights > div {
     border-right: 0;
-    border-bottom: 1px solid #233851;
+    border-bottom: 1px solid #cadbed;
     padding: 20px 23px;
   }
   .insights p {
-    font-size: 16px;
+    font-size: 22px;
     max-width: 750px;
     margin-top: 9px;
   }
@@ -2447,14 +2447,14 @@
     top: 21px;
   }
   .insights .eyebrow {
-    font-size: 12px;
+    font-size: 17px;
   }
   .stressContent {
     grid-template-columns: minmax(0, 1fr);
   }
   .campaignSummary {
     border-left: 0;
-    border-top: 1px solid #233851;
+    border-top: 1px solid #cadbed;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0 30px;
@@ -2464,7 +2464,7 @@
     grid-column: 1;
     grid-row: 2/4;
     margin-top: 5px;
-    font-size: 40px;
+    font-size: 45px;
   }
   .campaignSummary > .eyebrow {
     grid-column: 1;
@@ -2490,7 +2490,7 @@
     margin: 0;
     padding-top: 8px;
     border: 0;
-    font-size: 13px;
+    font-size: 18px;
   }
   .mapGrid {
     grid-template-columns: 165px repeat(8, minmax(36px, 1fr));
@@ -2498,7 +2498,7 @@
     min-width: 575px;
   }
   .rowLabel {
-    font-size: 14px;
+    font-size: 19px;
   }
   .witnessPanel {
     grid-template-columns: 1fr;
@@ -2506,14 +2506,14 @@
   }
   .witnessIntro > p {
     max-width: 650px;
-    font-size: 17px;
+    font-size: 23px;
   }
   .witnessIntro h2 {
-    font-size: 33px;
+    font-size: 37px;
   }
   .witnessIntro > p.witnessFinding {
     max-width: 650px;
-    font-size: 14px;
+    font-size: 19px;
   }
   .requestPair {
     gap: 18px;
@@ -2530,7 +2530,7 @@
     grid-column: 1/-1;
   }
   .requestCard dd {
-    font-size: 16px;
+    font-size: 22px;
   }
   .receiptSection {
     flex-wrap: wrap;
@@ -2540,13 +2540,13 @@
     flex-direction: row;
   }
   .receiptSection p {
-    font-size: 15px;
+    font-size: 21px;
   }
   .receiptSection h2 {
-    font-size: 24px;
+    font-size: 33px;
   }
   .receiptSection .eyebrow {
-    font-size: 12px;
+    font-size: 17px;
   }
   .receiptSection > div:nth-child(2) {
     min-width: 250px;
@@ -2559,16 +2559,16 @@
     gap: 12px;
   }
   .sectionHeading h2 {
-    font-size: 27px;
+    font-size: 37px;
   }
   .intro {
     margin-bottom: 25px;
   }
   .intro h1 {
-    font-size: 42px;
+    font-size: 47px;
   }
   .intro > div > p {
-    font-size: 18px;
+    font-size: 25px;
   }
 }
 @media (max-width: 740px) {
@@ -2583,7 +2583,7 @@
     display: none;
   }
   .headerActions :global(.ns-btn) {
-    font-size: 14px;
+    font-size: 19px;
     min-height: 38px;
     padding: 9px 10px;
     gap: 6px;
@@ -2598,7 +2598,7 @@
     margin-bottom: 27px;
   }
   .breadcrumb {
-    font-size: 12px;
+    font-size: 17px;
     gap: 8px;
   }
   .methodButton {
@@ -2609,14 +2609,14 @@
     height: 18px;
   }
   .intro h1 {
-    font-size: 40px;
+    font-size: 45px;
     margin-top: 12px;
   }
   .intro > div > p {
-    font-size: 17px;
+    font-size: 23px;
   }
   .intro .eyebrow {
-    font-size: 12px;
+    font-size: 17px;
     letter-spacing: 1.3px;
   }
   .toolbar {
@@ -2630,12 +2630,12 @@
   .scenarioSwitch > button {
     flex: 1;
     justify-content: center;
-    font-size: 14px;
+    font-size: 19px;
     padding: 11px 9px;
   }
   .seedControl {
     margin-left: auto;
-    font-size: 12px;
+    font-size: 17px;
   }
   .stageRail {
     padding: 15px 12px;
@@ -2649,7 +2649,7 @@
   }
   .stage strong {
     padding: 0;
-    font-size: 12px;
+    font-size: 17px;
     text-align: center;
   }
   .stage > span {
@@ -2677,13 +2677,13 @@
     padding: 17px 12px;
   }
   .transactionRequest .eyebrow {
-    font-size: 12px;
+    font-size: 17px;
   }
   .transactionRequest small {
-    font-size: 12px;
+    font-size: 17px;
   }
   .transactionRequest strong {
-    font-size: 22px;
+    font-size: 30px;
   }
   .sceneIcon {
     height: 31px;
@@ -2701,22 +2701,22 @@
     padding: 15px 14px;
   }
   .ledgerHeading .eyebrow {
-    font-size: 12px;
+    font-size: 17px;
   }
   .ledgerHeading > svg {
     width: 16px;
   }
   .ledgerMain > strong {
-    font-size: 47px;
+    font-size: 53px;
   }
   .ledgerOutcome .ledgerMain > span {
-    font-size: 17px;
+    font-size: 23px;
   }
   .ledgerMain small {
-    font-size: 12px;
+    font-size: 17px;
   }
   .outcomeLabel {
-    font-size: 12px;
+    font-size: 17px;
   }
   .requestPath {
     height: 1px;
@@ -2741,7 +2741,7 @@
     bottom: 12px;
     left: 50%;
     transform: translateX(-50%);
-    font-size: 12px;
+    font-size: 17px;
   }
   .actionPanel {
     padding: 23px;
@@ -2758,18 +2758,18 @@
   .actionKicker {
     grid-column: 1;
     grid-row: 2;
-    font-size: 12px;
+    font-size: 17px;
   }
   .actionPanel h2 {
     grid-column: 1;
     grid-row: 3;
-    font-size: 25px;
+    font-size: 34px;
     margin-bottom: 10px;
   }
   .actionPanel > p {
     grid-column: 1;
     grid-row: 4;
-    font-size: 15px;
+    font-size: 21px;
     margin-bottom: 0;
     max-width: 440px;
   }
@@ -2778,19 +2778,19 @@
     grid-row: 3/5;
     width: 190px;
     align-self: center;
-    font-size: 15px;
+    font-size: 21px;
     margin: 0;
   }
   .actionFoot {
     grid-column: 1/-1;
     margin-top: 21px;
     justify-content: flex-start;
-    font-size: 12px;
+    font-size: 17px;
   }
   .cancelButton {
     grid-column: 2;
     grid-row: 5;
-    font-size: 13px;
+    font-size: 18px;
   }
   .insights {
     margin-bottom: 28px;
@@ -2799,13 +2799,13 @@
     padding: 23px 20px;
   }
   .sectionHeading h2 {
-    font-size: 26px;
+    font-size: 36px;
   }
   .sectionHeading p {
-    font-size: 16px;
+    font-size: 22px;
   }
   .sectionHeading .eyebrow {
-    font-size: 12px;
+    font-size: 17px;
   }
   .mapSwitch {
     width: 100%;
@@ -2814,7 +2814,7 @@
   .mapSwitch button {
     flex: 1;
     justify-content: center;
-    font-size: 14px;
+    font-size: 19px;
     padding: 10px;
   }
   .challengePanel {
@@ -2829,13 +2829,13 @@
     gap: 10px;
   }
   .mapLegend {
-    font-size: 12px;
+    font-size: 17px;
     gap: 13px;
   }
   .mapLegendNote {
     width: 100%;
     margin: 0;
-    font-size: 12px;
+    font-size: 17px;
   }
   .selectedCondition {
     padding: 16px 20px;
@@ -2846,26 +2846,26 @@
   }
   .selectedCondition > span:last-child {
     margin-left: 42px;
-    font-size: 13px;
+    font-size: 18px;
   }
   .selectedCondition strong {
-    font-size: 15px;
+    font-size: 21px;
   }
   .selectedCondition p {
-    font-size: 13px;
+    font-size: 18px;
   }
   .witnessPanel {
     padding: 27px 23px;
     margin-bottom: 28px;
   }
   .witnessIntro h2 {
-    font-size: 30px;
+    font-size: 34px;
   }
   .witnessIntro > p {
-    font-size: 16px;
+    font-size: 22px;
   }
   .witnessIntro > .eyebrow {
-    font-size: 12px;
+    font-size: 17px;
   }
   .requestCard {
     padding: 15px;
@@ -2875,19 +2875,19 @@
     gap: 12px;
   }
   .requestCard dd {
-    font-size: 15px;
+    font-size: 21px;
   }
   .requestLabel {
-    font-size: 12px;
+    font-size: 17px;
   }
   .identityJoin {
-    font-size: 12px;
+    font-size: 17px;
   }
   .witnessVerdict strong {
-    font-size: 14px;
+    font-size: 19px;
   }
   .witnessVerdict p {
-    font-size: 13px;
+    font-size: 18px;
   }
   .witnessVerdict {
     padding: 14px;
@@ -2903,16 +2903,16 @@
     margin-bottom: 28px;
   }
   .receiptSection h2 {
-    font-size: 23px;
+    font-size: 32px;
   }
   .receiptSection > div:nth-child(2) {
     min-width: 210px;
   }
   .receiptSection .eyebrow {
-    font-size: 12px;
+    font-size: 17px;
   }
   .receiptSection p {
-    font-size: 15px;
+    font-size: 21px;
   }
   .receiptActions {
     margin-left: 0;
@@ -2920,7 +2920,7 @@
     flex-wrap: wrap;
   }
   .receiptActions :global(.ns-btn) {
-    font-size: 14px;
+    font-size: 19px;
     flex: 1;
     min-width: 170px;
   }
@@ -2931,10 +2931,10 @@
   }
   .footer > span {
     max-width: none;
-    font-size: 13px;
+    font-size: 18px;
   }
   .footer > button {
-    font-size: 13px;
+    font-size: 18px;
     margin-left: 0;
   }
   .backdrop {
@@ -2947,7 +2947,7 @@
     padding: 23px;
   }
   .dialogHeader h2 {
-    font-size: 25px;
+    font-size: 34px;
   }
   .dialogBody {
     padding: 23px;
@@ -2957,10 +2957,10 @@
   }
   .sourceColumns > section + section {
     border-left: 0;
-    border-top: 1px solid #233851;
+    border-top: 1px solid #cadbed;
   }
   .sourceColumns pre {
-    font-size: 15px;
+    font-size: 21px;
   }
   .reportActions :global(.ns-btn) {
     flex: 1;
@@ -2970,22 +2970,22 @@
     padding: 15px;
   }
   .reportStats span {
-    font-size: 14px;
+    font-size: 19px;
   }
   .reportTop {
     flex-wrap: wrap;
   }
   .reportTop h3 {
-    font-size: 23px;
+    font-size: 32px;
   }
   .reportTop > .phasePill {
-    font-size: 12px;
+    font-size: 17px;
   }
   .methodSteps h3 {
-    font-size: 18px;
+    font-size: 25px;
   }
   .methodSteps p {
-    font-size: 16px;
+    font-size: 22px;
   }
   .historyList > button {
     flex-wrap: wrap;
@@ -2995,7 +2995,7 @@
     margin-left: 48px;
   }
   .toast {
-    font-size: 14px;
+    font-size: 19px;
     padding: 13px 15px;
   }
 }
@@ -3010,7 +3010,7 @@
   }
   .headerActions :global(.ns-btn) {
     padding: 9px;
-    font-size: 13px;
+    font-size: 18px;
     gap: 5px;
   }
   .main {
@@ -3020,30 +3020,30 @@
     margin-bottom: 27px;
   }
   .breadcrumb {
-    font-size: 12px;
+    font-size: 17px;
     gap: 8px;
   }
   .intro h1 {
-    font-size: 35px;
+    font-size: 39px;
     line-height: 1.13;
     letter-spacing: -1.8px;
   }
   .intro > div > p {
-    font-size: 16px;
+    font-size: 22px;
     line-height: 1.8;
   }
   .mobileBreak {
     display: block;
   }
   .intro .eyebrow {
-    font-size: 12px;
+    font-size: 17px;
     letter-spacing: 1.1px;
   }
   .intro {
     margin-bottom: 24px;
   }
   .scenarioSwitch > button {
-    font-size: 13px;
+    font-size: 18px;
     padding: 10px 7px;
     gap: 7px;
   }
@@ -3051,7 +3051,7 @@
     width: 15px;
   }
   .seedControl {
-    font-size: 12px;
+    font-size: 17px;
   }
   .seedControl > .iconButton {
     width: 27px;
@@ -3067,7 +3067,7 @@
     border-radius: 10px;
   }
   .stage strong {
-    font-size: 12px;
+    font-size: 17px;
     letter-spacing: -0.1px;
   }
   .stage > span {
@@ -3088,15 +3088,15 @@
     align-items: flex-start;
   }
   .panelTop > .eyebrow {
-    font-size: 12px;
+    font-size: 17px;
     letter-spacing: 1.2px;
   }
   .phasePill {
-    font-size: 12px;
+    font-size: 17px;
     padding: 5px 7px;
   }
   .outcomePanel > h2 {
-    font-size: 22px;
+    font-size: 30px;
     margin: 16px 18px 0;
     letter-spacing: -0.7px;
   }
@@ -3114,13 +3114,13 @@
     min-width: 0;
   }
   .transactionRequest .eyebrow {
-    font-size: 12px;
+    font-size: 17px;
   }
   .transactionRequest strong {
-    font-size: 26px;
+    font-size: 36px;
   }
   .transactionRequest small {
-    font-size: 12px;
+    font-size: 17px;
   }
   .sceneIcon {
     width: 40px;
@@ -3138,22 +3138,22 @@
     padding: 16px 19px;
   }
   .ledgerHeading .eyebrow {
-    font-size: 12px;
+    font-size: 17px;
   }
   .ledgerHeading > svg {
     width: 19px;
   }
   .ledgerMain > strong {
-    font-size: 49px;
+    font-size: 55px;
   }
   .ledgerMain small {
-    font-size: 13px;
+    font-size: 18px;
   }
   .ledgerMain > span {
-    font-size: 19px !important;
+    font-size: 26px !important;
   }
   .outcomeLabel {
-    font-size: 13px;
+    font-size: 18px;
   }
   .requestPath {
     height: 41px;
@@ -3178,15 +3178,15 @@
     bottom: 14px;
     left: 15px;
     transform: none;
-    font-size: 12px;
+    font-size: 17px;
   }
   .outcomeFoot {
     padding: 14px 18px;
     gap: 11px;
-    font-size: 13px;
+    font-size: 18px;
   }
   .outcomeFoot > .textButton {
-    font-size: 13px;
+    font-size: 18px;
   }
   .actionPanel {
     display: flex;
@@ -3198,27 +3198,27 @@
     margin-bottom: 17px;
   }
   .actionKicker {
-    font-size: 12px;
+    font-size: 17px;
   }
   .actionPanel h2 {
-    font-size: 27px;
+    font-size: 37px;
     line-height: 1.3;
     margin-bottom: 12px;
     letter-spacing: -0.8px;
   }
   .actionPanel > p {
-    font-size: 16px;
+    font-size: 22px;
     margin-bottom: 22px;
     line-height: 1.8;
   }
   .actionButton {
     width: 100%;
-    font-size: 16px;
+    font-size: 22px;
     min-height: 48px;
   }
   .actionFoot {
     justify-content: center;
-    font-size: 12px;
+    font-size: 17px;
     margin-top: 14px;
   }
   .cancelButton {
@@ -3228,7 +3228,7 @@
     padding: 21px;
   }
   .insights .eyebrow {
-    font-size: 12px;
+    font-size: 17px;
     margin-left: 27px;
   }
   .insightIcon {
@@ -3236,7 +3236,7 @@
     top: 22px;
   }
   .insights p {
-    font-size: 16px;
+    font-size: 22px;
     line-height: 1.85;
   }
   .sectionHeading {
@@ -3244,21 +3244,21 @@
     gap: 17px;
   }
   .sectionHeading h2 {
-    font-size: 27px;
+    font-size: 37px;
     line-height: 1.3;
     letter-spacing: -0.8px;
     margin: 10px 0;
   }
   .sectionHeading p {
-    font-size: 15px;
+    font-size: 21px;
     line-height: 1.85;
   }
   .sectionHeading .eyebrow {
-    font-size: 12px;
+    font-size: 17px;
     letter-spacing: 1.2px;
   }
   .mapSwitch button {
-    font-size: 13px;
+    font-size: 18px;
     padding: 10px 7px;
   }
   .mapArea {
@@ -3269,11 +3269,11 @@
     padding-right: 15px;
   }
   .mapLegend {
-    font-size: 12px;
+    font-size: 17px;
     gap: 12px;
   }
   .mapLegendNote {
-    font-size: 12px;
+    font-size: 17px;
   }
   .campaignSummary {
     padding: 20px;
@@ -3281,26 +3281,26 @@
     grid-template-columns: 0.8fr 1.2fr;
   }
   .coverageNumber {
-    font-size: 41px;
+    font-size: 46px;
   }
   .coverageNumber > span {
-    font-size: 19px;
+    font-size: 26px;
   }
   .campaignSummary > .eyebrow {
-    font-size: 12px;
+    font-size: 17px;
     letter-spacing: 0.8px;
     white-space: nowrap;
   }
   .campaignSummary > p {
-    font-size: 12px;
+    font-size: 17px;
   }
   .coverageCounts {
-    font-size: 12px;
+    font-size: 17px;
     flex-wrap: wrap;
     gap: 7px;
   }
   .campaignSummary > p.campaignHint {
-    font-size: 12px;
+    font-size: 17px;
     line-height: 1.8;
   }
   .coverageTrack {
@@ -3314,10 +3314,10 @@
     min-width: 180px;
   }
   .selectedCondition strong {
-    font-size: 14px;
+    font-size: 19px;
   }
   .selectedCondition p {
-    font-size: 13px;
+    font-size: 18px;
   }
   .conditionPassed,
   .conditionFailed {
@@ -3329,21 +3329,21 @@
     gap: 26px;
   }
   .witnessIntro > .eyebrow {
-    font-size: 12px;
+    font-size: 17px;
     letter-spacing: 1px;
   }
   .witnessIntro h2 {
-    font-size: 29px;
+    font-size: 32px;
     line-height: 1.35;
     letter-spacing: -1px;
     margin-top: 13px;
   }
   .witnessIntro > p {
-    font-size: 16px;
+    font-size: 22px;
     line-height: 1.85;
   }
   .reductionBadge {
-    font-size: 12px;
+    font-size: 17px;
     gap: 5px;
     padding: 10px 9px;
     flex-wrap: wrap;
@@ -3352,10 +3352,10 @@
     width: 14px;
   }
   .witnessIntro > p.witnessFinding {
-    font-size: 13px;
+    font-size: 18px;
   }
   .witnessIntro > .textButton {
-    font-size: 13px;
+    font-size: 18px;
   }
   .requestPair {
     gap: 10px;
@@ -3365,28 +3365,28 @@
     min-width: 0;
   }
   .requestLabel {
-    font-size: 12px;
+    font-size: 17px;
     letter-spacing: 0.8px;
     gap: 4px;
   }
   .requestMarker {
     width: 17px;
     height: 17px;
-    font-size: 12px;
+    font-size: 17px;
   }
   .requestCard dl {
     margin-top: 14px;
     gap: 12px;
   }
   .requestCard dt {
-    font-size: 12px;
+    font-size: 17px;
   }
   .requestCard dd {
-    font-size: 14px;
+    font-size: 19px;
     line-height: 1.65;
   }
   .identityJoin {
-    font-size: 12px;
+    font-size: 17px;
     gap: 3px;
     height: 44px;
   }
@@ -3399,7 +3399,7 @@
     width: 13px;
   }
   .collisionKey {
-    font-size: 14px;
+    font-size: 19px;
     padding: 11px 10px;
   }
   .witnessVerdict {
@@ -3416,11 +3416,11 @@
     width: 19px;
   }
   .witnessVerdict strong {
-    font-size: 13px;
+    font-size: 18px;
     line-height: 1.7;
   }
   .witnessVerdict p {
-    font-size: 12px;
+    font-size: 17px;
     line-height: 1.85;
   }
   .witnessVerdict > svg {
@@ -3444,17 +3444,17 @@
     min-width: 200px;
   }
   .receiptSection .eyebrow {
-    font-size: 12px;
+    font-size: 17px;
     letter-spacing: 1px;
   }
   .receiptSection h2 {
-    font-size: 24px;
+    font-size: 33px;
     line-height: 1.4;
     margin: 8px 0;
     letter-spacing: -0.8px;
   }
   .receiptSection p {
-    font-size: 15px;
+    font-size: 21px;
     line-height: 1.8;
   }
   .receiptActions {
@@ -3463,20 +3463,20 @@
   }
   .receiptActions :global(.ns-btn) {
     width: 100%;
-    font-size: 15px;
+    font-size: 21px;
     min-height: 43px;
   }
   .footer {
     gap: 13px;
   }
   .footer > span {
-    font-size: 12px;
+    font-size: 17px;
     line-height: 1.8;
     max-width: 220px;
     margin-left: 0;
   }
   .footer > button {
-    font-size: 12px;
+    font-size: 17px;
     width: 100%;
     padding-left: 0;
   }
@@ -3492,11 +3492,11 @@
     gap: 13px;
   }
   .dialogHeader .eyebrow {
-    font-size: 12px;
+    font-size: 17px;
     letter-spacing: 1px;
   }
   .dialogHeader h2 {
-    font-size: 25px;
+    font-size: 34px;
     line-height: 1.35;
     letter-spacing: -0.9px;
     margin-top: 9px;
@@ -3512,61 +3512,61 @@
     gap: 22px;
   }
   .drawerTabs > button {
-    font-size: 15px;
+    font-size: 21px;
     gap: 6px;
     padding-bottom: 12px;
   }
   .drawerIntro {
-    font-size: 15px;
+    font-size: 21px;
     line-height: 1.85;
     margin-bottom: 20px;
   }
   .sourceColumns > section > span {
-    font-size: 12px;
+    font-size: 17px;
     letter-spacing: 1px;
   }
   .sourceColumns pre {
-    font-size: 13px;
+    font-size: 18px;
     line-height: 1.9;
     padding: 16px 12px;
   }
   .fingerprint,
   .fingerprint code {
-    font-size: 12px;
+    font-size: 17px;
   }
   .evidenceSearch {
     padding: 11px;
     gap: 7px;
   }
   .evidenceSearch input {
-    font-size: 14px;
+    font-size: 19px;
   }
   .evidenceTable th {
-    font-size: 12px;
+    font-size: 17px;
     padding: 12px;
   }
   .evidenceTable td {
-    font-size: 14px;
+    font-size: 19px;
     padding: 13px 12px;
   }
   .evidenceTable small {
-    font-size: 12px;
+    font-size: 17px;
   }
   .logLevel {
-    font-size: 12px;
+    font-size: 17px;
   }
   .drawerNote {
-    font-size: 12px;
+    font-size: 17px;
   }
   .reportTop .eyebrow {
-    font-size: 12px;
+    font-size: 17px;
   }
   .reportTop h3 {
-    font-size: 25px;
+    font-size: 34px;
     line-height: 1.4;
   }
   .reportTop p {
-    font-size: 14px;
+    font-size: 19px;
   }
   .reportStats {
     grid-template-columns: 1fr;
@@ -3575,7 +3575,7 @@
   .reportStats > div {
     padding: 15px 17px;
     border-right: 0;
-    border-bottom: 1px solid #233851;
+    border-bottom: 1px solid #cadbed;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -3585,48 +3585,48 @@
     border-bottom: 0;
   }
   .reportStats span {
-    font-size: 14px;
+    font-size: 19px;
   }
   .reportStats strong {
-    font-size: 29px;
+    font-size: 32px;
     margin: 0;
     white-space: nowrap;
   }
   .reportStats small {
-    font-size: 18px;
+    font-size: 25px;
   }
   .reportBlock h4 {
-    font-size: 17px;
+    font-size: 23px;
   }
   .reportBlock > p {
-    font-size: 16px;
+    font-size: 22px;
   }
   .reportCheck {
     gap: 9px;
     margin-bottom: 17px;
   }
   .reportCheck strong {
-    font-size: 15px;
+    font-size: 21px;
   }
   .reportCheck p {
-    font-size: 14px;
+    font-size: 19px;
     line-height: 1.85;
   }
   .eventList strong {
-    font-size: 15px;
+    font-size: 21px;
   }
   .eventList p {
-    font-size: 14px;
+    font-size: 19px;
   }
   .eventList time {
-    font-size: 12px;
+    font-size: 17px;
   }
   .methodNote {
     padding: 15px;
     gap: 10px;
   }
   .methodNote p {
-    font-size: 14px;
+    font-size: 19px;
     line-height: 1.9;
   }
   .reportActions {
@@ -3635,37 +3635,37 @@
   .reportActions :global(.ns-btn) {
     width: 100%;
     min-width: 0;
-    font-size: 14px;
+    font-size: 19px;
   }
   .historyList > button {
     padding: 13px;
     gap: 10px;
   }
   .historyList strong {
-    font-size: 15px;
+    font-size: 21px;
   }
   .historyList small {
-    font-size: 13px;
+    font-size: 18px;
   }
   .historyPhase,
   .historyList > button > .checkPassed {
-    font-size: 12px;
+    font-size: 17px;
   }
   .historyIcon {
     height: 33px;
     width: 33px;
   }
   .previousHistory h3 {
-    font-size: 17px;
+    font-size: 23px;
   }
   .previousHistory p {
-    font-size: 14px;
+    font-size: 19px;
   }
   .previousHistory button {
-    font-size: 14px;
+    font-size: 19px;
   }
   .previousHistory button > span {
-    font-size: 12px;
+    font-size: 17px;
   }
   .methodSteps {
     gap: 23px;
@@ -3682,14 +3682,14 @@
     width: 18px;
   }
   .methodSteps h3 {
-    font-size: 17px;
+    font-size: 23px;
   }
   .methodSteps p {
-    font-size: 15px;
+    font-size: 21px;
     line-height: 1.85;
   }
   .toast {
-    font-size: 14px;
+    font-size: 19px;
     padding: 13px;
     gap: 9px;
     bottom: 15px;
@@ -3701,7 +3701,7 @@
     margin-left: 0;
   }
   .storageNotice {
-    font-size: 13px;
+    font-size: 18px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -3716,7 +3716,7 @@
   display: flex;
   margin-top: 20px;
   width: fit-content;
-  font-size: 14px;
+  font-size: 19px;
 }
 
 .workspaceModes {
@@ -3725,8 +3725,8 @@
   gap: 5px;
   padding: 5px;
   margin-bottom: 24px;
-  border: 1px solid #233851;
-  background: #10223b;
+  border: 1px solid #cadbed;
+  background: #ffffff;
   border-radius: 11px;
 }
 .workspaceModes button {
@@ -3735,8 +3735,8 @@
   gap: 10px;
   padding: 13px 19px;
   border-radius: 7px;
-  color: #b8cbe6;
-  font-size: 15px;
+  color: #334f6b;
+  font-size: 21px;
   font-weight: 550;
   transition:
     background 0.2s,
@@ -3744,16 +3744,16 @@
     box-shadow 0.2s;
 }
 .workspaceModes button[aria-selected="true"] {
-  background: #0d1626;
-  color: #b8cbe6;
+  background: #ffffff;
+  color: #334f6b;
   box-shadow: 0 1px 5px #0000000b;
 }
 .workspaceModes button small {
-  font-size: 10px;
-  color: #91a9c8;
+  font-size: 14px;
+  color: #334f6b;
   padding: 3px 6px;
-  background: #10223b;
-  border: 1px solid #233851;
+  background: #ffffff;
+  border: 1px solid #cadbed;
   border-radius: 4px;
   margin-left: 2px;
 }
@@ -3761,8 +3761,8 @@
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 14px;
-  color: #b8cbe6;
+  font-size: 19px;
+  color: #334f6b;
 }
 @media (max-width: 760px) {
   .workspaceModes {
@@ -3774,7 +3774,7 @@
   }
   .workspaceModes button {
     padding: 12px;
-    font-size: 13px;
+    font-size: 18px;
     gap: 8px;
     min-height: 49px;
     line-height: 1.5;
@@ -3787,16 +3787,16 @@
     display: none;
   }
   .connectedHeaderLabel {
-    font-size: 12px;
+    font-size: 17px;
   }
 }
 @media (max-width: 480px) {
   .workspaceModes button {
-    font-size: 12px;
+    font-size: 17px;
     padding: 10px 9px;
   }
   .connectedHeaderLabel {
-    font-size: 10px;
+    font-size: 14px;
   }
   .connectedHeaderLabel > svg {
     width: 14px;
@@ -3806,7 +3806,7 @@
 /* Execution workspace: restrained surfaces and the same branching identity. */
 .header {
   height: 78px;
-  background: #070d19;
+  background: #f5f9ff;
 }
 .currentNav:after {
   bottom: -28px;
@@ -3823,19 +3823,19 @@
   margin-bottom: 30px;
 }
 .intro h1 {
-  font-size: clamp(35px, 4.5vw, 60px);
+  font-size: clamp(39px, 4.5vw, 67px);
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: -2.3px;
 }
 .intro > div > p {
-  font-size: 16px;
-  color: #91a9c8;
+  font-size: 22px;
+  color: #334f6b;
 }
 .eyebrow {
   font-family: monospace;
   font-weight: 400;
-  font-size: 11px;
+  font-size: 15px;
   letter-spacing: 1.4px;
 }
 .sessionDot {
@@ -3843,12 +3843,12 @@
   box-shadow: 0 0 16px #42a5ff33;
 }
 .sessionMeta strong {
-  color: #b8cbe6;
+  color: #334f6b;
 }
 .scenarioSwitch,
 .mapSwitch {
-  background: #0d1626;
-  border-color: #233851;
+  background: #ffffff;
+  border-color: #cadbed;
   border-radius: 3px;
 }
 .scenarioSwitch button,
@@ -3857,8 +3857,8 @@
 }
 .scenarioSwitch button.activeScenario,
 .mapSwitch .activeMapView {
-  background: #16304d;
-  color: #dceeff;
+  background: #ffffff;
+  color: #334f6b;
   box-shadow: none;
 }
 .seedControl[hidden] {
@@ -3867,17 +3867,17 @@
 .stageRail {
   border-radius: 3px;
   padding: 16px 22px;
-  background: #0d1626;
+  background: #ffffff;
 }
 .stage strong {
-  background: #0d1626;
+  background: #ffffff;
 }
 .stageActive > span {
   box-shadow: none;
-  background: #1a3554;
+  background: #ffffff;
 }
 .stageActive strong {
-  color: #a6d8ff;
+  color: #334f6b;
 }
 .stageDone strong {
   color: #42a5ff;
@@ -3894,15 +3894,15 @@
   box-shadow: none;
 }
 .outcomePanel > h2 {
-  font-size: 27px;
+  font-size: 37px;
   font-weight: 500;
   line-height: 1.35;
 }
 .actionPanel,
 .actionPanel.actionSuccess {
-  border: 1px solid #376e9a;
-  background: #11263f;
-  color: #eef5ff;
+  border: 1px solid #cadbed;
+  background: #ffffff;
+  color: #334f6b;
   box-shadow: none;
 }
 .actionPanel:before,
@@ -3914,14 +3914,14 @@
 .actionPanel > p,
 .actionSuccess .actionKicker,
 .actionSuccess .actionFoot {
-  color: #86b9e8;
+  color: #334f6b;
 }
 .actionPanel h2 {
-  font-size: 23px;
+  font-size: 32px;
   font-weight: 500;
 }
 .actionPanel > p {
-  font-size: 14px;
+  font-size: 19px;
   line-height: 1.8;
 }
 .actionButton,
@@ -3930,7 +3930,7 @@
   color: #061426;
   border-color: #42a5ff;
   border-radius: 3px;
-  font-size: 14px;
+  font-size: 19px;
 }
 .actionButton:hover:not(:disabled) {
   background: #80c6ff;
@@ -3938,11 +3938,11 @@
 }
 .actionIcon {
   border-radius: 3px;
-  background: #1a3e60;
-  color: #8bcaff;
+  background: #ffffff;
+  color: #334f6b;
 }
 .cancelButton {
-  color: #b8cbe6;
+  color: #334f6b;
 }
 .insights {
   border-left: 0;
@@ -3950,31 +3950,31 @@
   background: transparent;
 }
 .insights p {
-  font-size: 14px;
+  font-size: 19px;
   line-height: 1.85;
 }
 .insights .eyebrow {
-  font-size: 10px;
+  font-size: 14px;
 }
 .challengePanel .sectionHeading h2 {
-  font-size: 30px;
+  font-size: 34px;
   font-weight: 500;
 }
 .sectionHeading p {
-  font-size: 14px;
+  font-size: 19px;
 }
 .stressCell {
   border-radius: 3px;
 }
 .stressCell.passed {
-  background: #122a45;
-  border-color: #306998;
+  background: #ffffff;
+  border-color: #cadbed;
   color: #42a5ff;
 }
 .stressCell.failed {
-  background: #35212b;
-  border-color: #7b4841;
-  color: #ff927f;
+  background: #ffffff;
+  border-color: #cadbed;
+  color: #bd493d;
 }
 .stressCell.selectedCell {
   border-color: #c9e4ff;
@@ -3988,36 +3988,36 @@
 }
 .coverageCounts,
 .coverageNumber {
-  color: #eef5ff;
+  color: #334f6b;
 }
 .coverageCounts .coverageFailed,
 .conditionFailed {
-  color: #ff927f;
+  color: #bd493d;
 }
 .conditionPassed {
   color: #42a5ff;
 }
 .witnessIntro h2 {
-  font-size: 35px;
+  font-size: 39px;
   font-weight: 500;
 }
 .witnessIntro h2 em {
-  color: #ff927f;
+  color: #bd493d;
 }
 .witnessIntro > p {
-  font-size: 15px;
+  font-size: 21px;
 }
 .requestCard {
   border-radius: 3px;
 }
 .requestCard dd,
 .requestCard dt {
-  font-size: 12px;
+  font-size: 17px;
 }
 .collisionKey {
   border-radius: 2px;
-  background: #101d31;
-  color: #e1b8ad;
+  background: #ffffff;
+  color: #334f6b;
 }
 .witnessVerdict,
 .reductionBadge {
@@ -4027,7 +4027,7 @@
   flex-wrap: wrap;
 }
 .selectedCondition .textButton {
-  font-size: 12px;
+  font-size: 17px;
   margin-left: auto;
 }
 .executionTrace {
@@ -4035,51 +4035,51 @@
   min-width: 0;
 }
 .receiptSection {
-  background: #0d1626;
+  background: #ffffff;
 }
 .receiptSection h2 {
-  font-size: 28px;
+  font-size: 31px;
   font-weight: 500;
 }
 .receiptSection p {
-  font-size: 14px;
+  font-size: 19px;
 }
 .receiptIcon {
   border-radius: 3px;
-  background: #112740;
+  background: #ffffff;
   color: #42a5ff;
 }
 .workspaceModes {
   border-radius: 3px;
-  background: #0d1626;
-  border-color: #233851;
+  background: #ffffff;
+  border-color: #cadbed;
   gap: 0;
   flex-wrap: wrap;
   max-width: 100%;
 }
 .workspaceModes button {
-  font-size: 13px;
+  font-size: 18px;
   padding: 13px 20px;
   border-radius: 2px;
 }
 .workspaceModes button[aria-selected="true"] {
-  background: #1c3654;
-  color: #d4eaff;
+  background: #ffffff;
+  color: #334f6b;
   box-shadow: none;
 }
 .workspaceModes button small {
   border-radius: 2px;
   background: transparent;
-  color: #8da9c5;
-  font: 9px monospace;
+  color: #334f6b;
+  font: 14px monospace;
 }
 .connectedHeaderLabel {
   color: #42a5ff;
-  font: 11px monospace;
+  font: 15px monospace;
 }
 .dialog {
-  background: #0d1626;
-  border: 1px solid #354c68;
+  background: #ffffff;
+  border: 1px solid #cadbed;
 }
 .backdrop {
   background: #000b;
@@ -4089,37 +4089,37 @@
 .reportStats,
 .methodNote,
 .sourceColumns pre {
-  background: #091321;
+  background: #ffffff;
   border-radius: 3px;
 }
 .evidenceSearch input {
-  color: #eef5ff;
+  color: #334f6b;
 }
 .evidenceTable td,
 .sourceColumns pre,
 .reportCheck p,
 .methodSteps p {
-  color: #b8cbe6;
+  color: #334f6b;
 }
 .reportTop h3 {
-  font-size: 32px;
+  font-size: 36px;
   font-weight: 500;
 }
 .historyList > button {
-  background: #0e1c30;
+  background: #ffffff;
 }
 .toast {
-  background: #112740;
-  color: #d4eaff;
-  border-color: #316c9d;
+  background: #ffffff;
+  color: #334f6b;
+  border-color: #cadbed;
   border-radius: 3px;
 }
 .footer {
-  font-size: 12px;
+  font-size: 17px;
 }
 @media (max-width: 980px) {
   .intro h1 {
-    font-size: 43px;
+    font-size: 48px;
   }
   .executionTrace {
     padding: 0 20px 20px;
@@ -4136,17 +4136,17 @@
     margin-bottom: 22px;
   }
   .intro h1 {
-    font-size: 36px;
+    font-size: 40px;
     letter-spacing: -1.5px;
   }
   .intro > div > p {
-    font-size: 14px;
+    font-size: 19px;
   }
   .workspaceModes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .workspaceModes button {
-    font-size: 11px;
+    font-size: 15px;
     padding: 11px 7px;
     gap: 7px;
     justify-content: center;
@@ -4155,21 +4155,21 @@
     width: 15px;
   }
   .scenarioSwitch button {
-    font-size: 12px;
+    font-size: 17px;
     padding: 10px 12px;
   }
   .outcomePanel > h2 {
-    font-size: 23px;
+    font-size: 32px;
   }
   .actionPanel h2 {
-    font-size: 24px;
+    font-size: 33px;
   }
   .challengePanel .sectionHeading h2,
   .witnessIntro h2 {
-    font-size: 28px;
+    font-size: 31px;
   }
   .receiptSection h2 {
-    font-size: 25px;
+    font-size: 34px;
   }
   .executionTrace {
     padding: 0 14px 18px;
@@ -4184,7 +4184,7 @@
     padding-right: 16px;
   }
   .workspaceModes button {
-    font-size: 10px;
+    font-size: 14px;
     padding: 11px 5px;
     gap: 5px;
   }
@@ -4192,7 +4192,7 @@
     width: 13px;
   }
   .methodButton {
-    font-size: 11px;
+    font-size: 15px;
   }
   .headerActions {
     gap: 9px;
