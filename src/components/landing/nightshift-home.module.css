@@ -136,6 +136,18 @@
   color: #637f9b;
   margin-top: 24px;
 }
+.paradoxHeroLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 24px;
+  color: var(--accent);
+  font-size: 12px;
+}
+.paradoxHeroLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
 .heroFoot {
   position: absolute;
   bottom: 25px;

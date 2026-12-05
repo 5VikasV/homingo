@@ -37,7 +37,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. The landing page is at `/`; the product is at `/workspace`. Its Checkout workspace, Execution lab, and Connected investigation modes preserve their separate sessions. Open `/workspace?view=simulation` to go directly to generated exploration.
+Open `http://localhost:3000`. The landing page is at `/`; the product is at `/workspace`. Its Checkout workspace, Execution lab, PARADOX, and Connected investigation modes preserve their separate sessions. Open `/workspace?view=simulation` to go directly to generated exploration.
 
 To open a fresh payment incident directly:
 

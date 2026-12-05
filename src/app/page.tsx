@@ -64,9 +64,12 @@ export default function Home() {
                   <GitBranch size={17} /> Explore Simulation
                 </Link>
               </div>
-              <p className={styles.heroNote}>
-                A passing request isn’t proof of a correct transaction.
-              </p>
+              <Link
+                href="/workspace?view=paradox"
+                className={styles.paradoxHeroLink}
+              >
+                Enter PARADOX — find the breaking point <ArrowRight size={14} />
+              </Link>
             </div>
           </div>
           <ExecutionLandscape />
