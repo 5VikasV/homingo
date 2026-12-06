@@ -14,52 +14,54 @@ import {
 import styles from "./nightshift-home.module.css";
 const steps = [
   {
-    label: "Reproduce",
+    label: "Establish the baseline",
     icon: Zap,
-    title: "Catch the failure in the act.",
-    text: "Run a checkout with a controlled fault. Follow the order, its payment, and the exact point where the two disagree.",
-    tag: "A REQUEST ISN’T THE WHOLE STORY",
-    main: "One order. Two charges.",
+    title: "Start with a repair that passes.",
+    text: "Execute the initial repair against a controlled baseline. Retain its business inputs, starting state and seed so every comparison has the same foundation.",
+    tag: "A PASS IS THE STARTING POINT",
+    main: "First, make the repair earn its green light.",
     detail:
-      "The gateway lost its reply after the payment was already recorded.",
+      "The checkout and downstream service models produce inspectable records for independent business checks.",
   },
   {
-    label: "Compare",
+    label: "Find the breaking point",
     icon: GitBranch,
-    title: "Give every repair the same test.",
-    text: "Nightshift searches executable repair strategies against identical requests. A proposed repair has to earn its first green light.",
-    tag: "SAME INPUTS. DIFFERENT OUTCOMES.",
-    main: "A promising fix is still a hypothesis.",
+    title: "Find a small change with a big consequence.",
+    text: "Vary latency, retries, concurrent arrivals and webhook delivery. Search the tested conditions for a small change that turns the passing repair into a business failure.",
+    tag: "SAME REPAIR. DIFFERENT CIRCUMSTANCES.",
+    main: "What is the smallest tested change that breaks it?",
     detail:
-      "Normal checkout requests pass. That is a beginning, not a verdict.",
+      "Every branch comes from an executed scenario. Its seed and exact configuration let you replay the outcome.",
   },
   {
-    label: "Challenge",
+    label: "Explain and isolate",
     icon: ScanLine,
-    title: "Look where ordinary tests don’t.",
-    text: "Run the baseline checks, then generate execution branches with seeded delays, retries, concurrent requests, and reordered events. Inspect every outcome.",
-    tag: "ONE SEED. MANY EXECUTION PATHS.",
-    main: "Find the failure hiding inside the fix.",
-    detail: "An unusual pair of orders can expose an identity collision.",
-  },
-  {
-    label: "Verify",
-    icon: ShieldCheck,
-    title: "Make customer outcomes the verdict.",
-    text: "Strengthen the repair and test it again. Check payment records and prices independently, while the original fault remains enabled.",
-    tag: "THE RECORDS MUST AGREE",
-    main: "The fix survives the same fault.",
+    title: "Separate a trigger from a coincidence.",
+    text: "Remove changed conditions in controlled counterfactuals. Reduce unnecessary requests, inspect the first incorrect state and follow its consequences across service records.",
+    tag: "KEEP THE FAULT. REMOVE THE NOISE.",
+    main: "A smaller failure. A clearer cause.",
     detail:
-      "No duplicate payments. No crossed customer data. Checks, not confidence.",
+      "The retained witness preserves the target invariant and initial state. Its size is bounded by the search performed.",
   },
   {
-    label: "Remember",
+    label: "Challenge the stronger repair",
+    icon: ShieldCheck,
+    title: "Test beyond the cases that shaped the fix.",
+    text: "Search explicit repair policies, freeze the selected candidate, then execute independent withheld scenarios and declared metamorphic transformations against business invariants.",
+    tag: "UNSEEN CONDITIONS. INDEPENDENT CHECKS.",
+    main: "Passing the original test is not enough.",
+    detail:
+      "Payment uniqueness, price integrity and consistent service histories determine whether the selected repair survives.",
+  },
+  {
+    label: "Take the proof",
     icon: FileCode2,
-    title: "Keep the test. Close the loop.",
-    text: "Reduce the failure to its essential requests and save a runnable regression test. The next repair has to pass it too.",
-    tag: "A FAILURE THAT WON’T BE FORGOTTEN",
-    main: "Two requests. One permanent check.",
-    detail: "Download the reproducer and run it independently with Node.js.",
+    title: "Leave with evidence you can execute.",
+    text: "Export a Repair Passport containing the reproducible inputs, counterexamples, traces, policy differences and standalone regression tests. Optionally verify its trusted corpus in Vercel Sandbox.",
+    tag: "THE RESULT TRAVELS WITH THE REPAIR",
+    main: "A repair claim becomes a runnable artifact.",
+    detail:
+      "Matching configuration and source checksums connect an isolated execution receipt to the exact tested corpus.",
   },
 ];
 export default function HowItWorks() {
@@ -73,7 +75,7 @@ export default function HowItWorks() {
       <div
         className={styles.howSteps}
         role="tablist"
-        aria-label="How recovery works"
+        aria-label="How PARADOX works"
       >
         {steps.map((s, index) => (
           <button
@@ -123,7 +125,7 @@ export default function HowItWorks() {
       >
         <div className={styles.howVisualGrid} />
         <div className={styles.howVisualTop}>
-          <span>THE RECOVERY LOOP</span>
+          <span>THE PARADOX METHOD</span>
           <span>{step.label.toUpperCase()}</span>
         </div>
         <div className={styles.loopGraphic} aria-hidden="true">

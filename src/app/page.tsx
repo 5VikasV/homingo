@@ -3,15 +3,14 @@ import {
   ArrowDown,
   ArrowRight,
   Check,
-  CreditCard,
+  FileCheck2,
   GitBranch,
-  Layers2,
+  ShieldCheck,
   Terminal,
 } from "lucide-react";
 import Brand from "@/components/brand";
 import ExecutionLandscape from "@/components/landing/execution-landscape";
 import HowItWorks from "@/components/landing/how-it-works";
-import StressPreview from "@/components/landing/stress-preview";
 import styles from "@/components/landing/nightshift-home.module.css";
 
 const investigation = "/workspace?scenario=payments&start=incident";
@@ -84,132 +83,162 @@ export default function Home() {
           </div>
         </section>
 
-        <section className={styles.approach} id="the-difference">
+        <section
+          className={styles.approach}
+          id="the-difference"
+          aria-labelledby="problem-heading"
+        >
           <div className={styles.sectionIndex}>
-            <span>01 / QUESTION THE GREEN LIGHT</span>
-            <span>BUSINESS CORRECTNESS &gt; HTTP 200</span>
+            <span>01 / THE PROBLEM</span>
+            <span>THE AI ON-CALL ENGINEER</span>
           </div>
           <div className={styles.differenceGrid}>
             <div className={styles.differenceCopy}>
-              <h2>
-                The request passed.
+              <h2 id="problem-heading">
+                Software breaks at 3 AM.
                 <br />
-                <span>The customer paid twice.</span>
+                <span>A person still wakes up.</span>
               </h2>
               <p>
-                Retries, timing, and shared state can turn a promising repair
-                into the next incident. NIGHTSHIFT checks what actually happened
-                to the order, the money, and the price.
+                When software breaks at 3 AM, a person still wakes up, reads
+                logs, traces the cause and ships a fix. The information needed
+                is all in the logs, metrics, code and past incidents, and AI can
+                now read all of it.
               </p>
               <p>
-                Run the same workload against the original code, an initial
-                repair, and a stronger repair. Let the records decide.
-              </p>
-              <Link href={investigation} className={styles.textLink}>
-                Investigate a checkout <ArrowRight size={17} />
-              </Link>
-            </div>
-            <StressPreview />
-          </div>
-          <div className={styles.principles}>
-            <div>
-              <span>01</span>
-              <strong>Branch the execution.</strong>
-              <p>
-                Change the timing, retries, event order, and customer identity.
+                We want automation that watches running systems, finds the root
+                cause of a failure, proposes or ships the fix, and proves it
+                worked, so that keeping software alive needs far fewer people.
               </p>
             </div>
-            <div>
-              <span>02</span>
-              <strong>Find the first bad state.</strong>
-              <p>Inspect requests, responses, and the records they changed.</p>
-            </div>
-            <div>
-              <span>03</span>
-              <strong>Keep the evidence.</strong>
-              <p>Replay the seed. Reduce the failure. Export the regression.</p>
-            </div>
+            <aside
+              className={styles.problemSignal}
+              aria-label="The on-call burden"
+            >
+              <span className={styles.eyebrow}>THE ON-CALL BURDEN</span>
+              <div className={styles.problemClock}>
+                03<span>:</span>00
+                <span className={styles.problemPeriod}>AM</span>
+              </div>
+              <h3>Someone is still awake.</h3>
+              <p>Read the logs. Trace the cause. Ship the fix.</p>
+              <div className={styles.problemQuestion}>
+                <span className={styles.signal} /> But who proves the fix
+                actually worked?
+              </div>
+            </aside>
           </div>
-          <Link href="/workspace?view=paradox" className={styles.paradoxEntry}>
-            <span className={styles.eyebrow}>NIGHTSHIFT PARADOX</span>
-            <strong>Find a breaking point. Keep the proof.</strong>
-            <span>
-              Controlled experiments. Withheld tests. A repair passport.{" "}
-              <ArrowRight size={17} />
-            </span>
-          </Link>
         </section>
 
         <section className={styles.howSection} id="how-it-works">
           <div className={styles.sectionIndex}>
-            <span>02 / INSIDE AN INVESTIGATION</span>
-            <span>REPRODUCE → CHALLENGE → VERIFY</span>
+            <span>02 / OUR SOLUTION</span>
+            <span>NIGHTSHIFT PARADOX</span>
           </div>
           <div className={styles.sectionHeading}>
             <h2>
-              Follow the execution.
+              A fix passes.
               <br />
-              <span>Understand the failure.</span>
+              <span>PARADOX tries to break it.</span>
             </h2>
             <p>
-              A checkout reference application makes every step inspectable.
-              Source-backed research informs the investigation; executed
-              business checks determine the result.
+              Find the smallest tested change that makes a successful repair
+              fail. Change the circumstances, isolate the cause, challenge a
+              stronger repair, and keep executable proof.
             </p>
           </div>
           <HowItWorks />
+          <div className={styles.solutionFooter}>
+            <p>
+              Executed checkout and service models. Business records decide the
+              verdict.
+            </p>
+            <Link href="/workspace?view=paradox" className={styles.textLink}>
+              Enter PARADOX <ArrowRight size={17} />
+            </Link>
+          </div>
         </section>
 
-        <section className={styles.scenarios} id="incidents">
+        <section
+          className={styles.scenarios}
+          id="incidents"
+          aria-labelledby="features-heading"
+        >
           <div className={styles.sectionIndex}>
-            <span>03 / START WITH A REAL RELIABILITY QUESTION</span>
-            <span>CHOOSE YOUR INVESTIGATION</span>
+            <span>03 / THREE REASONS TO GO DEEPER</span>
+            <span>FIND IT. CHALLENGE IT. PROVE IT.</span>
           </div>
+          <h2 className={styles.featureHeading} id="features-heading">
+            The evidence ordinary tests leave behind.
+          </h2>
           <div className={styles.scenarioGrid}>
-            <Link
-              href={investigation}
-              className={styles.scenario}
-              data-testid="choose-payments"
-            >
+            <Link href="/workspace?view=paradox" className={styles.scenario}>
               <div className={styles.scenarioTop}>
-                <CreditCard size={23} />
-                <span>PAYMENT INTEGRITY</span>
+                <GitBranch size={23} />
+                <span>01 / COUNTERFACTUAL DEBUGGER</span>
                 <ArrowRight size={22} />
               </div>
               <h3>
-                One order.
+                Change one thing.
                 <br />
-                Exactly one charge.
+                Expose the cause.
               </h3>
               <p>
-                A gateway commits the payment, then loses its reply. Challenge
-                retries, concurrent requests, and ambiguous identities.
+                Keep the repair fixed. Change latency, retries or concurrency.
+                Compare alternate executions and remove conditions to see which
+                ones make the failure appear or disappear.
               </p>
+              <span className={styles.featureProof}>
+                Controlled experiments · Exact seed replay
+              </span>
               <span className={styles.scenarioLink}>
-                Investigate payments <ArrowRight size={16} />
+                Explore alternate futures <ArrowRight size={16} />
               </span>
             </Link>
-            <Link
-              href="/workspace?scenario=cache&start=incident"
-              className={styles.scenario}
-              data-testid="choose-cache"
-            >
+            <Link href="/workspace?view=paradox" className={styles.scenario}>
               <div className={styles.scenarioTop}>
-                <Layers2 size={23} />
-                <span>PRICE INTEGRITY</span>
+                <ShieldCheck size={23} />
+                <span>02 / PATCH OVERFITTING DETECTOR</span>
                 <ArrowRight size={22} />
               </div>
               <h3>
-                The right customer.
+                It fixed the bug.
                 <br />
-                The right price.
+                What did it break?
               </h3>
               <p>
-                A shared cache crosses customer boundaries. Test tenant
-                isolation, currency, product versions, and changing prices.
+                Freeze the selected repair, then confront it with withheld
+                scenarios and transformed inputs. Expose fixes that pass
+                familiar tests but fail legitimate customer behavior.
               </p>
+              <span className={styles.featureProof}>
+                Withheld checks · Metamorphic relationships
+              </span>
               <span className={styles.scenarioLink}>
-                Investigate pricing <ArrowRight size={16} />
+                Challenge the repair <ArrowRight size={16} />
+              </span>
+            </Link>
+            <Link href="/workspace?view=paradox" className={styles.scenario}>
+              <div className={styles.scenarioTop}>
+                <FileCheck2 size={23} />
+                <span>03 / EXECUTABLE REPAIR PASSPORT</span>
+                <ArrowRight size={22} />
+              </div>
+              <h3>
+                Don’t trust the claim.
+                <br />
+                Run the proof.
+              </h3>
+              <p>
+                Take the failure, traces, policy differences and runnable
+                regression tests with you. Recheck them independently in Node.js
+                or attach a matching Vercel Sandbox execution receipt.
+              </p>
+              <span className={styles.featureProof}>
+                Portable tests · Source and fixture checksums
+              </span>
+              <span className={styles.scenarioLink}>
+                Build a Repair Passport <ArrowRight size={16} />
               </span>
             </Link>
           </div>

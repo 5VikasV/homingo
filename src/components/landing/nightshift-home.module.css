@@ -1320,3 +1320,189 @@
     transform: translate(-100%, 8px);
   }
 }
+
+/* Problem, method and distinguishing features share the landing's bright identity. */
+.problemSignal {
+  min-width: 0;
+  padding: 40px 0 40px 42px;
+  border-left: 1px solid var(--line);
+}
+.problemClock {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font-size: clamp(72px, 8vw, 112px);
+  font-weight: 450;
+  line-height: 1.2;
+  letter-spacing: -7px;
+  margin: 24px 0;
+}
+.problemClock > span:first-child {
+  color: var(--accent);
+}
+.problemClock .problemPeriod {
+  font-size: 22px;
+  letter-spacing: 1px;
+  color: var(--muted);
+  margin-left: 12px;
+}
+.problemSignal h3 {
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -1px;
+}
+.problemSignal > p {
+  color: var(--muted);
+  font-size: 20px;
+  margin-top: 12px;
+  line-height: 1.8;
+}
+.problemQuestion {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-size: 19px;
+  line-height: 1.7;
+  margin-top: 30px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.solutionFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 30px;
+  margin-top: 30px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.solutionFooter > p {
+  max-width: 650px;
+  color: var(--muted);
+  font-size: 18px;
+}
+.solutionFooter .textLink {
+  margin-top: 0;
+  flex-shrink: 0;
+}
+.featureHeading {
+  font-size: clamp(34px, 3.1vw, 50px);
+  line-height: 1.2;
+  letter-spacing: -1.7px;
+  font-weight: 450;
+  margin-bottom: 42px;
+  max-width: 760px;
+}
+.scenarioGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.scenario {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-right: 28px;
+}
+.scenario + .scenario {
+  padding-left: 28px;
+  padding-right: 28px;
+}
+.scenario:last-child {
+  padding-right: 0;
+}
+.scenario h3 {
+  font-size: clamp(29px, 2.4vw, 36px);
+  letter-spacing: -1.2px;
+}
+.scenarioTop {
+  align-items: flex-start;
+  gap: 11px;
+}
+.scenarioTop > span {
+  font-size: 14px;
+  line-height: 1.8;
+  letter-spacing: 0.8px;
+}
+.scenario > p {
+  font-size: 19px;
+}
+.featureProof {
+  display: block;
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.8;
+  padding-top: 20px;
+  margin-top: auto;
+}
+.scenarioLink {
+  gap: 12px;
+  line-height: 1.6;
+}
+@media (max-width: 1100px) {
+  .problemSignal {
+    padding-left: 28px;
+  }
+  .scenario,
+  .scenario + .scenario {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .scenario:first-child {
+    padding-left: 0;
+  }
+  .scenario:last-child {
+    padding-right: 0;
+  }
+  .scenarioTop > svg:last-child {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .problemSignal {
+    padding: 28px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .problemClock {
+    font-size: 86px;
+    letter-spacing: -5px;
+  }
+  .problemSignal h3 {
+    font-size: 29px;
+  }
+  .problemSignal > p,
+  .problemQuestion {
+    font-size: 18px;
+  }
+  .solutionFooter {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  .solutionFooter > p {
+    font-size: 17px;
+  }
+  .featureHeading {
+    font-size: 36px;
+    letter-spacing: -1.3px;
+  }
+  .scenarioGrid {
+    grid-template-columns: 1fr;
+  }
+  .scenario,
+  .scenario + .scenario,
+  .scenario:last-child {
+    padding: 28px 0 32px;
+  }
+  .scenarioTop > svg:last-child {
+    display: block;
+  }
+  .scenario h3 {
+    font-size: 37px;
+  }
+  .scenario > p {
+    font-size: 18px;
+  }
+  .featureProof {
+    font-size: 15px;
+  }
+}

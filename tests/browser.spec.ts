@@ -72,17 +72,22 @@ test("landing explains the product and opens a real payment incident", async ({
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     /Software breaks/i,
   );
-  const preview = page.getByTestId("landing-stress-map");
-  await expect(page.getByTestId("landing-preview-checks")).toContainText(
-    "Ordinary checks pass",
-    { timeout: 20_000 },
+  await expect(page.locator("#the-difference")).toContainText(
+    "The information needed is all in the logs, metrics, code and past incidents",
   );
-  await expect(
-    preview.locator(
-      '[data-testid="landing-preview-cell"][data-status="passed"], [data-testid="landing-preview-cell"][data-status="failed"]',
-    ),
-  ).toHaveCount(32, { timeout: 20_000 });
-  await expect(preview.locator('[data-status="failed"]')).toHaveCount(8);
+  await expect(page.locator("#how-it-works")).toContainText(
+    "PARADOX tries to break it.",
+  );
+  await expect(page.locator("#incidents a")).toHaveCount(3);
+  await expect(page.locator("#incidents")).toContainText(
+    "COUNTERFACTUAL DEBUGGER",
+  );
+  await expect(page.locator("#incidents")).toContainText(
+    "PATCH OVERFITTING DETECTOR",
+  );
+  await expect(page.locator("#incidents")).toContainText(
+    "EXECUTABLE REPAIR PASSPORT",
+  );
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(1500);
   await page.screenshot({
@@ -430,8 +435,9 @@ test("records the failure-to-regression showcase @showcase", async ({
   };
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
-  await expect(page.getByTestId("landing-preview-checks")).toContainText(
-    "Ordinary checks pass",
+  await expect(page.getByTestId("hero-execution-paths")).toHaveAttribute(
+    "data-ready",
+    "true",
   );
   await page.waitForTimeout(1000);
   await page.screenshot({ path: "artifacts/nightshift-cover.png" });
