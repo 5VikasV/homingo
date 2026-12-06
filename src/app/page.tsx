@@ -9,7 +9,8 @@ import {
   Terminal,
 } from "lucide-react";
 import Brand from "@/components/brand";
-import ExecutionLandscape from "@/components/landing/execution-landscape";
+import HeroPaths from "@/components/landing/hero-paths";
+import hero from "@/components/landing/hero.module.css";
 import HowItWorks from "@/components/landing/how-it-works";
 import styles from "@/components/landing/nightshift-home.module.css";
 
@@ -34,47 +35,71 @@ export default function Home() {
         </Link>
       </header>
       <main>
-        <section className={styles.hero} aria-labelledby="hero-heading">
-          <div className={styles.heroGlow} aria-hidden="true" />
-          <div className={styles.heroInner}>
-            <p className={styles.eyebrow}>
-              <span className={styles.signal} /> ADVERSARIAL REPAIR VERIFICATION
-            </p>
-            <h1 id="hero-heading">
-              Software breaks.
-              <br />
-              <span>Make the fix prove itself.</span>
-            </h1>
-            <div className={styles.heroBody}>
-              <p className={styles.heroDescription}>
+        <section className={hero.hero} aria-labelledby="hero-heading">
+          <div className={hero.backdrop} aria-hidden="true">
+            <span className={hero.auroraA} />
+            <span className={hero.auroraB} />
+            <span className={hero.grid} />
+          </div>
+          <HeroPaths />
+          <div className={hero.inner}>
+            <div className={hero.copy}>
+              <p className={hero.eyebrow}>
+                <span className={hero.eyebrowDot} /> ADVERSARIAL REPAIR
+                VERIFICATION
+              </p>
+              <h1 id="hero-heading" className={hero.title}>
+                <span className={hero.titleLine}>Software breaks.</span>{" "}
+                <span className={hero.titleAccent}>
+                  Make the fix <br />
+                  prove itself.
+                </span>
+              </h1>
+              <p className={hero.description}>
                 Discover the failures hiding inside seemingly successful fixes.
                 Challenge repairs, isolate bugs, and verify recovery with
                 reproducible evidence.
               </p>
-              <div className={styles.heroActions}>
+              <div className={hero.actions}>
                 <Link
-                  className="ns-btn ns-btn-primary"
+                  className={hero.primary}
                   href={investigation}
                   data-testid="launch-workspace"
                 >
-                  Start Investigation <ArrowRight size={18} />
+                  Start Investigation <ArrowRight size={19} />
                 </Link>
-                <Link href={simulation} className={styles.secondaryAction}>
-                  <GitBranch size={17} /> Explore Simulation
+                <Link href={simulation} className={hero.secondary}>
+                  <GitBranch size={18} /> Explore Simulation
                 </Link>
               </div>
-              <Link
-                href="/workspace?view=paradox"
-                className={styles.paradoxHeroLink}
-              >
-                Enter PARADOX — find the breaking point <ArrowRight size={14} />
+              <Link href="/workspace?view=paradox" className={hero.paradox}>
+                <span className={hero.paradoxBadge}>PARADOX</span>
+                Find the breaking point
+                <ArrowRight size={15} />
               </Link>
+              <ul className={hero.facts} aria-label="What runs in this project">
+                <li>
+                  <strong>32</strong>
+                  <span>generated conditions per repair</span>
+                </li>
+                <li>
+                  <strong>64</strong>
+                  <span>seeded execution schedules</span>
+                </li>
+                <li>
+                  <strong>5</strong>
+                  <span>simulated downstream services</span>
+                </li>
+                <li>
+                  <strong>0</strong>
+                  <span>accounts or API keys needed</span>
+                </li>
+              </ul>
             </div>
           </div>
-          <ExecutionLandscape />
-          <div className={styles.heroFoot}>
+          <div className={hero.foot}>
             <span>
-              <span className={styles.signal} /> ONE SCENARIO. MANY POSSIBLE
+              <span className={hero.footDot} /> ONE SCENARIO. MANY POSSIBLE
               OUTCOMES.
             </span>
             <a href="#the-difference">

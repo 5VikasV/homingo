@@ -855,6 +855,15 @@
     padding: 0 34px;
     height: 85px;
   }
+  .header nav {
+    gap: 22px;
+    font-size: 17px;
+    white-space: nowrap;
+  }
+  .headerAction {
+    gap: 14px;
+    white-space: nowrap;
+  }
   .heroInner {
     padding: 64px 34px 150px;
   }
@@ -951,6 +960,11 @@
   }
   .howVisual {
     padding: 20px 15px;
+  }
+}
+@media (max-width: 900px) {
+  .header nav {
+    display: none;
   }
 }
 @media (max-width: 760px) {
