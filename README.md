@@ -109,9 +109,3 @@ The competition permits AI development tools and requires disclosure in the repo
 - **Verification and recording:** Vitest, Playwright, and FFmpeg.
 
 Preserve the upstream notices for adapted components and bundled fonts. Original project code is [MIT licensed](LICENSE); third-party assets retain their own license conditions.
-
-## Submission
-
-Homingo requires a public GitHub repository with setup instructions, a short working video, and a short pitch deck. A hosted website is an optional addition. The published cutoff is **6 December 2026, 11:59 PM IST**. [Official procedure](https://hackathon.homingo.co.in/how-it-works)
-
-Submission media: [working video](https://homingo-olive.vercel.app/showcase.mp4) and [pitch deck](https://homingo-olive.vercel.app/nightshift-pitch.pdf). The walkthrough video is maintained in `public/showcase.mp4`. Earlier release validation is recorded in [VALIDATION.md](docs/VALIDATION.md).
