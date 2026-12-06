@@ -9,6 +9,7 @@ import {
   LoaderCircle,
   Play,
   ShieldCheck,
+  Shuffle,
   Square,
   TriangleAlert,
 } from "lucide-react";
@@ -24,6 +25,7 @@ import type {
   ExplorationResult,
 } from "@/lib/verification/types";
 import ExecutionInspector from "./execution-inspector";
+import { Briefing, HowTo, StepTag } from "./ui";
 import styles from "./execution-lab.module.css";
 
 function BranchMap({
@@ -485,6 +487,14 @@ export default function ExecutionLab({
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  const strongerDone = Boolean(stronger);
+  const configurationChanged = Boolean(
+    result && (Number(seed) !== result.seed || branchCount !== result.total),
+  );
+  const progress = result
+    ? Math.round((result.completed / Math.max(1, result.total)) * 100)
+    : 0;
+
   return (
     <section
       id="execution-lab"
@@ -493,137 +503,169 @@ export default function ExecutionLab({
       data-testid="execution-lab"
       hidden={!active}
     >
-      <div className={styles.labHeading}>
-        <div>
-          <span className={styles.eyebrow}>
-            ADVERSARIAL EXECUTION /{" "}
-            {scenario === "payments" ? "PAYMENTS" : "CUSTOMER PRICING"}
-          </span>
-          <h1 id="execution-lab-title">
-            Explore the paths
-            <br />
-            <em>your fix didn’t expect.</em>
-          </h1>
+      <Briefing
+        index="02"
+        eyebrow={`Execution lab · ${scenario === "payments" ? "Payments" : "Customer pricing"}`}
+        titleId="execution-lab-title"
+        title="Explore the paths"
+        accent="your fix didn’t expect."
+        lead="Generate a fault schedule. Execute the checkout. Check what happened to the customer’s money."
+        steps={[
+          {
+            title: "Generate",
+            text: "Seeded arrivals and faults",
+            Icon: Shuffle,
+          },
+          {
+            title: "Execute",
+            text: "Requests change real model state",
+            Icon: Play,
+          },
+          {
+            title: "Challenge",
+            text: "Business invariants judge outcomes",
+            Icon: ShieldCheck,
+          },
+          {
+            title: "Retain",
+            text: "Replay the exact failure",
+            Icon: ArrowDownToLine,
+          },
+        ]}
+      />
+      <div className={styles.runCard}>
+        <div className={styles.runIntro}>
+          <StepTag step={1}>Configure the run</StepTag>
+          <h2>Choose a seed. Generate the schedules.</h2>
           <p>
-            Generate a fault schedule. Execute the checkout. Check what happened
-            to the customer’s money.
+            The seed fixes every arrival, delay, lost reply and retry, so the
+            same number always replays the same executions.
           </p>
-        </div>
-        <span className={styles.engineLabel}>
-          <span /> SEEDED EXECUTION ENGINE
-        </span>
-      </div>
-      <form
-        className={styles.controls}
-        aria-busy={busy || restoring}
-        onSubmit={(event) => {
-          event.preventDefault();
-          void run();
-        }}
-      >
-        <label>
-          REPRODUCTION SEED
-          <input
-            aria-label="Exploration seed"
-            inputMode="numeric"
-            value={seed}
-            onChange={(event) => setSeed(event.target.value)}
-            disabled={busy || restoring}
-            aria-invalid={!validSeed}
-          />
-        </label>
-        <label>
-          EXECUTION BRANCHES
-          <select
-            aria-label="Number of execution branches"
-            value={branchCount}
-            onChange={(event) => setBranchCount(Number(event.target.value))}
-            disabled={busy || restoring}
-          >
-            <option value={16}>16 branches</option>
-            <option value={32}>32 branches</option>
-            <option value={48}>48 branches</option>
-            <option value={64}>64 branches</option>
-          </select>
-        </label>
-        <button
-          className={styles.primaryButton}
-          type="submit"
-          disabled={!validSeed || busy || restoring}
-          data-testid="run-exploration"
-        >
-          {busy ? (
-            <LoaderCircle size={16} className={styles.spin} />
-          ) : (
-            <Play size={16} />
-          )}{" "}
-          {restoring
-            ? "Preparing execution"
-            : busy
-              ? "Executing branches"
-              : result
-                ? "Run exploration again"
-                : "Run exploration"}
-        </button>
-        {busy && !restoring && (
-          <button
-            className={styles.secondaryButton}
-            type="button"
-            onClick={pause}
-          >
-            <Square size={12} /> Pause exploration
-          </button>
-        )}
-        {!validSeed && (
-          <span className={styles.seedError}>
-            Use a whole number from 0 to 4294967295.
+          <span className={styles.engineLabel}>
+            <span /> SEEDED EXECUTION ENGINE
           </span>
+        </div>
+        <form
+          className={styles.controls}
+          aria-busy={busy || restoring}
+          onSubmit={(event) => {
+            event.preventDefault();
+            void run();
+          }}
+        >
+          <label>
+            REPRODUCTION SEED
+            <input
+              aria-label="Exploration seed"
+              inputMode="numeric"
+              value={seed}
+              onChange={(event) => setSeed(event.target.value)}
+              disabled={busy || restoring}
+              aria-invalid={!validSeed}
+            />
+            <small>Same seed, same paths</small>
+          </label>
+          <label>
+            EXECUTION BRANCHES
+            <select
+              aria-label="Number of execution branches"
+              value={branchCount}
+              onChange={(event) => setBranchCount(Number(event.target.value))}
+              disabled={busy || restoring}
+            >
+              <option value={16}>16 branches</option>
+              <option value={32}>32 branches</option>
+              <option value={48}>48 branches</option>
+              <option value={64}>64 branches</option>
+            </select>
+            <small>Fault schedules to generate</small>
+          </label>
+          <div className={styles.controlActions}>
+            <button
+              className={styles.primaryButton}
+              type="submit"
+              disabled={!validSeed || busy || restoring}
+              data-testid="run-exploration"
+            >
+              {busy ? (
+                <LoaderCircle size={17} className={styles.spin} />
+              ) : (
+                <Play size={17} />
+              )}{" "}
+              {restoring
+                ? "Preparing execution"
+                : busy
+                  ? "Executing branches"
+                  : result
+                    ? "Run exploration again"
+                    : "Run exploration"}
+            </button>
+            {busy && !restoring && (
+              <button
+                className={styles.secondaryButton}
+                type="button"
+                onClick={pause}
+              >
+                <Square size={12} /> Pause exploration
+              </button>
+            )}
+          </div>
+          {!validSeed && (
+            <span className={styles.seedError}>
+              Use a whole number from 0 to 4294967295.
+            </span>
+          )}
+        </form>
+        {result && (
+          <div className={styles.runSummary} aria-live="polite">
+            <div className={styles.summaryStat}>
+              <GitBranch size={16} />
+              <strong>
+                {result.completed} / {result.total}
+              </strong>
+              <span>executed</span>
+            </div>
+            <div className={`${styles.summaryStat} ${styles.passText}`}>
+              <Check size={16} />
+              <strong>{result.completed - failures}</strong>
+              <span>correct outcomes</span>
+            </div>
+            <div
+              className={`${styles.summaryStat} ${failures ? styles.failText : ""}`}
+            >
+              <TriangleAlert size={16} />
+              <strong>{failures}</strong>
+              <span>violated branches</span>
+            </div>
+            <span
+              className={`${styles.runStatus} ${busy ? styles.runStatusBusy : ""}`}
+            >
+              <i />
+              {busy
+                ? "EXPLORING"
+                : result.status === "complete"
+                  ? "EXPLORATION COMPLETE"
+                  : "PARTIAL EXPLORATION"}
+            </span>
+            <span className={styles.runProgress} aria-hidden="true">
+              <span style={{ width: `${progress}%` }} />
+            </span>
+          </div>
         )}
-      </form>
+      </div>
       {error && (
         <p className={styles.error} role="alert">
           <TriangleAlert size={17} />
           {error}
         </p>
       )}
-      {result && (
-        <div className={styles.runSummary} aria-live="polite">
+      <section className={styles.mapCard}>
+        <div className={styles.cardHeading}>
           <div>
-            <GitBranch size={16} />
-            <strong>
-              {result.completed} / {result.total}
-            </strong>
-            <span>executed</span>
+            <StepTag step={2}>Read the map</StepTag>
+            <h2>Every line is an executed workload.</h2>
           </div>
-          <div className={styles.passText}>
-            <Check size={15} />
-            <strong>{result.completed - failures}</strong>
-            <span>correct outcomes</span>
-          </div>
-          <div className={failures ? styles.failText : ""}>
-            <TriangleAlert size={15} />
-            <strong>{failures}</strong>
-            <span>violated branches</span>
-          </div>
-          <span className={styles.runStatus}>
-            {busy
-              ? "EXPLORING"
-              : result.status === "complete"
-                ? "EXPLORATION COMPLETE"
-                : "PARTIAL EXPLORATION"}
-          </span>
-        </div>
-      )}
-      <BranchMap
-        branches={result?.branches ?? []}
-        total={result?.total ?? branchCount}
-        selectedId={selectedId}
-        busy={busy}
-        onSelect={(branch) => setSelectedId(branch.id)}
-      />
-      {result && result.branches.length > 0 && (
-        <>
-          <div className={styles.branchActions}>
+          {result && result.branches.length > 0 && (
             <div
               className={styles.policyView}
               role="group"
@@ -644,6 +686,44 @@ export default function ExecutionLab({
                 Stronger repair
               </button>
             </div>
+          )}
+        </div>
+        <HowTo>
+          Each line leaves the reference checkout, branches by its generated
+          conditions and ends at the business invariants. Blue lines kept every
+          invariant; coral lines end at a violation. Select a line to inspect
+          it below.
+        </HowTo>
+        <BranchMap
+          branches={result?.branches ?? []}
+          total={result?.total ?? branchCount}
+          selectedId={selectedId}
+          busy={busy}
+          onSelect={(branch) => setSelectedId(branch.id)}
+        />
+      </section>
+      {result && result.branches.length > 0 && (
+        <>
+          <div className={styles.branchActions}>
+            <div className={styles.nextStep}>
+              <StepTag step={3}>Challenge the stronger repair</StepTag>
+              <p>
+                {busy
+                  ? "Executing the selected policy against every generated schedule."
+                  : view === "strengthened"
+                    ? failures
+                      ? `${failures} of ${result.completed} schedules still violate an invariant under the stronger repair.`
+                      : `Every one of the ${result.completed} schedules holds under the stronger repair.`
+                    : strongerDone
+                      ? "The stronger repair already faced these schedules. Switch to it above to compare."
+                      : failures
+                        ? `${failures} of ${result.completed} schedules broke the initial repair. Run the same seeds against the stronger repair.`
+                        : "No schedule broke the initial repair. Try another seed or more branches."}
+                {view === "candidate" &&
+                  configurationChanged &&
+                  " The seed or branch count changed, so run the exploration again first."}
+              </p>
+            </div>
             {view === "candidate" && (
               <button
                 className={styles.secondaryButton}
@@ -656,7 +736,7 @@ export default function ExecutionLab({
                 onClick={() => void run("strengthened")}
                 data-testid="verify-exploration"
               >
-                <ShieldCheck size={15} /> Challenge stronger repair
+                <ShieldCheck size={16} /> Challenge stronger repair
               </button>
             )}
             <button
@@ -667,58 +747,68 @@ export default function ExecutionLab({
               <ArrowDownToLine size={15} /> Save exploration
             </button>
           </div>
-          <label className={styles.branchPicker}>
-            Inspect execution
-            <select
-              aria-label="Select execution branch"
-              value={selectedId ?? ""}
-              onChange={(event) => setSelectedId(event.target.value)}
-            >
-              <option value="" disabled>
-                Select a completed branch
-              </option>
-              {result.branches.map((branch, index) => (
-                <option key={branch.id} value={branch.id}>
-                  #{index + 1} {branch.result.passed ? "PASS" : "FAIL"} ·{" "}
-                  {branch.suite.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown size={16} />
-          </label>
-          {selected && (
-            <div className={styles.selectedBranch}>
-              <div className={styles.selectedHeading}>
-                <span
-                  className={
-                    selected.result.passed ? styles.passText : styles.failText
-                  }
-                >
-                  {selected.result.passed ? (
-                    <Check size={18} />
-                  ) : (
-                    <TriangleAlert size={18} />
-                  )}
-                </span>
-                <div>
-                  <span className={styles.eyebrow}>
-                    {selected.branchPoint} / DEPTH {selected.depth}
-                  </span>
-                  <h3>{selected.suite.label}</h3>
-                  <p>{selected.suite.conditions.join(" · ")}</p>
-                </div>
-                <code>#{selected.suite.seed}</code>
+          <section className={styles.inspectCard}>
+            <div className={styles.cardHeading}>
+              <div>
+                <StepTag step={4}>Inspect an execution</StepTag>
+                <h2>Step through the moment it breaks.</h2>
               </div>
-              <ExecutionInspector
-                key={`${selected.id}-${view}`}
-                suite={selected.suite}
-                initialPolicy={view}
-                expectedSourceHash={selected.result.sourceHash}
-                expectedPolicyId={result.policyId}
-                runtimeVersion={result.runtimeVersion}
-              />
+              <label className={styles.branchPicker}>
+                Choose a branch
+                <select
+                  aria-label="Select execution branch"
+                  value={selectedId ?? ""}
+                  onChange={(event) => setSelectedId(event.target.value)}
+                >
+                  <option value="" disabled>
+                    Select a completed branch
+                  </option>
+                  {result.branches.map((branch, index) => (
+                    <option key={branch.id} value={branch.id}>
+                      #{index + 1} {branch.result.passed ? "PASS" : "FAIL"} ·{" "}
+                      {branch.suite.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={16} />
+              </label>
             </div>
-          )}
+            {selected ? (
+              <div className={styles.selectedBranch}>
+                <div className={styles.selectedHeading}>
+                  <span
+                    className={`${styles.verdictIcon} ${selected.result.passed ? styles.verdictPass : styles.verdictFail}`}
+                  >
+                    {selected.result.passed ? (
+                      <Check size={19} />
+                    ) : (
+                      <TriangleAlert size={19} />
+                    )}
+                  </span>
+                  <div>
+                    <span className={styles.eyebrow}>
+                      {selected.branchPoint} / DEPTH {selected.depth}
+                    </span>
+                    <h3>{selected.suite.label}</h3>
+                    <p>{selected.suite.conditions.join(" · ")}</p>
+                  </div>
+                  <code>#{selected.suite.seed}</code>
+                </div>
+                <ExecutionInspector
+                  key={`${selected.id}-${view}`}
+                  suite={selected.suite}
+                  initialPolicy={view}
+                  expectedSourceHash={selected.result.sourceHash}
+                  expectedPolicyId={result.policyId}
+                  runtimeVersion={result.runtimeVersion}
+                />
+              </div>
+            ) : (
+              <p className={styles.muted}>
+                Select a completed branch on the map or in the list.
+              </p>
+            )}
+          </section>
         </>
       )}
       {storageNotice && (
@@ -726,24 +816,6 @@ export default function ExecutionLab({
           {storageNotice}
         </p>
       )}
-      <div className={styles.labMethod}>
-        <span>
-          01 <b>Generate</b>
-          <small>Seeded arrivals and faults</small>
-        </span>
-        <span>
-          02 <b>Execute</b>
-          <small>Requests change real model state</small>
-        </span>
-        <span>
-          03 <b>Challenge</b>
-          <small>Business invariants judge outcomes</small>
-        </span>
-        <span>
-          04 <b>Retain</b>
-          <small>Replay the exact failure</small>
-        </span>
-      </div>
     </section>
   );
 }

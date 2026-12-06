@@ -37,14 +37,48 @@ import ParadoxExecutionViewer, {
   useParadoxExecution,
 } from "./paradox-execution";
 import ParadoxDomino from "./paradox-domino";
+import { Briefing, HowTo, StepTag } from "./ui";
 import styles from "./paradox-workspace.module.css";
 
 type View = "breaking" | "arena" | "domino" | "landscape";
 const views = [
-  { id: "breaking", label: "Alternate futures", icon: GitBranch },
-  { id: "arena", label: "Repair arena", icon: Swords },
-  { id: "domino", label: "Domino engine", icon: Network },
-  { id: "landscape", label: "Survival landscape", icon: Grid2X2 },
+  {
+    id: "breaking",
+    label: "Alternate futures",
+    caption: "Every controlled branch from the passing baseline",
+    icon: GitBranch,
+  },
+  {
+    id: "arena",
+    label: "Repair arena",
+    caption: "Did the selected repair overfit its examples?",
+    icon: Swords,
+  },
+  {
+    id: "domino",
+    label: "Domino engine",
+    caption: "Follow the damage across five services",
+    icon: Network,
+  },
+  {
+    id: "landscape",
+    label: "Survival landscape",
+    caption: "Where each repair stops surviving",
+    icon: Grid2X2,
+  },
+] as const;
+const pipeline = [
+  { id: "baseline", label: "Baseline", text: "Confirm the repair passes" },
+  {
+    id: "counterfactuals",
+    label: "Interventions",
+    text: "One change at a time",
+  },
+  { id: "repair-search", label: "Repair search", text: "Find a stronger policy" },
+  { id: "withheld", label: "Withheld checks", text: "Challenge unseen cases" },
+  { id: "metamorphic", label: "Metamorphic", text: "Transform the inputs" },
+  { id: "landscape", label: "Landscape", text: "Map where it survives" },
+  { id: "isolation", label: "Isolation", text: "Shrink the failure" },
 ] as const;
 const assessmentLabel = {
   "failure-created": "Failure introduced",
@@ -282,7 +316,7 @@ function Arena({
   const beforeLines = oldSource.split("\n"),
     afterLines = newSource.split("\n");
   return (
-    <div data-testid="paradox-arena">
+    <div className={styles.viewBody} data-testid="paradox-arena">
       <div className={styles.sectionHeading}>
         <div>
           <h2>A repair must survive what it wasn’t shown.</h2>
@@ -294,6 +328,11 @@ function Arena({
         </div>
         <span>INDEPENDENT BUSINESS CHECKS</span>
       </div>
+      <HowTo>
+        Public examples decided which repair was selected; withheld challenges
+        ran only afterwards. A repair that passes the first but fails the second
+        has been fitted to its examples, not to the business rules.
+      </HowTo>
       <div className={styles.tableScroll}>
         <table className={styles.table}>
           <thead>
@@ -508,7 +547,7 @@ function Landscape({
   const [policy, setPolicy] = useState<"initial" | "stronger">("initial");
   const { rows, columns, cells } = report.landscape;
   return (
-    <div data-testid="paradox-landscape">
+    <div className={styles.viewBody} data-testid="paradox-landscape">
       <div className={styles.sectionHeading}>
         <div>
           <h2>Where does the repair stop surviving?</h2>
@@ -536,6 +575,11 @@ function Landscape({
           </button>
         </div>
       </div>
+      <HowTo>
+        Rows change latency and columns change the second condition. Every cell
+        is an executed run of the selected repair; switch repairs to compare
+        where each one survives.
+      </HowTo>
       <div className={styles.axisLabel}>{report.landscape.columnLabel}</div>
       <div className={styles.heatmap}>
         <div
@@ -704,6 +748,9 @@ function Isolation({
   return (
     <section className={styles.integration} data-testid="paradox-isolation">
       <div>
+        <span className={styles.eyebrow}>
+          <ShieldCheck size={14} /> OPTIONAL · INDEPENDENT RECHECK
+        </span>
         <h3>Verify the passport in Vercel Sandbox.</h3>
         <p>
           {(readiness?.reason ?? message) ||
@@ -854,6 +901,24 @@ export default function ParadoxWorkspace({
       if (operation === exportEpoch.current) setExporting(false);
     }
   }
+  const stageIndex = session.progress
+    ? pipeline.findIndex((item) => item.id === session.progress!.stage)
+    : session.busy
+      ? 0
+      : -1;
+  const pipelineState = (index: number) =>
+    session.busy
+      ? index < stageIndex
+        ? "done"
+        : index === stageIndex
+          ? "current"
+          : "upcoming"
+      : report?.status === "complete"
+        ? pipeline[index].id === "isolation" && !report.witness
+          ? "skipped"
+          : "done"
+        : "upcoming";
+  const executedCount = session.progress?.completed ?? report?.completed ?? 0;
   return (
     <section
       className={styles.paradox}
@@ -861,101 +926,159 @@ export default function ParadoxWorkspace({
       aria-labelledby="paradox-title"
       data-testid="paradox-workspace"
     >
-      <div className={styles.heading}>
-        <div>
-          <span className={styles.eyebrow}>NIGHTSHIFT / PARADOX</span>
-          <h1 id="paradox-title">
-            Find the smallest change
-            <br />
-            <em>that breaks the fix.</em>
-          </h1>
-          <p>
-            Keep the repair constant. Change the circumstances. Follow the
-            failure into the records ordinary tests missed.
+      <Briefing
+        index="03"
+        eyebrow={`PARADOX · ${scenario === "payments" ? "Payments" : "Customer pricing"}`}
+        titleId="paradox-title"
+        title="Find the smallest change"
+        accent="that breaks the fix."
+        lead="Keep the repair constant. Change the circumstances. Follow the failure into the records ordinary tests missed."
+        steps={[
+          {
+            title: "Intervene",
+            text: "Latency, retries, concurrency and event delivery",
+            Icon: FlaskConical,
+          },
+          {
+            title: "Explain",
+            text: "Controlled comparisons identify tested causes",
+            Icon: GitBranch,
+          },
+          {
+            title: "Challenge",
+            text: "Withheld cases and metamorphic relationships",
+            Icon: Swords,
+          },
+          {
+            title: "Retain",
+            text: "A portable Repair Passport with executable evidence",
+            Icon: ArrowDownToLine,
+          },
+        ]}
+      />
+      <div className={styles.console}>
+        <div className={styles.consoleIntro}>
+          <StepTag step={1}>Run the investigation</StepTag>
+          <h2>Keep the repair. Change the circumstances.</h2>
+          <p className={styles.scope}>
+            The checkout and five downstream services are executable reference
+            models. Their events, financial records and history checks are real
+            model executions; no production merchant services are connected
+            here.
           </p>
+          <span className={styles.modelBadge}>
+            <i /> CONTROLLED ADVERSARIAL EXECUTION
+          </span>
         </div>
-        <span className={styles.modelBadge}>
-          <i /> CONTROLLED ADVERSARIAL EXECUTION
-        </span>
-      </div>
-      <form
-        className={styles.controls}
-        onSubmit={(event) => {
-          event.preventDefault();
-          void session.run();
-        }}
-      >
-        <label>
-          REPRODUCTION SEED
-          <input
-            aria-label="PARADOX seed"
-            inputMode="numeric"
-            value={session.seed}
-            onChange={(event) => session.setSeed(event.target.value)}
-            disabled={!session.ready || session.busy}
-            aria-invalid={!session.inputValid}
-          />
-        </label>
-        <button
-          type="submit"
-          className={styles.primary}
-          disabled={!session.ready || !session.inputValid || session.busy}
-          data-testid="run-paradox"
+        <form
+          className={styles.controls}
+          onSubmit={(event) => {
+            event.preventDefault();
+            void session.run();
+          }}
         >
-          {session.busy ? (
-            <LoaderCircle size={15} className={styles.spin} />
-          ) : (
-            <Play size={15} />
+          <label>
+            REPRODUCTION SEED
+            <input
+              aria-label="PARADOX seed"
+              inputMode="numeric"
+              value={session.seed}
+              onChange={(event) => session.setSeed(event.target.value)}
+              disabled={!session.ready || session.busy}
+              aria-invalid={!session.inputValid}
+            />
+            <small>The same seed replays the same conditions</small>
+          </label>
+          <div className={styles.controlActions}>
+            <button
+              type="submit"
+              className={styles.primary}
+              disabled={!session.ready || !session.inputValid || session.busy}
+              data-testid="run-paradox"
+            >
+              {session.busy ? (
+                <LoaderCircle size={16} className={styles.spin} />
+              ) : (
+                <Play size={16} />
+              )}
+              {session.busy
+                ? "Investigating conditions"
+                : "Find the breaking point"}
+            </button>
+            {session.busy && session.ready && (
+              <button
+                type="button"
+                className={styles.secondary}
+                onClick={session.cancel}
+              >
+                <Square size={12} /> Pause investigation
+              </button>
+            )}
+            {report && (
+              <button
+                type="button"
+                className={styles.secondary}
+                onClick={() => void passport()}
+                disabled={
+                  exporting || report.status !== "complete" || session.busy
+                }
+                data-testid="paradox-passport"
+              >
+                {exporting ? (
+                  <LoaderCircle size={15} className={styles.spin} />
+                ) : (
+                  <ArrowDownToLine size={15} />
+                )}{" "}
+                Download Repair Passport
+              </button>
+            )}
+          </div>
+          {!session.inputValid && (
+            <span className={styles.failText}>
+              Use a whole number from 0 to 4294967295.
+            </span>
           )}
-          {session.busy
-            ? "Investigating conditions"
-            : "Find the breaking point"}
-        </button>
-        {session.busy && session.ready && (
-          <button
-            type="button"
-            className={styles.secondary}
-            onClick={session.cancel}
-          >
-            <Square size={12} /> Pause investigation
-          </button>
-        )}
-        {report && (
-          <button
-            type="button"
-            className={styles.secondary}
-            onClick={() => void passport()}
-            disabled={exporting || report.status !== "complete" || session.busy}
-            data-testid="paradox-passport"
-          >
-            {exporting ? (
-              <LoaderCircle size={14} className={styles.spin} />
-            ) : (
-              <ArrowDownToLine size={14} />
-            )}{" "}
-            Download Repair Passport
-          </button>
-        )}
-        {!session.inputValid && (
-          <span className={styles.failText}>
-            Use a whole number from 0 to 4294967295.
-          </span>
-        )}
-      </form>
-      <p className={styles.scope}>
-        The checkout and five downstream services are executable reference
-        models. Their events, financial records and history checks are real
-        model executions; no production merchant services are connected here.
-      </p>
-      {session.progress && (
-        <div className={styles.progress} role="status">
-          <LoaderCircle size={15} className={styles.spin} />
-          <strong>{session.progress.stage.replaceAll("-", " ")}</strong>
-          <span>
-            {session.progress.message} · {session.progress.completed} executions
-          </span>
+        </form>
+        <div className={styles.pipeline}>
+          <div className={styles.pipelineHead}>
+            <span>ENGINE PIPELINE</span>
+            <small>
+              {session.busy
+                ? `${executedCount} executions checked`
+                : report
+                  ? `${report.completed} executions · ${report.status === "complete" ? "every stage finished" : "partial run"}`
+                  : "Seven stages run in order when you start"}
+            </small>
+          </div>
+          <ol>
+            {pipeline.map(({ id, label, text }, index) => (
+              <li key={id} data-state={pipelineState(index)}>
+                <span className={styles.pipeNode}>
+                  {pipelineState(index) === "done" ? (
+                    <Check size={14} strokeWidth={2.6} />
+                  ) : pipelineState(index) === "current" ? (
+                    <LoaderCircle size={14} className={styles.spin} />
+                  ) : (
+                    String(index + 1)
+                  )}
+                </span>
+                <strong>{label}</strong>
+                <small>{text}</small>
+              </li>
+            ))}
+          </ol>
+          {session.progress && (
+            <div className={styles.progress} role="status">
+              <LoaderCircle size={15} className={styles.spin} />
+              <strong>{session.progress.stage.replaceAll("-", " ")}</strong>
+              <span>
+                {session.progress.message} · {session.progress.completed}{" "}
+                executions
+              </span>
+            </div>
+          )}
         </div>
-      )}
+      </div>
       {session.error && (
         <p className={`${styles.notice} ${styles.error}`} role="alert">
           {session.error}
@@ -973,41 +1096,24 @@ export default function ParadoxWorkspace({
       )}
       {!report && !session.preview.length && (
         <div className={styles.empty}>
-          <GitBranch size={42} strokeWidth={1} />
-          <h2>A successful repair is the starting point.</h2>
-          <p>
-            PARADOX first confirms the baseline, then changes individual
-            conditions, isolates a counterexample, searches stronger policies
-            and challenges them with withheld executions.
-          </p>
+          <div className={styles.emptyIntro}>
+            <GitBranch size={30} strokeWidth={1.5} />
+            <h2>A successful repair is the starting point.</h2>
+            <p>
+              PARADOX first confirms the baseline, then changes individual
+              conditions, isolates a counterexample, searches stronger policies
+              and challenges them with withheld executions.
+            </p>
+          </div>
           <div className={styles.method}>
-            {[
-              [
-                "01",
-                "Intervene",
-                "Latency, retries, concurrency and event delivery",
-              ],
-              [
-                "02",
-                "Explain",
-                "Controlled comparisons identify tested causes",
-              ],
-              [
-                "03",
-                "Challenge",
-                "Withheld cases and metamorphic relationships",
-              ],
-              [
-                "04",
-                "Retain",
-                "A portable Repair Passport with executable evidence",
-              ],
-            ].map(([number, label, text]) => (
-              <div key={number}>
-                <code>{number}</code>
+            {views.map(({ id, label, caption, icon: Icon }) => (
+              <div key={id}>
+                <code>
+                  <Icon size={17} />
+                </code>
                 <span>
                   <strong>{label}</strong>
-                  <small>{text}</small>
+                  <small>{caption}</small>
                 </span>
               </div>
             ))}
@@ -1015,13 +1121,29 @@ export default function ParadoxWorkspace({
         </div>
       )}
       {!report && session.preview.length > 0 && (
-        <Futures preview={session.preview} onSelect={() => undefined} />
+        <div className={styles.livePreview}>
+          <div className={styles.sectionHeading}>
+            <div>
+              <h2>Executions arriving live</h2>
+              <p>
+                Each line is drawn only after its execution completes. Findings
+                appear when every stage has finished.
+              </p>
+            </div>
+            <span>LIVE EXECUTION FEED</span>
+          </div>
+          <Futures preview={session.preview} onSelect={() => undefined} />
+        </div>
       )}
       {report && (
         <>
-          <div className={styles.finding} data-testid="paradox-finding">
+          <div
+            className={`${styles.finding} ${report.breakingPoint ? styles.findingBreak : ""}`}
+            data-testid="paradox-finding"
+          >
             <div>
               <span className={styles.eyebrow}>
+                <i />
                 {report.status === "complete"
                   ? "CONTROLLED INVESTIGATION COMPLETE"
                   : "PARTIAL INVESTIGATION / UNEXECUTED CONDITIONS REMAIN"}
@@ -1068,18 +1190,27 @@ export default function ParadoxWorkspace({
               )}
             </div>
           </div>
+          <div className={styles.exploreHead}>
+            <StepTag step={2}>Explore the findings</StepTag>
+            <p>
+              Four views of the same executed evidence. Anything you select
+              opens in the inspector below.
+            </p>
+          </div>
           <div
             className={styles.tabs}
             role="tablist"
             aria-label="PARADOX investigation views"
           >
-            {views.map(({ id, label, icon: Icon }, index) => (
+            {views.map(({ id, label, caption, icon: Icon }, index) => (
               <button
                 key={id}
                 id={`paradox-view-${id}`}
                 role="tab"
                 aria-selected={view === id}
                 aria-controls={`paradox-panel-${id}`}
+                aria-label={label}
+                aria-describedby={`paradox-view-${id}-caption`}
                 tabIndex={view === id ? 0 : -1}
                 onClick={() => setView(id)}
                 onKeyDown={(event) => {
@@ -1104,8 +1235,13 @@ export default function ParadoxWorkspace({
                   document.getElementById(`paradox-view-${next.id}`)?.focus();
                 }}
               >
-                <Icon size={16} />
-                {label}
+                <span className={styles.tabIcon}>
+                  <Icon size={18} />
+                </span>
+                <span className={styles.tabText}>
+                  <strong>{label}</strong>
+                  <small id={`paradox-view-${id}-caption`}>{caption}</small>
+                </span>
               </button>
             ))}
           </div>
@@ -1132,6 +1268,11 @@ export default function ParadoxWorkspace({
                 <Fingerprint size={14} /> Inspect baseline
               </button>
             </div>
+            <HowTo>
+              Every branch starts from the passing baseline on the left and
+              changes only the conditions in its label. Coral endpoints broke a
+              business invariant; blue endpoints held.
+            </HowTo>
             <Futures
               report={report}
               selectedId={selected?.id}
@@ -1156,7 +1297,7 @@ export default function ParadoxWorkspace({
               </select>
             </div>
             {report.breakingPoint && (
-              <div className={styles.notice}>
+              <div className={`${styles.notice} ${styles.breakNotice}`}>
                 <strong>
                   Smallest tested change: {report.breakingPoint.label}
                 </strong>
@@ -1194,11 +1335,11 @@ export default function ParadoxWorkspace({
                           <td>{changesLabel(item.changes)}</td>
                           <td>
                             <span
-                              className={
+                              className={`${styles.pill} ${
                                 item.assessment === "target-prevented"
                                   ? styles.passText
                                   : styles.failText
-                              }
+                              }`}
                             >
                               {assessmentLabel[item.assessment]}
                             </span>
@@ -1308,16 +1449,19 @@ export default function ParadoxWorkspace({
             )}
           </div>
           {selected && (
-            <ParadoxExecutionViewer
-              report={report}
-              selected={selected}
-              policyId={policyId}
-              onPolicyChange={setPolicyId}
-              details={details}
-              loading={loading}
-              error={error}
-              onReplay={() => setRevision((value) => value + 1)}
-            />
+            <div className={styles.inspectBlock}>
+              <StepTag step={3}>Inspect the selected execution</StepTag>
+              <ParadoxExecutionViewer
+                report={report}
+                selected={selected}
+                policyId={policyId}
+                onPolicyChange={setPolicyId}
+                details={details}
+                loading={loading}
+                error={error}
+                onReplay={() => setRevision((value) => value + 1)}
+              />
+            </div>
           )}
           <Isolation
             key={report.configHash}

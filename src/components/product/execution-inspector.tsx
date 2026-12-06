@@ -28,6 +28,7 @@ import type {
   ReplayResult,
   WorkloadSuite,
 } from "@/lib/verification/types";
+import { HowTo } from "./ui";
 import styles from "./execution-lab.module.css";
 
 const policies = [
@@ -431,6 +432,15 @@ export default function ExecutionInspector({
           );
         })}
       </div>
+      {!loading && !error && events.length > 0 && (
+        <div className={styles.inspectorGuide}>
+          <HowTo label="How to use this">
+            Choose an implementation above, then step through its events. A
+            warning marks each event whose recorded state breaks a business
+            invariant; First violation jumps to the earliest one.
+          </HowTo>
+        </div>
+      )}
       {error && (
         <p className={styles.error} role="alert">
           <TriangleAlert size={17} />

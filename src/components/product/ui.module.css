@@ -1,0 +1,244 @@
+/* Shared product primitives: orientation headers, step tags and reading guides. */
+.briefing {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: end;
+  margin: 6px 0 34px;
+}
+.briefingCopy {
+  min-width: 0;
+}
+.modeIndex {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font:
+    600 13.5px/1.4 var(--ns-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ns-ink-2);
+}
+.modeIndex > b {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ns-accent-ink);
+  background: linear-gradient(180deg, var(--ns-accent-2) -40%, var(--ns-accent) 70%);
+  box-shadow: 0 6px 16px -8px rgba(66, 165, 255, 0.9);
+}
+.briefing h1 {
+  margin: 18px 0 16px;
+  font-size: clamp(40px, 3.9vw, 58px);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.038em;
+  color: var(--ns-ink);
+  text-wrap: balance;
+}
+.briefing h1 > em {
+  display: block;
+  font-style: normal;
+  color: var(--ns-accent);
+}
+.briefingCopy > p {
+  max-width: 620px;
+  font-size: 20px;
+  line-height: 1.65;
+  color: var(--ns-ink-2);
+}
+.briefingPlan {
+  min-width: 0;
+}
+.planLabel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  font:
+    600 12.5px/1.4 var(--ns-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ns-muted);
+}
+.planLabel::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--ns-line), transparent);
+}
+.briefingSteps {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--ns-line);
+  border-radius: var(--ns-radius-lg);
+  background: var(--ns-line-soft);
+  overflow: hidden;
+  box-shadow: var(--ns-shadow-sm);
+}
+.briefingSteps > li {
+  position: relative;
+  min-width: 0;
+  padding: 18px 20px 20px;
+  background: rgba(255, 255, 255, 0.94);
+  transition: background 0.3s var(--ns-ease);
+}
+.briefingSteps > li:hover {
+  background: #ffffff;
+}
+.stepNumber {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font:
+    700 12.5px/1 var(--ns-mono);
+  letter-spacing: 0.12em;
+  color: var(--ns-accent);
+}
+.stepNumber > svg {
+  color: var(--ns-ink-2);
+  opacity: 0.6;
+}
+.briefingSteps strong {
+  display: block;
+  margin: 12px 0 6px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ns-ink);
+}
+.briefingSteps small {
+  display: block;
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: var(--ns-muted);
+}
+
+.stepTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  padding: 4px 14px 4px 4px;
+  border: 1px solid var(--ns-accent-line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  font:
+    600 12.5px/1.2 var(--ns-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ns-ink-2);
+  white-space: nowrap;
+}
+.stepTag > b {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ns-accent-ink);
+  background: var(--ns-accent);
+}
+.stepTag:not(:has(b)) {
+  padding-left: 14px;
+}
+.tag-danger {
+  border-color: var(--ns-danger-line);
+}
+.tag-danger > b {
+  color: #ffffff;
+  background: var(--ns-danger);
+}
+.tag-quiet {
+  border-color: var(--ns-line);
+}
+.tag-quiet > b {
+  color: var(--ns-ink);
+  background: var(--ns-accent-tint);
+}
+
+.howTo {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 18px;
+  border: 1px solid rgba(66, 165, 255, 0.24);
+  border-radius: 16px;
+  background: linear-gradient(
+    100deg,
+    rgba(66, 165, 255, 0.09),
+    rgba(66, 165, 255, 0.025) 70%
+  );
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: var(--ns-ink-2);
+}
+.howToIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  margin-top: -1px;
+  border-radius: 10px;
+  color: var(--ns-accent-ink);
+  background: linear-gradient(180deg, var(--ns-accent-2) -40%, var(--ns-accent) 80%);
+}
+.howTo strong {
+  margin-right: 8px;
+  font-weight: 750;
+  color: var(--ns-ink);
+}
+
+@media (max-width: 1100px) {
+  .briefing {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    align-items: start;
+  }
+}
+@media (max-width: 760px) {
+  .briefing {
+    margin-bottom: 24px;
+  }
+  .briefing h1 {
+    font-size: 38px;
+    letter-spacing: -0.032em;
+  }
+  .briefingCopy > p {
+    font-size: 18px;
+  }
+  .briefingSteps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .briefingSteps > li {
+    padding: 14px 15px 16px;
+  }
+  .briefingSteps strong {
+    font-size: 16.5px;
+  }
+  .briefingSteps small {
+    font-size: 14.5px;
+  }
+  .stepTag {
+    max-width: 100%;
+    letter-spacing: 0.08em;
+    white-space: normal;
+  }
+  .howTo {
+    padding: 12px 14px;
+    font-size: 15.5px;
+  }
+}

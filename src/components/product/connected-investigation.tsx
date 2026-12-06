@@ -39,6 +39,7 @@ import type { CampaignResult, ReplayResult } from "@/lib/verification/types";
 import Dialog from "./dialog";
 import ExecutionInspector from "./execution-inspector";
 import { RecordedExploration } from "./execution-lab";
+import { Briefing } from "./ui";
 import styles from "./connected-investigation.module.css";
 
 const stepNames: Record<ConnectedStep, string> = {
@@ -56,6 +57,14 @@ const stepIcons = {
   reduce: Fingerprint,
   verify: ShieldCheck,
   complete: FileCheck2,
+};
+const stepDetails: Record<ConnectedStep, string> = {
+  reproduce: "The server replays the failing checkout",
+  research: "Olostep gathers cited documentation",
+  challenge: "32 conditions against the first repair",
+  reduce: "Isolate the failure witness",
+  verify: "The stronger repair must pass all of it",
+  complete: "Save the receipt and regression test",
 };
 const stageNames = {
   queued: "Workflow queued",
@@ -562,15 +571,28 @@ export default function ConnectedInvestigationPanel({
       data-testid="connected-investigation"
       aria-label="Connected investigation"
     >
+      <Briefing
+        index="04"
+        eyebrow="N8N WORKFLOW + OLOSTEP EVIDENCE"
+        title="Investigate with"
+        accent="live sources."
+        lead="An n8n workflow runs the reference checkout on the server, Olostep retrieves cited documentation, and the same independent business checks decide whether the repair works."
+        stepsLabel="What the workflow does"
+        steps={CONNECTED_STEPS.map((step) => ({
+          title: stepNames[step],
+          text: stepDetails[step],
+          Icon: stepIcons[step],
+        }))}
+      />
       <div className={styles.summary}>
         <span className={styles.workflowIcon}>
           <GitBranch size={24} />
         </span>
         <div className={styles.summaryCopy}>
           <span className={styles.eyebrow}>
-            N8N WORKFLOW + OLOSTEP EVIDENCE
+            {run ? "RECORDED WORKFLOW RUN" : "LAUNCH THE WORKFLOW"}
           </span>
-          <h2>{run ? label : "Investigate with live sources."}</h2>
+          <h2>{run ? label : "Start a connected investigation."}</h2>
           <p>
             Evidence from live sources. Repairs verified in the reference
             checkout.
@@ -603,10 +625,8 @@ export default function ConnectedInvestigationPanel({
                 data-stage={run.stage}
                 data-status={run.status}
               >
-                {active && !pollError ? (
-                  <LoaderCircle size={15} className={styles.spin} />
-                ) : verified ? (
-                  <Check size={15} />
+                {verified ? (
+                  <ShieldCheck size={15} />
                 ) : run.status === "failed" || incomplete ? (
                   <TriangleAlert size={15} />
                 ) : (
@@ -629,23 +649,30 @@ export default function ConnectedInvestigationPanel({
             </>
           )}
         </div>
+        {!run && (
+          <div className={styles.startNote}>
+            <span>
+              {scenarioNames[scenario]} · Workload #{seed}
+            </span>
+            {checking ? (
+              <span className={styles.availability}>
+                <LoaderCircle size={14} className={styles.spin} />
+                Checking availability…
+              </span>
+            ) : !readiness?.ready ? (
+              <button onClick={connected.reconnect}>
+                <TriangleAlert size={14} />
+                Workflow currently unavailable. Check again.
+              </button>
+            ) : (
+              <span className={styles.availability} data-ready="true">
+                <i />
+                Runs the investigation and keeps its evidence.
+              </span>
+            )}
+          </div>
+        )}
       </div>
-      {!run && (
-        <div className={styles.startNote}>
-          <span>
-            {scenarioNames[scenario]} · Workload #{seed}
-          </span>
-          {checking ? (
-            <span>Checking availability…</span>
-          ) : !readiness?.ready ? (
-            <button onClick={connected.reconnect}>
-              Workflow currently unavailable. Check again.
-            </button>
-          ) : (
-            <span>Runs the investigation and keeps its evidence.</span>
-          )}
-        </div>
-      )}
       {error && (
         <div className={styles.error} role="alert">
           {error}
@@ -680,7 +707,7 @@ export default function ConnectedInvestigationPanel({
             )}
           </div>
           <ol className={styles.steps} aria-label="Connected workflow progress">
-            {CONNECTED_STEPS.map((step) => {
+            {CONNECTED_STEPS.map((step, index) => {
               const done = run.events.some(
                 (event) => event.stage === step && event.status === "completed",
               );
@@ -700,6 +727,7 @@ export default function ConnectedInvestigationPanel({
                       <Icon size={16} />
                     )}
                   </span>
+                  <small>{String(index + 1).padStart(2, "0")}</small>
                   <strong>{stepNames[step]}</strong>
                 </li>
               );
@@ -761,7 +789,7 @@ export default function ConnectedInvestigationPanel({
                 </ol>
               ) : (
                 <p className={styles.waiting}>
-                  Waiting for the workflow's first recorded observation.
+                  Waiting for the workflow&apos;s first recorded observation.
                 </p>
               )}
               {active && (
@@ -792,7 +820,9 @@ export default function ConnectedInvestigationPanel({
             data-verified={verified ? "true" : "false"}
           >
             <div className={styles.proofTitle}>
-              <ShieldCheck size={22} />
+              <span className={styles.proofIcon}>
+                <ShieldCheck size={22} />
+              </span>
               <div>
                 <strong>
                   {verified

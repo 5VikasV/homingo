@@ -140,14 +140,33 @@ export default function StressMap({
       </div>
       <aside className={styles.campaignSummary}>
         <span className={styles.eyebrow}>CHALLENGE COVERAGE</span>
-        <div className={styles.coverageNumber}>
-          {completed}
-          <span>/ 32</span>
+        <div className={styles.coverageRing}>
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="52" className={styles.ringTrack} />
+            <circle
+              cx="60"
+              cy="60"
+              r="52"
+              pathLength={32}
+              strokeDasharray={`${passed} 32`}
+              className={styles.ringPass}
+            />
+            <circle
+              cx="60"
+              cy="60"
+              r="52"
+              pathLength={32}
+              strokeDasharray={`${failed} 32`}
+              strokeDashoffset={-passed}
+              className={styles.ringFail}
+            />
+          </svg>
+          <div className={styles.coverageNumber}>
+            {completed}
+            <span>/ 32</span>
+          </div>
         </div>
-        <p>conditions checked</p>
-        <div className={styles.coverageTrack}>
-          <span style={{ width: `${(completed / 32) * 100}%` }} />
-        </div>
+        <p className={styles.coverageCaption}>conditions checked</p>
         <div className={styles.coverageCounts}>
           <span>
             <i className={styles.legendPass} />

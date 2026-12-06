@@ -1,19 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import {
   Activity,
   ArrowDownToLine,
-  Blocks,
+  ArrowUpRight,
   Check,
   CheckCheck,
-  ChevronDown,
   ChevronRight,
   CircleHelp,
-  Clock3,
   Code2,
+  Cpu,
   CreditCard,
   Database,
   FileCheck2,
@@ -25,6 +24,7 @@ import {
   History,
   Layers,
   LoaderCircle,
+  Lock,
   Play,
   RotateCcw,
   ScanLine,
@@ -32,7 +32,6 @@ import {
   ShieldCheck,
   Shuffle,
   Square,
-  Terminal,
   TriangleAlert,
   X,
 } from "lucide-react";
@@ -57,6 +56,8 @@ import ConnectedInvestigationPanel from "./connected-investigation";
 import ExecutionLab from "./execution-lab";
 import ExecutionInspector from "./execution-inspector";
 import ParadoxWorkspace from "./paradox-workspace";
+import { HowTo, StepTag } from "./ui";
+import ui from "./ui.module.css";
 import styles from "./workspace.module.css";
 
 const phaseLabels: Record<SessionPhase, string> = {
@@ -101,6 +102,102 @@ const story = {
       "Every returned price must match the customer's authoritative catalog.",
   },
 };
+const modes = [
+  {
+    id: "checkout",
+    label: "Checkout workspace",
+    caption: "Guided repair: five steps from failure to verified fix.",
+    badge: "Start here",
+    Icon: FlaskConical,
+  },
+  {
+    id: "simulation",
+    label: "Execution lab",
+    caption: "Generate seeded fault schedules and replay any execution.",
+    badge: undefined,
+    Icon: GitBranch,
+  },
+  {
+    id: "paradox",
+    label: "PARADOX",
+    caption: "Find the smallest change that breaks a passing fix.",
+    badge: undefined,
+    Icon: ScanLine,
+  },
+  {
+    id: "connected",
+    label: "Connected investigation",
+    caption: "n8n runs the workflow while Olostep cites live sources.",
+    badge: "n8n + Olostep",
+    Icon: Globe2,
+  },
+] as const;
+const journey = [
+  { title: "Reproduce", caption: "Watch the failure happen", Icon: Activity },
+  { title: "Repair", caption: "Find a fix that passes", Icon: GitBranch },
+  { title: "Challenge", caption: "Attack it with 32 conditions", Icon: ScanLine },
+  {
+    title: "Strengthen",
+    caption: "Fix what the challenge found",
+    Icon: Fingerprint,
+  },
+  { title: "Verify", caption: "Prove it and keep the test", Icon: ShieldCheck },
+];
+function clickHints(
+  phase: SessionPhase,
+  scenario: ScenarioId,
+  hasWitness: boolean,
+  hasCandidate: boolean,
+): ReactNode[] {
+  switch (phase) {
+    case "ready":
+      return [
+        scenario === "payments"
+          ? "Turns on the fault: the gateway takes a payment, then its reply is lost."
+          : "Turns on the fault: the shared cache stops keeping customers apart.",
+        "Replays the same customer requests and checks every business outcome.",
+      ];
+    case "incident":
+      return [
+        "Tries declared repair strategies against the identical requests, one by one.",
+        "The first strategy whose customer outcomes are all correct becomes the candidate.",
+      ];
+    case "candidate":
+      return [
+        "Runs 32 generated workloads: 4 condition families × 8 seeded variations.",
+        "The first failure found is shrunk to a small set of requests that still breaks the repair.",
+      ];
+    case "counterexample":
+      return [
+        "The stronger repair must pass the retained failure with the fault still on.",
+        "Then it faces all 32 challenge conditions again.",
+      ];
+    case "verified":
+      return [
+        "Downloads a standalone Node.js test that replays this exact failure.",
+        <>
+          Run it with <code>node --test</code>. The next repair has to pass it
+          too.
+        </>,
+      ];
+    case "cancelled":
+      return [
+        hasWitness
+          ? "Runs the stronger-repair verification again from the start."
+          : hasCandidate
+            ? "Runs the 32-condition challenge again from the start."
+            : "Searches for a repair again from the start.",
+        "Unchecked conditions are never counted as passing.",
+      ];
+    case "error":
+      return [
+        "Creates a fresh incident with the same workload and fault.",
+        "Nothing from the interrupted run is claimed as verified.",
+      ];
+    default:
+      return [];
+  }
+}
 const currency = (amount: number, code = "INR") =>
   new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -200,22 +297,6 @@ export default function ProductWorkspace({
   const completed = campaign?.completed ?? 0;
   const passedChecks =
     result?.checks.filter((check) => check.passed).length ?? 0;
-  const phaseIndex =
-    phase === "ready" || phase === "incident"
-      ? 0
-      : phase === "candidate"
-        ? 1
-        : ["challenging", "reducing", "counterexample"].includes(phase)
-          ? 2
-          : phase === "strengthening"
-            ? 3
-            : phase === "verified"
-              ? 4
-              : session?.witnesses.length
-                ? 2
-                : session?.candidate
-                  ? 1
-                  : 0;
   const visibleEvidence = (
     witness?.before.evidence ??
     result?.evidence ??
@@ -439,135 +520,123 @@ export default function ProductWorkspace({
                           : "Running the actual workload, inspecting its outcomes, and retaining the evidence.",
                   };
 
+  const complete = phase === "verified";
+  const activeStep = complete
+    ? 4
+    : phase === "ready"
+      ? 0
+      : phase === "incident"
+        ? 1
+        : ["candidate", "challenging", "reducing"].includes(phase)
+          ? 2
+          : phase === "counterexample"
+            ? 3
+            : phase === "strengthening"
+              ? 4
+              : session?.witnesses.length
+                ? 3
+                : session?.candidate
+                  ? 2
+                  : session?.incident
+                    ? 1
+                    : 0;
+  const journeyProgress = complete ? 100 : (activeStep / 4) * 100;
+  const liveCampaign =
+    phase === "strengthening"
+      ? session?.strengthenedCampaign
+      : phase === "challenging"
+        ? session?.candidateCampaign
+        : undefined;
+  const liveCount = liveCampaign?.completed ?? 0;
+  const liveTotal = liveCampaign?.total ?? 32;
+  const hints = clickHints(
+    phase,
+    scenario,
+    Boolean(session?.witnesses.length),
+    Boolean(session?.candidate),
+  );
+  const latestEvent = session?.events.at(-1);
+  const recentEvents = session?.events.slice(-6) ?? [];
+  const modeLabel =
+    modes.find((mode) => mode.id === workspaceView)?.label ?? "Workspace";
+
   return (
     <div className={styles.workspace}>
-      <header className={styles.header}>
-        <Link href="/" aria-label="Nightshift home">
-          <Brand />
-        </Link>
-        <nav aria-label="Product navigation">
-          <Link href="/#how-it-works">How it works</Link>
-          <span className={styles.currentNav}>Workspace</span>
-        </nav>
-        <div className={styles.headerActions}>
-          {workspaceView === "checkout" ? (
-            <>
-              <button
-                className={styles.headerHistory}
-                onClick={() => setPanel("history")}
-                aria-label="Incident history"
-              >
-                <History size={18} />
-                <span>History</span>
-              </button>
-              <button
-                className="ns-btn ns-btn-secondary"
-                data-testid="incident-report"
-                onClick={() => setPanel("report")}
-                disabled={!session}
-              >
-                <FileText size={17} />
-                <span>Incident report</span>
-              </button>
-            </>
-          ) : workspaceView === "connected" ? (
-            <span className={styles.connectedHeaderLabel}>
-              <Globe2 size={17} />
-              n8n + Olostep
-            </span>
-          ) : (
-            <span className={styles.connectedHeaderLabel}>
-              <GitBranch size={17} />{" "}
-              {workspaceView === "paradox" ? "PARADOX" : "Execution lab"}
-            </span>
-          )}
+      <header className={styles.topbar}>
+        <div className={styles.topbarInner}>
+          <Link
+            href="/"
+            aria-label="Nightshift home"
+            className={styles.brandLink}
+          >
+            <Brand />
+          </Link>
+          <nav aria-label="Product navigation" className={styles.topNav}>
+            <Link href="/#how-it-works">How it works</Link>
+            <span className={styles.currentNav}>Workspace</span>
+          </nav>
+          <div className={styles.headerActions}>
+            <button
+              className={styles.headerLink}
+              onClick={() => setPanel("method")}
+              aria-label="How this system runs"
+            >
+              <CircleHelp size={18} />
+              <span>How this system runs</span>
+            </button>
+            {workspaceView === "checkout" ? (
+              <>
+                <button
+                  className={styles.headerLink}
+                  onClick={() => setPanel("history")}
+                  aria-label="Incident history"
+                >
+                  <History size={18} />
+                  <span>History</span>
+                </button>
+                <button
+                  className={styles.reportButton}
+                  data-testid="incident-report"
+                  onClick={() => setPanel("report")}
+                  disabled={!session}
+                  aria-label="Incident report"
+                >
+                  <FileText size={17} />
+                  <span>Incident report</span>
+                </button>
+              </>
+            ) : (
+              <span className={styles.modeBadge}>
+                {workspaceView === "connected" ? (
+                  <>
+                    <Globe2 size={16} />
+                    n8n + Olostep
+                  </>
+                ) : (
+                  <>
+                    <Cpu size={16} />
+                    Runs in your browser
+                  </>
+                )}
+              </span>
+            )}
+          </div>
         </div>
       </header>
       <main className={styles.main}>
-        <div className={styles.topline}>
-          <div className={styles.breadcrumb}>
-            <Link href="/">NIGHTSHIFT</Link>
-            <ChevronRight size={13} />
-            <span>Incident workspace</span>
-          </div>
-          <button
-            className={styles.methodButton}
-            onClick={() => setPanel("method")}
-          >
-            <CircleHelp size={15} />
-            How this system runs
-          </button>
+        <div className={styles.crumbs}>
+          <Link href="/">NIGHTSHIFT</Link>
+          <ChevronRight size={13} aria-hidden="true" />
+          <span>Workspace</span>
+          <ChevronRight size={13} aria-hidden="true" />
+          <strong>{modeLabel}</strong>
         </div>
-        <section
-          className={styles.intro}
-          hidden={workspaceView === "simulation" || workspaceView === "paradox"}
-        >
-          <div>
-            <span className={styles.eyebrow}>
-              <span className={styles.blueLine} />
-              RECOVERY HAS TO EARN YOUR TRUST
-            </span>
-            <h1>
-              {workspaceView === "simulation" ? (
-                <>
-                  Every path has
-                  <br className={styles.mobileBreak} /> consequences
-                  <span>.</span>
-                </>
-              ) : (
-                <>
-                  A green light is
-                  <br className={styles.mobileBreak} /> not enough<span>.</span>
-                </>
-              )}
-            </h1>
-            <p>
-              {workspaceView === "simulation"
-                ? "Explore reproducible failures. Inspect the exact moment a business invariant breaks."
-                : "Follow the customer outcome. Find the failure inside the fix."}
-            </p>
-          </div>
-          <div className={styles.sessionMeta}>
-            <span className={styles.sessionDot} />
-            <div>
-              <span>REFERENCE SYSTEM</span>
-              <strong>
-                {scenario === "payments"
-                  ? "Commerce / checkout"
-                  : "Commerce / pricing"}
-              </strong>
-            </div>
-          </div>
-        </section>
         <div
-          className={styles.workspaceModes}
+          className={styles.modeDeck}
           role="tablist"
           aria-label="Investigation workspace"
         >
-          {(
-            [
-              {
-                id: "checkout",
-                label: "Checkout workspace",
-                Icon: FlaskConical,
-              },
-              {
-                id: "simulation",
-                label: "Execution lab",
-                Icon: GitBranch,
-              },
-              {
-                id: "paradox",
-                label: "PARADOX",
-                Icon: ScanLine,
-              },
-              {
-                id: "connected",
-                label: "Connected investigation",
-                Icon: Globe2,
-              },
-            ] as const
-          ).map(({ id, label, Icon }) => (
+          {modes.map(({ id, label, caption, badge, Icon }, index) => (
             <button
               key={id}
               id={`workspace-view-${id}`}
@@ -575,7 +644,10 @@ export default function ProductWorkspace({
               role="tab"
               aria-selected={workspaceView === id}
               aria-controls={`workspace-panel-${id}`}
+              aria-label={label}
+              aria-describedby={`workspace-view-${id}-caption`}
               tabIndex={workspaceView === id ? 0 : -1}
+              className={styles.modeCard}
               onClick={() => changeWorkspaceView(id)}
               onKeyDown={(event) => {
                 if (
@@ -608,13 +680,38 @@ export default function ProductWorkspace({
                 document.getElementById(`workspace-view-${next}`)?.focus();
               }}
             >
-              <Icon size={18} />
-              <span>{label}</span>
-              {id === "connected" && <small>n8n + Olostep</small>}
+              <span className={styles.modeIcon}>
+                <Icon size={20} />
+              </span>
+              <span className={styles.modeText}>
+                <span className={styles.modeMeta}>
+                  <small>MODE {String(index + 1).padStart(2, "0")}</small>
+                  {badge && <em>{badge}</em>}
+                </span>
+                <strong>{label}</strong>
+                <span
+                  id={`workspace-view-${id}-caption`}
+                  className={styles.modeCaption}
+                >
+                  {caption}
+                </span>
+              </span>
             </button>
           ))}
         </div>
-        <div className={styles.toolbar}>
+        <div className={styles.incidentBar}>
+          <div className={styles.incidentIntro}>
+            <span className={styles.eyebrow}>
+              <span className={styles.liveDot} />
+              INCIDENT UNDER INVESTIGATION
+            </span>
+            <small>
+              Shared by every mode ·{" "}
+              {scenario === "payments"
+                ? "Commerce / checkout"
+                : "Commerce / pricing"}
+            </small>
+          </div>
           <div
             className={styles.scenarioSwitch}
             role="group"
@@ -629,8 +726,13 @@ export default function ProductWorkspace({
               }
               disabled={busy}
             >
-              <CreditCard size={17} />
-              Payment retries
+              <span className={styles.scenarioIcon}>
+                <CreditCard size={18} />
+              </span>
+              <span className={styles.scenarioText}>
+                <strong>Payment retries</strong>
+                <small>A lost reply charges one order twice</small>
+              </span>
             </button>
             <button
               data-testid="scenario-cache"
@@ -641,8 +743,13 @@ export default function ProductWorkspace({
               }
               disabled={busy}
             >
-              <Layers size={17} />
-              Customer pricing
+              <span className={styles.scenarioIcon}>
+                <Layers size={18} />
+              </span>
+              <span className={styles.scenarioText}>
+                <strong>Customer pricing</strong>
+                <small>A cache serves another customer’s price</small>
+              </span>
             </button>
           </div>
           <div
@@ -651,9 +758,11 @@ export default function ProductWorkspace({
               workspaceView === "simulation" || workspaceView === "paradox"
             }
           >
-            <span>
-              WORKLOAD <b>#{session?.seed ?? 1842}</b>
-            </span>
+            <div>
+              <span>WORKLOAD</span>
+              <b>#{session?.seed ?? 1842}</b>
+              <small>Same number, same requests</small>
+            </div>
             <button
               className={styles.iconButton}
               title="Start with a fresh workload"
@@ -667,7 +776,7 @@ export default function ProductWorkspace({
                 )
               }
             >
-              <Shuffle size={16} />
+              <Shuffle size={17} />
             </button>
           </div>
         </div>
@@ -717,67 +826,140 @@ export default function ProductWorkspace({
           aria-labelledby="workspace-view-checkout"
           hidden={workspaceView !== "checkout"}
         >
-          <div className={styles.stageRail} aria-label="Recovery progress">
-            {[
-              { title: "Reproduce", Icon: Activity },
-              { title: "Repair", Icon: GitBranch },
-              { title: "Challenge", Icon: ScanLine },
-              { title: "Strengthen", Icon: Fingerprint },
-              { title: "Verify", Icon: ShieldCheck },
-            ].map(({ title, Icon }, index) => (
-              <div
-                key={title}
-                className={`${styles.stage} ${index === phaseIndex ? styles.stageActive : ""} ${index < phaseIndex ? styles.stageDone : ""}`}
-              >
-                <span>
-                  {index < phaseIndex ? (
-                    <Check size={15} />
-                  ) : (
-                    <Icon size={16} />
-                  )}
+          <section className={styles.journey} aria-label="Recovery progress">
+            <div className={styles.journeyHead}>
+              <div className={styles.journeyCopy}>
+                <span className={ui.modeIndex}>
+                  <b>01</b>
+                  GUIDED REPAIR · {content.name.toUpperCase()}
                 </span>
-                <strong>{title}</strong>
-                {index < 4 && <i />}
+                <h1>
+                  A green light <em>is not enough.</em>
+                </h1>
+                <p>
+                  Take a real customer failure from incident to verified repair
+                  in five steps. Every step executes the reference checkout in
+                  your browser, and business checks, not status codes, decide
+                  what passes.
+                </p>
               </div>
-            ))}
-          </div>
-
-          <div className={styles.outcomeGrid}>
-            <section className={styles.outcomePanel}>
-              <div className={styles.panelTop}>
-                <span className={styles.eyebrow}>THE CUSTOMER OUTCOME</span>
+              <div className={styles.journeyStatus}>
                 <span
                   data-testid="workspace-phase"
-                  className={`${styles.phasePill} ${verified ? styles.phaseSuccess : phase === "incident" || phase === "counterexample" ? styles.phaseDanger : ""}`}
+                  className={`${styles.phasePill} ${verified ? styles.phaseSuccess : phase === "incident" || phase === "counterexample" || phase === "error" ? styles.phaseDanger : busy ? styles.phaseBusy : ""}`}
                 >
                   <span />
                   {phaseLabels[phase]}
                 </span>
+                <strong>
+                  {complete ? "All five steps complete" : `Step ${activeStep + 1} of 5`}
+                </strong>
+                <span className={styles.segments} aria-hidden="true">
+                  {journey.map(({ title }, index) => (
+                    <i
+                      key={title}
+                      data-state={
+                        complete || index < activeStep
+                          ? "done"
+                          : index === activeStep
+                            ? "current"
+                            : "upcoming"
+                      }
+                    />
+                  ))}
+                </span>
+                <small>
+                  {journey[activeStep].title} · {journey[activeStep].caption}
+                </small>
+                <span className={styles.srOnly} aria-live="polite">
+                  {phaseLabels[phase]}
+                </span>
               </div>
-              <h2>
-                {phase === "ready"
-                  ? content.invariant
-                  : verified
-                    ? "Correct outcomes. Challenged repair."
-                    : phase === "candidate" || phase === "challenging"
-                      ? "The first checks passed. What did they miss?"
-                      : phase === "counterexample" || phase === "reducing"
-                        ? "The edge case changed everything."
-                        : scenario === "payments"
-                          ? "The order succeeded. The charge happened twice."
-                          : "The response arrived. The price was someone else's."}
-              </h2>
-              <div className={styles.transactionScene}>
-                <div className={styles.transactionRequest}>
-                  <span className={styles.sceneIcon}>
+            </div>
+            <div className={styles.stepper}>
+              <span className={styles.stepTrack} aria-hidden="true">
+                <motion.span
+                  className={busy ? styles.stepBeamBusy : ""}
+                  initial={false}
+                  animate={{ width: `${journeyProgress}%` }}
+                  transition={{
+                    duration: reducedMotion ? 0 : 0.8,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                />
+              </span>
+              <ol>
+                {journey.map(({ title, caption, Icon }, index) => {
+                  const done = complete || index < activeStep;
+                  const current = !complete && index === activeStep;
+                  return (
+                    <li
+                      key={title}
+                      data-state={
+                        done ? "done" : current ? "current" : "upcoming"
+                      }
+                      aria-current={current ? "step" : undefined}
+                    >
+                      <span className={styles.stepNode}>
+                        {done ? (
+                          <Check size={18} strokeWidth={2.5} />
+                        ) : current && busy ? (
+                          <LoaderCircle size={18} className={styles.spin} />
+                        ) : (
+                          <Icon size={18} />
+                        )}
+                      </span>
+                      <span className={styles.stepText}>
+                        <small>{String(index + 1).padStart(2, "0")}</small>
+                        <strong>{title}</strong>
+                        <span>{caption}</span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          </section>
+
+          <div className={styles.deck}>
+            <div className={styles.deckMain}>
+              <section className={styles.situation}>
+                <div className={styles.cardHead}>
+                  <span className={styles.eyebrow}>THE CUSTOMER OUTCOME</span>
+                  <span className={styles.scenarioChip}>
                     {scenario === "payments" ? (
-                      <CreditCard size={23} />
+                      <CreditCard size={15} />
                     ) : (
-                      <Layers size={23} />
+                      <Layers size={15} />
                     )}
+                    {content.name}
                   </span>
-                  <div>
-                    <span className={styles.eyebrow}>{content.request}</span>
+                </div>
+                <h2>
+                  {phase === "ready"
+                    ? content.invariant
+                    : verified
+                      ? "Correct outcomes. Challenged repair."
+                      : phase === "candidate" || phase === "challenging"
+                        ? "The first checks passed. What did they miss?"
+                        : phase === "counterexample" || phase === "reducing"
+                          ? "The edge case changed everything."
+                          : scenario === "payments"
+                            ? "The order succeeded. The charge happened twice."
+                            : "The response arrived. The price was someone else's."}
+                </h2>
+                <div className={styles.scene}>
+                  <div className={styles.sceneRequest}>
+                    <div className={styles.sceneLabel}>
+                      <span className={styles.sceneIcon}>
+                        {scenario === "payments" ? (
+                          <CreditCard size={20} />
+                        ) : (
+                          <Layers size={20} />
+                        )}
+                      </span>
+                      <span className={styles.eyebrow}>{content.request}</span>
+                    </div>
                     <strong>
                       {transaction
                         ? currency(
@@ -790,205 +972,349 @@ export default function ProductWorkspace({
                       {transaction?.id.split("/")[0] ??
                         "Preparing a clean workload"}
                     </small>
+                    <span className={styles.httpPill}>
+                      HTTP{" "}
+                      {result && result.successRate === 100
+                        ? "200"
+                        : result
+                          ? `${Math.round(result.successRate)}%`
+                          : "—"}
+                    </span>
                   </div>
-                  <span className={styles.httpPill}>
-                    HTTP{" "}
-                    {result && result.successRate === 100
-                      ? "200"
-                      : result
-                        ? `${Math.round(result.successRate)}%`
-                        : "—"}
-                  </span>
-                </div>
-                <div className={styles.requestPath}>
-                  <span />
-                  <motion.i
-                    animate={
-                      !reducedMotion && busy
-                        ? { x: [-30, 120], opacity: [0, 1, 0] }
-                        : { x: 0, opacity: 1 }
-                    }
-                    transition={{ duration: 1.3, repeat: busy ? Infinity : 0 }}
-                  />
-                  <span className={styles.pathLabel}>
-                    {scenario === "payments"
-                      ? "payment records"
-                      : "catalog response"}
-                  </span>
-                  <span />
-                </div>
-                <div
-                  className={`${styles.ledgerOutcome} ${result && !result.passed ? styles.ledgerIncorrect : styles.ledgerCorrect}`}
-                >
-                  <div className={styles.ledgerHeading}>
-                    <span className={styles.eyebrow}>{content.system}</span>
-                    {result?.passed ? (
-                      <CheckCheck size={20} />
-                    ) : result ? (
-                      <TriangleAlert size={20} />
-                    ) : (
-                      <Database size={20} />
-                    )}
+                  <div
+                    className={`${styles.scenePath} ${busy ? styles.scenePathBusy : ""}`}
+                    aria-hidden="true"
+                  >
+                    <span className={styles.pathLine} />
+                    <motion.i
+                      animate={
+                        !reducedMotion && busy
+                          ? { left: ["4%", "96%"], opacity: [0, 1, 0] }
+                          : { left: "50%", opacity: 1 }
+                      }
+                      transition={{
+                        duration: 1.3,
+                        repeat: busy ? Infinity : 0,
+                      }}
+                    />
+                    <span className={styles.pathLabel}>
+                      {scenario === "payments"
+                        ? "payment records"
+                        : "catalog response"}
+                    </span>
                   </div>
-                  <div className={styles.ledgerMain}>
-                    {scenario === "payments" ? (
-                      <>
-                        <strong>{transaction?.charges ?? "—"}</strong>
-                        <span>
-                          charge{transaction?.charges === 1 ? "" : "s"}
-                          <small>for this order</small>
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <strong className={styles.priceValue}>
-                          {transaction
-                            ? currency(transaction.amount, transaction.currency)
-                            : "—"}
-                        </strong>
-                        <span>
-                          returned price
-                          <small>
-                            expected{" "}
+                  <div
+                    className={`${styles.sceneLedger} ${result && !result.passed ? styles.ledgerIncorrect : styles.ledgerCorrect}`}
+                  >
+                    <div className={styles.sceneLabel}>
+                      <span className={styles.sceneIcon}>
+                        {result?.passed ? (
+                          <CheckCheck size={20} />
+                        ) : result ? (
+                          <TriangleAlert size={20} />
+                        ) : (
+                          <Database size={20} />
+                        )}
+                      </span>
+                      <span className={styles.eyebrow}>{content.system}</span>
+                    </div>
+                    <div className={styles.ledgerMain}>
+                      {scenario === "payments" ? (
+                        <>
+                          <strong>{transaction?.charges ?? "—"}</strong>
+                          <span>
+                            charge{transaction?.charges === 1 ? "" : "s"}
+                            <small>for this order</small>
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <strong className={styles.priceValue}>
                             {transaction
                               ? currency(
-                                  transaction.expectedAmount,
+                                  transaction.amount,
                                   transaction.currency,
                                 )
                               : "—"}
-                          </small>
-                        </span>
-                      </>
-                    )}
+                          </strong>
+                          <span>
+                            returned price
+                            <small>
+                              expected{" "}
+                              {transaction
+                                ? currency(
+                                    transaction.expectedAmount,
+                                    transaction.currency,
+                                  )
+                                : "—"}
+                            </small>
+                          </span>
+                        </>
+                      )}
+                    </div>
+                    <span className={styles.outcomeLabel}>
+                      {result
+                        ? result.passed
+                          ? "The business checks agree."
+                          : "A successful response hid an incorrect outcome."
+                        : "The workload is being prepared."}
+                    </span>
                   </div>
-                  <span className={styles.outcomeLabel}>
-                    {result
-                      ? result.passed
-                        ? "The business checks agree."
-                        : "A successful response hid an incorrect outcome."
-                      : "The workload is being prepared."}
-                  </span>
                 </div>
-              </div>
-              <div className={styles.outcomeFoot}>
-                <span>
-                  <span className={styles.miniDot} />
-                  {result?.caseCount ?? "—"} executed requests
-                </span>
-                <button
-                  className={styles.textButton}
-                  onClick={() => setPanel("evidence")}
-                >
-                  Inspect the evidence
-                  <ScanLine size={15} />
-                </button>
-              </div>
-            </section>
-            <aside
-              className={`${styles.actionPanel} ${verified ? styles.actionSuccess : ""}`}
-            >
-              <div className={styles.actionIcon}>
-                {verified ? (
-                  <ShieldCheck size={25} />
-                ) : phase === "counterexample" ? (
-                  <Fingerprint size={25} />
-                ) : (
-                  <GitBranch size={25} />
-                )}
-              </div>
-              <span className={styles.actionKicker}>YOUR NEXT MOVE</span>
-              <h2>{nextAction.title}</h2>
-              <p>{nextAction.body}</p>
-              <button
-                className={styles.actionButton}
-                data-testid={nextAction.testid}
-                onClick={() => void nextAction.action()}
-                disabled={!session || busy || exporting}
+                <div className={styles.situationFoot}>
+                  <span>
+                    <span className={styles.miniDot} />
+                    {result?.caseCount ?? "—"} executed requests ·{" "}
+                    {passedChecks}/{result?.checks.length ?? 0} business checks
+                    passing
+                  </span>
+                  <button
+                    className={styles.textButton}
+                    onClick={() => setPanel("evidence")}
+                  >
+                    Inspect the evidence
+                    <ScanLine size={15} />
+                  </button>
+                </div>
+              </section>
+
+              <section
+                className={styles.caseFile}
+                aria-label="Understand this incident"
               >
-                {busy || exporting ? (
-                  <LoaderCircle className={styles.spin} size={18} />
-                ) : (
-                  <nextAction.Icon size={18} />
+                <div className={styles.cardHead}>
+                  <span className={styles.eyebrow}>CASE FILE</span>
+                  <small>Updates as the investigation moves forward</small>
+                </div>
+                <div className={styles.caseGrid}>
+                  <div>
+                    <span className={styles.caseIcon}>
+                      <Activity size={18} />
+                    </span>
+                    <span className={styles.caseLabel}>WHAT BROKE</span>
+                    <p>
+                      {witness
+                        ? scenario === "payments"
+                          ? "Different orders shared a separator-joined payment identity. One customer’s payment was reused for another customer’s order."
+                          : "Different customer and currency fields produced the same cache address. A cached price was reused for a separate request."
+                        : content.problem}
+                    </p>
+                  </div>
+                  <div>
+                    <span className={styles.caseIcon}>
+                      <GitBranch size={18} />
+                    </span>
+                    <span className={styles.caseLabel}>WHAT CHANGED</span>
+                    <p>
+                      {verified
+                        ? "A structured identity keeps separate operations separate, even when their text contains the same separator."
+                        : witness
+                          ? "The candidate preserved retry identity, but joined separate fields ambiguously. The retained requests show the collision."
+                          : session?.candidate
+                            ? content.change
+                            : "A repair must change the behavior that caused the failure, while preserving correct customer outcomes."}
+                    </p>
+                  </div>
+                  <div>
+                    <span className={styles.caseIcon}>
+                      <ShieldCheck size={18} />
+                    </span>
+                    <span className={styles.caseLabel}>
+                      {verified ? "WHY IT PASSED" : "WHAT MUST HOLD"}
+                    </span>
+                    <p>
+                      {verified
+                        ? `${allPassed} challenge conditions passed. The retained failure also passed with the original fault still enabled.`
+                        : content.outcome}
+                    </p>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <div className={styles.deckSide}>
+              <aside
+                className={`${styles.console} ${verified ? styles.consoleSuccess : ""}`}
+              >
+                <div className={styles.consoleTop}>
+                  <span className={styles.consoleStep}>
+                    {complete
+                      ? "MISSION COMPLETE"
+                      : `STEP ${activeStep + 1} OF 5 · ${journey[activeStep].title.toUpperCase()}`}
+                  </span>
+                  <span className={styles.actionKicker}>YOUR NEXT MOVE</span>
+                </div>
+                {!busy && latestEvent && (
+                  <motion.div
+                    key={latestEvent.id}
+                    className={styles.justHappened}
+                    initial={reducedMotion ? false : { opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <span>
+                      {phase === "error" ||
+                      latestEvent.title === "Run paused" ? (
+                        <TriangleAlert size={15} />
+                      ) : (
+                        <CheckCheck size={15} />
+                      )}
+                    </span>
+                    <div>
+                      <small>JUST HAPPENED</small>
+                      <strong>{latestEvent.title}</strong>
+                      <p>{latestEvent.detail}</p>
+                    </div>
+                  </motion.div>
                 )}
-                <span>
-                  {busy
-                    ? phase === "reducing"
-                      ? "Reducing the failure"
-                      : phase === "strengthening"
-                        ? "Verifying repair"
-                        : "Executing checks"
-                    : exporting
-                      ? "Preparing test"
-                      : nextAction.label}
-                </span>
-              </button>
-              {busy && (
-                <button
-                  className={styles.cancelButton}
-                  onClick={control.cancel}
+                <motion.div
+                  key={`${phase}-${busy}`}
+                  className={styles.consoleBody}
+                  initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <Square size={11} />
-                  Pause execution
+                  <h2>{nextAction.title}</h2>
+                  <p>{nextAction.body}</p>
+                </motion.div>
+                {busy ? (
+                  <div className={styles.liveProgress} role="status">
+                    <div className={styles.liveHead}>
+                      <LoaderCircle size={16} className={styles.spin} />
+                      <strong>
+                        {phase === "challenging"
+                          ? "Challenging the candidate repair"
+                          : phase === "reducing"
+                            ? "Shrinking the failure"
+                            : phase === "strengthening"
+                              ? "Verifying the stronger repair"
+                              : "Executing the reference checkout"}
+                      </strong>
+                      {liveCampaign && (
+                        <code>
+                          {liveCount}/{liveTotal}
+                        </code>
+                      )}
+                    </div>
+                    <div
+                      className={`${styles.liveTrack} ${liveCampaign ? "" : styles.liveTrackIndeterminate}`}
+                    >
+                      <span
+                        style={
+                          liveCampaign
+                            ? {
+                                width: `${Math.max(4, (liveCount / Math.max(1, liveTotal)) * 100)}%`,
+                              }
+                            : undefined
+                        }
+                      />
+                    </div>
+                    <small>
+                      {phase === "challenging"
+                        ? `Condition ${liveCount} of ${liveTotal} executed. Each one is a separate generated workload.`
+                        : phase === "reducing"
+                          ? "Removing requests that are not needed while keeping the same broken business check."
+                          : phase === "strengthening"
+                            ? `Retained failures replayed with the fault on. Condition ${liveCount} of ${liveTotal} executed.`
+                            : "Running customer requests and checking every business outcome."}
+                    </small>
+                  </div>
+                ) : (
+                  hints.length > 0 && (
+                    <div className={styles.whenClick}>
+                      <span>WHEN YOU CLICK</span>
+                      <ul>
+                        {hints.map((hint, index) => (
+                          <li key={index}>
+                            <ChevronRight size={15} />
+                            {hint}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )
+                )}
+                <button
+                  className={styles.actionButton}
+                  data-testid={nextAction.testid}
+                  onClick={() => void nextAction.action()}
+                  disabled={!session || busy || exporting}
+                >
+                  {busy || exporting ? (
+                    <LoaderCircle className={styles.spin} size={19} />
+                  ) : (
+                    <nextAction.Icon size={19} />
+                  )}
+                  <span>
+                    {busy
+                      ? phase === "reducing"
+                        ? "Reducing the failure"
+                        : phase === "strengthening"
+                          ? "Verifying repair"
+                          : "Executing checks"
+                      : exporting
+                        ? "Preparing test"
+                        : nextAction.label}
+                  </span>
                 </button>
-              )}
-              <div className={styles.actionFoot}>
-                <ShieldCheck size={14} />
-                <span>Business checks decide the result.</span>
-              </div>
-            </aside>
+                {busy && (
+                  <button
+                    className={styles.cancelButton}
+                    onClick={control.cancel}
+                  >
+                    <Square size={11} />
+                    Pause execution
+                  </button>
+                )}
+                <div className={styles.actionFoot}>
+                  <ShieldCheck size={15} />
+                  <span>Business checks decide the result.</span>
+                </div>
+              </aside>
+
+              <section className={styles.log} aria-label="Mission log">
+                <div className={styles.cardHead}>
+                  <span className={styles.eyebrow}>MISSION LOG</span>
+                  <button
+                    className={styles.textButton}
+                    onClick={() => setPanel("report")}
+                    disabled={!session}
+                  >
+                    Full receipt
+                    <ArrowUpRight size={15} />
+                  </button>
+                </div>
+                {recentEvents.length ? (
+                  <ol className={styles.logList}>
+                    {recentEvents.map((item, index) => (
+                      <li
+                        key={item.id}
+                        data-latest={index === recentEvents.length - 1}
+                      >
+                        <span className={styles.logDot} />
+                        <div>
+                          <strong>{item.title}</strong>
+                          <p>{item.detail}</p>
+                          <time dateTime={item.at}>
+                            {new Date(item.at).toLocaleTimeString()}
+                          </time>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <p className={styles.emptyNote}>
+                    Each step you take is recorded here with its evidence.
+                  </p>
+                )}
+              </section>
+            </div>
           </div>
 
-          <section
-            className={styles.insights}
-            aria-label="Understand this incident"
-          >
-            <div>
-              <span className={styles.insightIcon}>
-                <Activity size={19} />
-              </span>
-              <span className={styles.eyebrow}>WHAT BROKE</span>
-              <p>
-                {witness
-                  ? scenario === "payments"
-                    ? "Different orders shared a separator-joined payment identity. One customer’s payment was reused for another customer’s order."
-                    : "Different customer and currency fields produced the same cache address. A cached price was reused for a separate request."
-                  : content.problem}
-              </p>
-            </div>
-            <div>
-              <span className={styles.insightIcon}>
-                <GitBranch size={19} />
-              </span>
-              <span className={styles.eyebrow}>WHAT CHANGED</span>
-              <p>
-                {verified
-                  ? "A structured identity keeps separate operations separate, even when their text contains the same separator."
-                  : witness
-                    ? "The candidate preserved retry identity, but joined separate fields ambiguously. The retained requests show the collision."
-                    : session?.candidate
-                      ? content.change
-                      : "A repair must change the behavior that caused the failure, while preserving correct customer outcomes."}
-              </p>
-            </div>
-            <div>
-              <span className={styles.insightIcon}>
-                <ShieldCheck size={19} />
-              </span>
-              <span className={styles.eyebrow}>
-                {verified ? "WHY IT PASSED" : "WHAT MUST HOLD"}
-              </span>
-              <p>
-                {verified
-                  ? `${allPassed} challenge conditions passed. The retained failure also passed with the original fault still enabled.`
-                  : content.outcome}
-              </p>
-            </div>
-          </section>
-
-          <section className={styles.challengePanel} ref={challengeRef}>
-            <div className={styles.sectionHeading}>
+          <section className={styles.arena} ref={challengeRef}>
+            <div className={styles.arenaHead}>
               <div>
-                <span className={styles.eyebrow}>GO BEYOND THE HAPPY PATH</span>
+                <StepTag step={3}>Challenge the repair</StepTag>
                 <h2>
                   Put the repair under pressure<span>.</span>
                 </h2>
@@ -1029,6 +1355,12 @@ export default function ProductWorkspace({
                 </button>
               </div>
             </div>
+            <HowTo>
+              Each row is a family of conditions and each square is one
+              generated workload, executed against the repair selected above. A
+              check means every business check passed; a cross means a customer
+              outcome was wrong. Select any completed square to replay it.
+            </HowTo>
             <StressMap
               scenario={scenario}
               seed={session?.seed ?? 1842}
@@ -1053,10 +1385,11 @@ export default function ProductWorkspace({
                   )}
                 </span>
                 <div>
+                  <small>SELECTED CONDITION</small>
                   <strong>{selectedCell.label}</strong>
                   <p>{selectedCell.suite.conditions.join(" · ")}</p>
                 </div>
-                <span>
+                <span className={styles.checkCount}>
                   {
                     selectedCell.result.checks.filter((check) => check.passed)
                       .length
@@ -1100,14 +1433,9 @@ export default function ProductWorkspace({
             </div>
           )}
 
-          <section className={styles.receiptSection}>
-            <div className={styles.receiptIcon}>
-              <FileCheck2 size={30} />
-            </div>
-            <div>
-              <span className={styles.eyebrow}>
-                AN INCIDENT SHOULD LEAVE SOMETHING USEFUL
-              </span>
+          <section className={styles.deliver}>
+            <div className={styles.deliverCopy}>
+              <StepTag step={5}>Keep the evidence</StepTag>
               <h2>
                 {verified
                   ? "Keep the test. Keep the confidence."
@@ -1119,29 +1447,60 @@ export default function ProductWorkspace({
                   : "Requests, failed alternatives, and the tested source stay together in one inspectable record."}
               </p>
             </div>
-            <div className={styles.receiptActions}>
-              {witness && verified && (
-                <button
-                  className="ns-btn ns-btn-primary"
-                  onClick={saveRegression}
-                  disabled={exporting}
-                >
-                  <ArrowDownToLine size={17} />
-                  Save regression test
-                </button>
-              )}
-              <button
-                className="ns-btn ns-btn-secondary"
-                onClick={() => setPanel("report")}
+            <div className={styles.deliverTiles}>
+              <div
+                className={styles.tile}
+                data-ready={witness && verified ? "true" : "false"}
               >
-                <FileText size={17} />
-                Open incident receipt
-              </button>
+                <span className={styles.tileIcon}>
+                  {witness && verified ? (
+                    <Code2 size={21} />
+                  ) : (
+                    <Lock size={19} />
+                  )}
+                </span>
+                <strong>Regression test</strong>
+                <small>
+                  {witness && verified
+                    ? "A standalone Node.js test of this exact failure and its repair."
+                    : "Unlocks once the stronger repair is verified."}
+                </small>
+                {witness && verified ? (
+                  <button
+                    className="ns-btn ns-btn-primary"
+                    onClick={saveRegression}
+                    disabled={exporting}
+                  >
+                    <ArrowDownToLine size={17} />
+                    Save regression test
+                  </button>
+                ) : (
+                  <span className={styles.tileLocked}>
+                    Step 5 · Verify first
+                  </span>
+                )}
+              </div>
+              <div className={styles.tile} data-ready="true">
+                <span className={styles.tileIcon}>
+                  <FileCheck2 size={21} />
+                </span>
+                <strong>Incident receipt</strong>
+                <small>
+                  Conditions, checks and tested source, as HTML or JSON.
+                </small>
+                <button
+                  className="ns-btn ns-btn-secondary"
+                  onClick={() => setPanel("report")}
+                >
+                  <FileText size={17} />
+                  Open incident receipt
+                </button>
+              </div>
             </div>
           </section>
         </section>
         <footer className={styles.footer}>
-          <Link href="/">
+          <Link href="/" aria-label="Nightshift home">
             <Brand compact />
           </Link>
           <span>A fix is a claim. Recovery is evidence.</span>

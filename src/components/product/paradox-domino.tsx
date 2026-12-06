@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, ChevronDown, Network, TriangleAlert } from "lucide-react";
 import type { CommerceRun, ServiceId } from "@/lib/paradox/commerce-types";
 import { money } from "./paradox-execution";
+import { HowTo } from "./ui";
 import styles from "./paradox-workspace.module.css";
 
 const positions: Record<ServiceId, [number, number]> = {
@@ -146,7 +147,7 @@ export default function ParadoxDomino({ run }: { run: CommerceRun }) {
   ];
 
   return (
-    <div data-testid="paradox-domino">
+    <div className={styles.viewBody} data-testid="paradox-domino">
       <div className={styles.sectionHeading}>
         <div>
           <h2>Follow the dominoes.</h2>
@@ -158,6 +159,11 @@ export default function ParadoxDomino({ run }: { run: CommerceRun }) {
         </div>
         <span>FIVE SIMULATED SERVICES / LOGICAL CLOCK</span>
       </div>
+      <HowTo>
+        Boxes are simulated services and arrows are recorded cause-and-effect
+        events. Coral boxes hold a business violation. Select a service to see
+        its records, the operations it ran and any impossible history.
+      </HowTo>
       <div className={styles.serviceGraph}>
         <div className={styles.svgScroll}>
           <svg
@@ -174,7 +180,7 @@ export default function ParadoxDomino({ run }: { run: CommerceRun }) {
                 refY="3.5"
                 orient="auto"
               >
-                <path d="M0 0L7 3.5L0 7" fill="#426e99" />
+                <path d="M0 0L7 3.5L0 7" fill="#526b85" />
               </marker>
             </defs>
             {groupedEdges.map((edges) => {

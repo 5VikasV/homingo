@@ -9,6 +9,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import type { FailureWitness, ReplayRequest } from "@/lib/verification/types";
+import { StepTag } from "./ui";
 import styles from "./workspace.module.css";
 
 function identity(request: ReplayRequest, fields: string[]) {
@@ -35,10 +36,9 @@ export default function FailureWitnessView({
   return (
     <section className={styles.witnessPanel} data-testid="failure-witness">
       <div className={styles.witnessIntro}>
-        <span className={styles.eyebrow}>
-          <span className={styles.coralLine} />
-          THE FAILURE INSIDE THE FIX
-        </span>
+        <StepTag step={3} tone={verified ? "accent" : "danger"}>
+          The failure inside the fix
+        </StepTag>
         <h2>
           Reduced to <em>{witness.reducedCount} requests.</em>
           <br />
