@@ -6,6 +6,12 @@ NIGHTSHIFT is a repair verification workspace for Homingo Hack Days, problem B3 
 
 The defining interaction is a failure hidden inside a plausible repair: the stress map discovers it, a reducer isolates a short reproducer, and an exported regression test keeps that failure in the next repair's acceptance checks.
 
+## Project walkthrough video
+
+[**Watch the full NIGHTSHIFT walkthrough**](https://homingo-olive.vercel.app/showcase.mp4)
+
+A three-minute walkthrough of the project. The video is also included in this repository at [public/showcase.mp4](public/showcase.mp4).
+
 ## The experience
 
 - **A clear entrance:** an animated landing page explains the failure-to-recovery flow and opens an incident directly.
@@ -108,4 +114,4 @@ Preserve the upstream notices for adapted components and bundled fonts. Original
 
 Homingo requires a public GitHub repository with setup instructions, a short working video, and a short pitch deck. A hosted website is an optional addition. The published cutoff is **6 December 2026, 11:59 PM IST**. [Official procedure](https://hackathon.homingo.co.in/how-it-works)
 
-Submission media: [working video](https://homingo-olive.vercel.app/showcase.mp4) and [pitch deck](https://homingo-olive.vercel.app/nightshift-pitch.pdf). Both public media links were verified against the published release files on 5 December 2026. Details are recorded in [VALIDATION.md](docs/VALIDATION.md).
+Submission media: [working video](https://homingo-olive.vercel.app/showcase.mp4) and [pitch deck](https://homingo-olive.vercel.app/nightshift-pitch.pdf). The walkthrough video is maintained in `public/showcase.mp4`. Earlier release validation is recorded in [VALIDATION.md](docs/VALIDATION.md).
