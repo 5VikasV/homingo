@@ -1,5 +1,7 @@
 # NIGHTSHIFT
 
+**Live website:** [homingo-olive.vercel.app](https://homingo-olive.vercel.app/)
+
 **Software breaks. Make the fix prove itself.**
 
 NIGHTSHIFT is a repair verification workspace for Homingo Hack Days, problem B3 in the Automation track. Reproduce an incorrect customer outcome, compare repair strategies, then challenge the apparent fix with requests ordinary checks did not cover.
