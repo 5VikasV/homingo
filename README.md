@@ -103,6 +103,9 @@ See the [adversarial platform design and research](docs/ADVERSARIAL_PLATFORM.md)
 The competition permits AI development tools and requires disclosure in the repository. This section is technical submission provenance rather than website copy.
 
 - **Development assistant:** OpenAI Codex, used for research, implementation, tests, and documentation with delegated engineering tasks.
+- **UI/UX redesign and video production:** Devin, used for the interface redesign and project walkthrough video production.
+- **Narration:** OpenAI `gpt-4o-mini-tts`, used to generate the walkthrough narration voice.
+- **Caption timing:** Whisper, used to align captions with the walkthrough narration.
 - **Reference verification:** deterministic execution of declared repair strategies in the browser or server; the verifier's verdict does not depend on a language model's confidence.
 - **Connected investigation:** n8n Cloud workflow execution and Data Tables, plus the Olostep Answers API for structured investigation with source links. Olostep's hosted model supplies research; the canonical reference kernel supplies the repair verdict.
 - **Optional runtime integration:** Groq-hosted `openai/gpt-oss-120b`, Vercel Sandbox, Vercel Workflow, and Neon Postgres. This is disabled until configured and checked.
