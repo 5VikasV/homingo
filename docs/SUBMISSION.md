@@ -28,10 +28,10 @@ The review-only [post draft](OLOSTEP_POST.md) is ready to adapt after the deploy
 Generate the eight-slide PDF locally with the free Python packages `reportlab` and `fonttools` installed:
 
 ```bash
-python scripts/create-pitch-deck.py --build-verified --cloud-verified --unit-tests 86 --browser-tests 13
+python scripts/create-pitch-deck.py --build-verified --cloud-verified --sandbox-verified --unit-tests 140 --browser-tests 22 --output public/nightshift-pitch.pdf
 ```
 
-The output is `artifacts/nightshift-pitch-deck.pdf`. The deployed private Cloud workflow has passed, so the current PDF uses `--cloud-verified`. The generator defaults to pending for an unverified run; only set that flag for completed account-backed evidence. Update the validation counts to completed results, then include the PDF in the final published assets for submission.
+The submitted output is `public/nightshift-pitch.pdf`. The final eight-slide deck covers PARADOX, counterfactual debugging, patch-overfitting detection, the executable Repair Passport, downstream business invariants and the real partner integrations. It reports the completed 6 December application checks (140 unit tests, 22 production browser checks and 192 execution branches), separately from the actual 5 December provider runs (93 payment and 82 pricing Passport checks). Set the verification flags only when those matching checks have actually completed; they are not inferred from configured credentials.
 
 ## Website and evidence
 

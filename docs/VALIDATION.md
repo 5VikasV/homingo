@@ -118,3 +118,10 @@ A privately authorized request performed an actual Vercel Sandbox execution befo
 This establishes real isolated reference execution, not real merchant service transactions. Public deployment and cached-receipt checks are recorded separately after rollout.
 
 The deployed pricing corpus also completed inside a fresh Vercel Sandbox: **82 passed, 0 failed, exit 0**, complete true. Sandbox `nightshift-paradox-f44d2c43-9255-46c1-ab0e-753cb0943651`, completed `2026-12-05T17:22:59.047Z`. Receipt: `artifacts/paradox-sandbox-pricing-production.json`. The deployed payment request reused its exact matching earlier receipt (`reused:true`) without consuming another VM launch. Both corpora retain all five runtime/fixture/source checksums. Public rollout is enabled only after those real checks; standard server-side token authentication is used because managed OIDC was not configured for this project. Credentials remain server-only.
+
+
+## Final submission deck — 6 December 2026
+
+The eight-slide public pitch was refreshed to match PARADOX and the final walkthrough. It covers the controlled baseline/intervention/isolation/withheld-check/Passport flow, the three flagship features, simulated downstream business checks and the separate browser, n8n/Olostep and Vercel Sandbox paths. The displayed 140 unit checks, 22 optimized-production browser checks and 192 execution branches were completed against the latest application release on 6 December. The 93-payment and 82-pricing isolated checks remain explicitly dated to their actual 5 December Sandbox executions. The deck makes no claim of arbitrary production repair or universal correctness.
+
+All eight PDF pages were rendered and visually inspected. Text extraction confirmed the updated feature and evidence content. The public asset is `public/nightshift-pitch.pdf`; its generator is `scripts/create-pitch-deck.py`.

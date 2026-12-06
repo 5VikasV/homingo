@@ -25,13 +25,13 @@ WIDTH, HEIGHT = 1280, 720
 INK = HexColor("#131b29")
 TEXT = HexColor("#354054")
 MUTED = HexColor("#68758b")
-BLUE = HexColor("#2459e0")
-SOFT = HexColor("#eef3ff")
+BLUE = HexColor("#42a5ff")
+SOFT = HexColor("#f0f7ff")
 LINE = HexColor("#e1e7f0")
 WHITE = HexColor("#ffffff")
-GREEN = HexColor("#14836a")
-GREEN_SOFT = HexColor("#edf8f3")
-CORAL = HexColor("#bc654b")
+GREEN = HexColor("#216dae")
+GREEN_SOFT = HexColor("#eef7ff")
+CORAL = HexColor("#bd493d")
 CORAL_SOFT = HexColor("#fff2eb")
 MONO = "Courier"
 
@@ -198,24 +198,31 @@ class Deck:
         self.pdf.save()
 
     def title_slide(self) -> None:
-        self.page_start("Software breaks")
-        self.text("Make the fix", 62, 175, 64, INK, "ManropeBold")
-        self.text("prove itself.", 62, 255, 64, BLUE, "ManropeBold")
-        self.paragraph("Find the failure hiding inside a repair.\nTurn it into a test that never forgets.", 66, 373, 615, 23, TEXT)
-        self.pill("AI research", 66, 499)
-        self.pill("Independent business checks", 197, 499)
-        self.pill("Portable regression", 454, 499)
-        self.text(self.args.site, 66, 574, 18, BLUE, "ManropeBold")
-        self.pdf.linkURL(self.args.site, (66, HEIGHT - 608, 650, HEIGHT - 566), relative=0)
-        self.rect(811, 164, 397, 423, SOFT, SOFT, 28)
-        for y, number, label, fill, color in [
-            (205, "8", "conditions break the first repair", CORAL_SOFT, CORAL),
-            (332, "2", "requests retain the failure", WHITE, BLUE),
-            (459, "32", "conditions pass the stronger repair", GREEN_SOFT, GREEN),
-        ]:
-            self.rect(836, y, 347, 98, fill, fill, 16)
-            self.text(number, 855, y + 12, 45, color, "ManropeBold")
-            self.paragraph(label, 945, y + 25, 208, 16, TEXT, "ManropeMedium", 24)
+        self.page_start("NIGHTSHIFT PARADOX")
+        self.text("Software breaks.", 62, 162, 58, INK, "ManropeBold")
+        self.text("Make the fix", 62, 244, 64, BLUE, "ManropeBold")
+        self.text("prove itself.", 62, 320, 64, BLUE, "ManropeBold")
+        self.paragraph("Discover the smallest tested change that makes a passing repair fail. Keep reproducible evidence.",
+                       66, 424, 630, 23, TEXT, leading=34)
+        self.text(self.args.site, 66, 556, 19, INK, "ManropeBold")
+        self.pdf.linkURL(self.args.site, (66, HEIGHT - 590, 700, HEIGHT - 548), relative=0)
+        self.rect(816, 164, 394, 414, SOFT, SOFT, 8)
+        self.text("ONE REPAIR. ALTERNATE FUTURES.", 839, 188, 12, INK, "ManropeBold")
+        # Conceptual path geometry communicates the method, not invented results.
+        self.text("Explore the circumstances", 839, 226, 18, TEXT, "ManropeMedium")
+        for i, label in enumerate(["Latency", "Retries", "Concurrency", "Webhook order"]):
+            y = 312 + i * 53
+            self.pdf.setStrokeColor(CORAL if i == 2 else BLUE)
+            self.pdf.setLineWidth(2 if i == 2 else 1)
+            path = self.pdf.beginPath()
+            path.moveTo(841, HEIGHT - 385)
+            path.curveTo(910, HEIGHT - 385, 927, HEIGHT - y, 995, HEIGHT - y)
+            path.lineTo(1011, HEIGHT - y)
+            self.pdf.drawPath(path, stroke=1)
+            self.dot(1012, y, 4, CORAL if i == 2 else BLUE)
+            self.text(label, 1032, y - 10, 16, TEXT)
+        self.text("Control inputs. Challenge the repair.", 839, 537, 14, MUTED)
+        self.text("Seeded execution  /  Independent checks  /  Portable proof", 66, 618, 15, MUTED)
         self.page_end()
 
     def problem_slide(self) -> None:
@@ -238,137 +245,125 @@ class Deck:
         self.page_end()
 
     def loop_slide(self) -> None:
-        self.page_start("The approach", "Give every repair a harder question.",
-                        "NIGHTSHIFT closes the loop from an observed failure to a regression check the next repair must pass.")
+        self.page_start("The solution", "A fix passes. PARADOX tries to break it.",
+                        "A controlled repair investigation, from a passing baseline to an executable proof bundle.")
         steps = [
-            ("Reproduce", "Run the same requests and controlled fault."),
-            ("Research", "Attach a cited investigation from official sources."),
-            ("Challenge", "Explore 32 generated conditions."),
-            ("Reduce", "Keep the requests that preserve the failed rule."),
-            ("Verify", "Check the stronger policy against retained failures."),
-            ("Remember", "Save the receipt and runnable regression test."),
+            ("Baseline", "Establish the repair's behavior on retained inputs and initial state."),
+            ("Intervene", "Change latency, retries, concurrency, event order or identity."),
+            ("Isolate", "Remove conditions and requests while retaining the target failure."),
+            ("Challenge", "Freeze a stronger policy; run withheld and metamorphic checks."),
+            ("Export", "Keep traces, differences, counterexamples and runnable Node tests."),
         ]
         for i, (title, body) in enumerate(steps):
-            x = 64 + i * 194
-            self.rect(x, 297, 178, 214, SOFT if i != 5 else GREEN_SOFT,
-                      SOFT if i != 5 else GREEN_SOFT, 17)
-            self.dot(x + 25, 326, 5, BLUE if i != 5 else GREEN)
-            self.text(title, x + 20, 354, 21, INK, "ManropeBold")
-            self.paragraph(body, x + 20, 399, 138, 15, TEXT, leading=24)
-            if i < 5:
-                self.arrow(x + 180, 404, x + 192)
-        self.rect(64, 554, 1148, 66, WHITE, LINE, 14)
-        self.check(87, 575, GREEN)
-        self.text("The repair's explanation and the repair's verdict come from separate steps.",
-                  120, 574, 20, TEXT, "ManropeMedium")
+            x = 64 + i * 232
+            self.rect(x, 290, 215, 247, SOFT, SOFT, 8)
+            self.text(f"0{i + 1}", x + 20, 308, 16, BLUE, "ManropeBold")
+            self.text(title, x + 20, 352, 23, INK, "ManropeBold")
+            self.paragraph(body, x + 20, 401, 175, 17, TEXT, leading=27)
+            if i < 4:
+                self.arrow(x + 217, 371, x + 230)
+        self.paragraph("Independent business checks inspect the resulting records. A successful HTTP response is not a correctness verdict.",
+                       66, 580, 1110, 20, TEXT, leading=30)
         self.page_end()
 
     def signature_slide(self) -> None:
-        self.page_start("The signature", "It passed ordinary tests. We found the exception.")
-        metrics = [(64, "8", "failing stress conditions", CORAL),
-                   (459, "2", "requests in the retained failure", BLUE),
-                   (854, "32", "passing stronger-repair conditions", GREEN)]
-        for x, number, label, color in metrics:
-            self.rect(x, 239, 356, 142, WHITE, LINE, 18)
-            self.text(number, x + 24, 251, 57, color, "ManropeBold")
-            self.paragraph(label, x + 109, 284, 221, 17, TEXT, "ManropeMedium", 26)
-        self.rect(64, 416, 548, 188, CORAL_SOFT, CORAL_SOFT, 18)
-        self.text("THE HIDDEN FAILURE", 88, 438, 12, CORAL, "ManropeBold")
-        self.paragraph("Different field tuples can share the same delimiter-joined identity.",
-                       88, 471, 493, 24, INK, "ManropeBold", 34)
-        self.text('("north:eu", "417")   ("north", "eu:417")', 88, 555, 14, TEXT, MONO)
-        self.rect(645, 416, 565, 188, GREEN_SOFT, GREEN_SOFT, 18)
-        self.text("THE STRONGER INTERVENTION", 669, 438, 12, GREEN, "ManropeBold")
-        self.paragraph("Structured identity preserves field boundaries. The verifier reruns the same retained fault.",
-                       669, 471, 510, 24, INK, "ManropeBold", 34)
-        self.text("Executed reference results; the tuple pair illustrates the collision mechanism.",
-                  66, 630, 12, MUTED)
+        self.page_start("Three flagship features", "Find the cause. Challenge the fix. Take the proof.",
+                        "Distinct capabilities connected by the same retained inputs, executable policies and independent checks.")
+        features = [
+            (64, "01", "Counterfactual\ndebugger", "Keep the repair fixed. Change individual conditions, then remove them to determine which tested changes create or prevent the failure.", "CONTROLLED CAUSAL COMPARISONS"),
+            (459, "02", "Patch overfitting\ndetector", "Select the stronger policy on training cases. Freeze it before evaluating separate withheld scenarios and declared metamorphic relationships.", "TEST BEYOND THE REPAIR'S EXAMPLES"),
+            (854, "03", "Executable\nRepair Passport", "Download exact inputs, traces, policy differences, counterexamples, source checksums and standalone Node regression tests.", "INDEPENDENTLY RUNNABLE EVIDENCE"),
+        ]
+        for x, number, title, body, benefit in features:
+            self.rect(x, 270, 356, 340, SOFT, SOFT, 8)
+            self.text(number, x + 24, 288, 19, BLUE, "ManropeBold")
+            self.paragraph(title, x + 24, 333, 308, 27, INK, "ManropeBold", 37)
+            self.paragraph(body, x + 24, 433, 302, 17, TEXT, leading=26)
+            self.text(benefit, x + 24, 580, 10, MUTED, "ManropeBold")
         self.page_end()
 
     def architecture_slide(self) -> None:
-        self.page_start("Architecture", "AI explains. The ledger decides.",
-                        "One canonical execution kernel is shared by the browser, server verification, and exported Node tests.")
-        nodes = [
-            (64, "Workspace", "Start, inspect, and keep the evidence."),
-            (354, "Vercel API", "Validate inputs and authenticate stages."),
-            (644, "n8n workflow", "Coordinate stages and retain history."),
-            (934, "Reference verifier", "Check actual ledger and catalog outcomes."),
-        ]
-        for x, title, body in nodes:
-            self.rect(x, 295, 266, 136, SOFT, SOFT, 17)
-            self.text(title, x + 20, 316, 20, INK, "ManropeBold")
-            self.paragraph(body, x + 20, 357, 225, 15, TEXT, leading=23)
-        for x in [332, 622, 912]:
-            self.arrow(x, 363, x + 20)
-        self.rect(354, 491, 360, 107, WHITE, LINE, 15)
-        self.text("Olostep", 376, 509, 21, BLUE, "ManropeBold")
-        self.paragraph("Cited official documentation and a structured investigation hypothesis.", 376, 548, 318, 15, TEXT, leading=23)
-        self.line(487, 433, 487, 488, BLUE, 1.5)
-        self.rect(775, 491, 425, 107, GREEN_SOFT, GREEN_SOFT, 15)
-        self.text("Campaign + witness + regression", 797, 509, 20, GREEN, "ManropeBold")
-        self.paragraph("An independently checked customer outcome and a test that travels with the fix.", 797, 548, 379, 15, TEXT, leading=23)
-        self.line(1067, 433, 1067, 488, GREEN, 1.5)
+        self.page_start("Business correctness", "Follow the failure beyond the payment.",
+                        "The Domino engine links recorded service events to affected records and downstream invariant violations.")
+        # Service topology is explanatory; investigation graphs use recorded causal edges.
+        self.arrow(264, 363, 342)
+        self.arrow(542, 363, 1008)
+        self.line(581, 363, 581, 291, BLUE, 1.5)
+        self.arrow(581, 291, 673)
+        self.line(581, 363, 581, 483, BLUE, 1.5)
+        self.arrow(581, 483, 673)
+        for x, y, name, detail in [
+            (64, 322, "Payment", "Captures + responses"),
+            (342, 322, "Order", "State + fulfillment"),
+            (673, 250, "Inventory", "Stock + version history"),
+            (1008, 322, "Accounting", "Reconciliation"),
+            (673, 442, "Refund", "Refund uniqueness"),
+        ]:
+            self.rect(x, y, 202, 82, SOFT, LINE, 5)
+            self.text(name, x + 16, y + 13, 21, INK, "ManropeBold")
+            self.text(detail, x + 16, y + 50, 12, MUTED)
+        self.text("IMPOSSIBLE HISTORY DETECTOR", 66, 557, 12, BLUE, "ManropeBold")
+        self.paragraph("Duplicate charges. Lost updates. Overselling. Repeated fulfillment. Inconsistent financial records.",
+                       66, 584, 1100, 21, TEXT, leading=29)
+        self.text("Five simulated services; logical time. Exposure estimates use explicit hypothetical volume, per currency.", 66, 634, 13, MUTED)
         self.page_end()
 
     def partners_slide(self) -> None:
-        self.page_start("Partner integration", "Useful integration, visible evidence.",
-                        "Each partner has a distinct role in the investigation.")
-        self.rect(64, 267, 544, 327, SOFT, SOFT, 20)
-        self.text("n8n", 91, 290, 37, BLUE, "ManropeBold")
-        self.paragraph("Workflow orchestration", 91, 351, 470, 24, INK, "ManropeBold")
-        self.paragraph("Authenticated stage callbacks\nPersistent incident history in Data Tables\nCreator-controlled cancellation", 91, 399, 466, 18, TEXT, leading=36)
-        self.pill("Cloud workflow verified" if self.args.cloud_verified else "Final Cloud workflow check pending",
-                  91, 546, GREEN_SOFT if self.args.cloud_verified else WHITE,
-                  GREEN if self.args.cloud_verified else MUTED)
-        self.rect(645, 267, 565, 327, WHITE, LINE, 20)
-        self.text("Olostep", 672, 290, 37, BLUE, "ManropeBold")
-        self.paragraph("Cited AI investigation", 672, 351, 480, 24, INK, "ManropeBold")
-        self.paragraph("Structured hypothesis and recommendation\nOfficial documentation with source links\nResearch reused across relevant runs", 672, 399, 475, 18, TEXT, leading=36)
-        self.pill("Actual Answers request validated", 672, 546, GREEN_SOFT, GREEN)
-        self.text("Account-backed server stages and Data Table operations passed; Cloud orchestration has its own check.",
-                  66, 627, 14, MUTED)
+        self.page_start("Architecture and real integrations", "Research informs. Executed records decide.",
+                        "Four workspace modes: Checkout, Execution lab, PARADOX and Connected investigation.")
+        columns = [
+            (64, "BROWSER EXECUTION", "Seeded exploration", "32 baseline conditions and up to 64 generated schedules. Inspect requests, responses, state and the first violated invariant."),
+            (459, "CONNECTED INVESTIGATION", "n8n + Olostep", "n8n orchestrates six authenticated server stages and retains history. Olostep supplies attributed research with official-source links."),
+            (854, "ISOLATED VERIFICATION", "Vercel Sandbox", "Reexecute the trusted Passport corpus in a bounded VM with outbound network denied. Attach a receipt only when its source and configuration match."),
+        ]
+        for x, tag, title, body in columns:
+            self.rect(x, 274, 356, 275, SOFT, SOFT, 8)
+            self.text(tag, x + 23, 296, 11, BLUE, "ManropeBold")
+            self.text(title, x + 23, 338, 25, INK, "ManropeBold")
+            self.paragraph(body, x + 23, 393, 306, 18, TEXT, leading=28)
+        self.paragraph("One versioned checkout kernel, a separate commerce model and independent observation checks. Exact inputs, policy fingerprints and source hashes connect the evidence.",
+                       66, 584, 1120, 18, TEXT, leading=28)
         self.page_end()
 
     def validation_slide(self) -> None:
-        self.page_start("Validation", "The evidence can leave the website.",
-                        f"Validation snapshot: {self.args.as_of}. Counts report completed checks, not expected outcomes.")
-        self.rect(64, 268, 336, 292, SOFT, SOFT, 20)
-        self.text(str(self.args.unit_tests), 88, 289, 61, BLUE, "ManropeBold")
-        self.text("automated checks passed", 91, 370, 20, INK, "ManropeBold")
-        self.text(str(self.args.browser_tests), 88, 421, 53, BLUE, "ManropeBold")
-        self.text("functional browser checks passed", 91, 493, 16, TEXT)
-        x, width = 436, 774
-        self.status_row("Independent Node regression", "Downloaded artifact executed with three built-in assertions.", x, 268, width, True)
-        self.status_row("Actual provider and storage canary", "Olostep research, Data Table updates, and all six server stages passed.", x, 352, width, True)
-        self.status_row("Optimized production build", "Build passed." if self.args.build_verified else "Final integration build verification in progress.", x, 436, width, self.args.build_verified)
-        self.status_row("Deployed n8n Cloud workflow", "Complete workflow verified against the deployed origin." if self.args.cloud_verified else "Pending deployment and a fresh end-to-end workflow run.", x, 520, width, self.args.cloud_verified)
-        self.text("Provider-stage validation uses a server canary; it is kept distinct from Cloud workflow orchestration.",
-                  66, 628, 13, MUTED)
+        self.page_start("Completed validation", "Evidence from real executions.",
+                        f"Local release checks: {self.args.as_of}. Provider-backed runs: 5 December 2026; separate from local tests.")
+        for x, number, label in [(64, self.args.unit_tests, "unit tests passed"), (459, self.args.browser_tests, "production browser checks"), (854, 192, "verified execution branches")]:
+            self.rect(x, 268, 356, 132, SOFT, SOFT, 8)
+            self.text(str(number), x + 24, 280, 53, BLUE, "ManropeBold")
+            self.text(label, x + 26, 355, 17, INK, "ManropeMedium")
+        self.status_row("Payment Passport: 93 passed, 0 failed", "Actual Vercel Sandbox execution; exit 0, complete corpus.", 64, 429, 555, self.args.sandbox_verified)
+        self.status_row("Pricing Passport: 82 passed, 0 failed", "Actual Vercel Sandbox execution; exit 0, complete corpus.", 655, 429, 555, self.args.sandbox_verified)
+        self.status_row("Optimized build and TypeScript", "Passed for the latest application release.", 64, 516, 555, self.args.build_verified)
+        self.status_row("n8n Cloud + Olostep", "Both payment and pricing workflows exercised through real accounts.", 655, 516, 555, self.args.cloud_verified)
+        self.text("Opt-in account/recording checks are separate. Finite test results do not establish universal repair correctness.", 66, 625, 13, MUTED)
         self.page_end()
 
     def closing_slide(self) -> None:
         self.page_start("Keep the proof")
-        self.text("Every incident should leave", 62, 170, 47, INK, "ManropeBold")
-        self.text("a test behind.", 62, 233, 58, BLUE, "ManropeBold")
-        self.paragraph("Reproduce the failure. Question the first repair.\nKeep the check that makes the next fix stronger.",
-                       66, 332, 700, 22, TEXT)
-        self.rect(65, 450, 728, 74, BLUE, BLUE, 16)
-        self.text(self.args.site, 92, 470, 25, WHITE, "ManropeBold")
-        self.pdf.linkURL(self.args.site, (65, HEIGHT - 524, 793, HEIGHT - 450), relative=0)
-        self.rect(855, 169, 355, 383, SOFT, SOFT, 22)
-        self.text("SCOPE OF THE PROOF", 880, 194, 12, BLUE, "ManropeBold")
+        self.text("Don't just ship the fix.", 62, 166, 48, INK, "ManropeBold")
+        self.text("Make it earn your trust.", 62, 238, 48, BLUE, "ManropeBold")
+        self.paragraph("Find its breaking point. Preserve the counterexample.\nLeave with a test the next repair must pass.",
+                       66, 331, 700, 22, TEXT, leading=34)
+        self.rect(65, 454, 728, 72, BLUE, BLUE, 5)
+        self.text(self.args.site, 89, 474, 24, INK, "ManropeBold")
+        self.pdf.linkURL(self.args.site, (65, HEIGHT - 526, 793, HEIGHT - 454), relative=0)
+        self.text("WATCH THE WALKTHROUGH", 66, 564, 12, MUTED, "ManropeBold")
+        self.text(self.args.site.rstrip("/") + "/showcase.mp4", 66, 591, 16, INK)
+        self.pdf.linkURL(self.args.site.rstrip("/") + "/showcase.mp4", (65, HEIGHT - 624, 790, HEIGHT - 582), relative=0)
+        self.rect(855, 164, 355, 439, SOFT, SOFT, 8)
+        self.text("SCOPE OF THE PROOF", 880, 190, 12, BLUE, "ManropeBold")
         items = [
-            "Declared strategies in a reference checkout.",
-            "External research is supporting context.",
-            "Gateway timing is modeled; computation is measured.",
-            "Passing checks establish the tested conditions.",
+            "Executable checkout and simulated service models.",
+            "Declared policy search; no arbitrary repository patching.",
+            "Seeded replay and logical event time; no full runtime recording.",
+            "Finite evidence for tested conditions, not a universal guarantee.",
         ]
-        top = 239
+        top = 235
         for item in items:
             self.dot(883, top + 12, 3, BLUE)
             bottom = self.paragraph(item, 898, top, 278, 17, TEXT, leading=26)
-            top = bottom + 20
-        self.text("NIGHTSHIFT · Homingo Hack Days · Problem B3", 66, 586, 16, MUTED, "ManropeMedium")
+            top = bottom + 22
         self.page_end()
 
 
@@ -376,11 +371,12 @@ def arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/nightshift-pitch-deck.pdf")
     parser.add_argument("--site", default="https://homingo-olive.vercel.app")
-    parser.add_argument("--unit-tests", type=int, default=86)
-    parser.add_argument("--browser-tests", type=int, default=13)
-    parser.add_argument("--as-of", default="5 December 2026")
+    parser.add_argument("--unit-tests", type=int, default=140)
+    parser.add_argument("--browser-tests", type=int, default=22)
+    parser.add_argument("--as-of", default="6 December 2026")
     parser.add_argument("--commit", default="")
     parser.add_argument("--cloud-verified", action="store_true", help="Only set after the actual deployed n8n Cloud workflow passes.")
+    parser.add_argument("--sandbox-verified", action="store_true", help="Only set after matching payment and pricing Passport corpora pass in real Sandbox runs.")
     parser.add_argument("--build-verified", action="store_true", help="Set after the optimized build for this implementation passes.")
     args = parser.parse_args()
     if args.unit_tests < 1 or args.browser_tests < 1:
