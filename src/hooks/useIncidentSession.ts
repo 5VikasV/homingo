@@ -302,6 +302,7 @@ export function useIncidentSession(
     if (startIncident) {
       const url = new URL(window.location.href);
       url.searchParams.delete("start");
+      url.searchParams.set("view", "checkout");
       window.history.replaceState(
         window.history.state,
         "",

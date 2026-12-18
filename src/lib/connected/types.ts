@@ -60,6 +60,9 @@ export interface ConnectedInvestigation {
   events: InvestigationEvent[];
   runtimeVersion: string;
   orchestration?: "n8n-cloud" | "server-canary";
+  /** New cloud investigations are private to an authenticated account. Legacy published receipts remain immutable. */
+  ownerId?: string;
+  accessReservationId?: string;
   research?: InvestigationResearch;
   incident?: ReplayResult;
   candidate?: ReplayResult;

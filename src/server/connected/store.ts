@@ -277,6 +277,13 @@ function parseRow(value: unknown): StoredInvestigation | null {
       ) ||
       (record.orchestration !== undefined &&
         !["n8n-cloud", "server-canary"].includes(record.orchestration)) ||
+      (record.ownerId !== undefined &&
+        (typeof record.ownerId !== "string" ||
+          !record.ownerId ||
+          record.ownerId.length > 200)) ||
+      (record.accessReservationId !== undefined &&
+        (typeof record.accessReservationId !== "string" ||
+          !/^[a-f0-9-]{36}$/.test(record.accessReservationId))) ||
       !nestedShape(record)
     )
       return null;

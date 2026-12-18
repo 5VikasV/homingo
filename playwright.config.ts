@@ -12,6 +12,7 @@ export default defineConfig({
   testDir: "./tests",
   testMatch: [
     "browser.spec.ts",
+    "browser-ai-repair.spec.ts",
     "browser-connected.spec.ts",
     "browser-execution.spec.ts",
     "browser-paradox.spec.ts",

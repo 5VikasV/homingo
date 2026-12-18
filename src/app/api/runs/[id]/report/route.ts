@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { digest, equalSecret, owner, failure } from "@/server/http";
+import { requireUser } from "@/server/access";
+import { digest, equalSecret, failure } from "@/server/http";
 import { readRun, ownedRun } from "@/server/store";
 import { ApiError } from "@/server/config";
 import { markdownReport } from "@/server/report";
@@ -11,9 +12,10 @@ export async function GET(
   try {
     const { id } = await context.params;
     const share = request.nextUrl.searchParams.get("share");
+    const user = share ? null : await requireUser(request);
     const stored = share
       ? await readRun(id)
-      : await ownedRun(id, owner(request));
+      : await ownedRun(id, digest(user!.id));
     if (share && !equalSecret(digest(share), stored.shareHash))
       throw new ApiError(404, "Report not found.");
     const markdown = request.nextUrl.searchParams.get("format") === "markdown";

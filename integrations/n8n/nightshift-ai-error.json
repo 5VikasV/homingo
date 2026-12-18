@@ -1,0 +1,61 @@
+{
+  "name": "Nightshift \u00b7 AI repair failure handler",
+  "nodes": [
+    {
+      "id": "ai-error-trigger",
+      "name": "Investigation workflow failed",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "ai-cleanup",
+      "name": "Record failure and release admission",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "APP_URL/api/ai-runs/internal/fail",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { executionId: $json.execution.id } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SET_DURING_SETUP",
+          "name": "Nightshift callback authentication"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Investigation workflow failed": {
+      "main": [
+        [
+          {
+            "node": "Record failure and release admission",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 60
+  }
+}

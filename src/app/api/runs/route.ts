@@ -1,33 +1,46 @@
 import { NextRequest, NextResponse } from "next/server";
 import { start } from "workflow/api";
 import { bootstrapRun } from "@/workflows/incident";
-import { requireLive } from "@/server/config";
+import { ApiError, requireLive } from "@/server/config";
 import { abortRun, createRun } from "@/server/store";
+import {
+  requireUser,
+  reserveAccess,
+  finishAccess,
+  bindReservationRun,
+} from "@/server/access";
 import {
   assertSameOrigin,
   digest,
   failure,
   jsonBody,
-  OWNER_COOKIE,
   runInput,
-  secret,
 } from "@/server/http";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 export async function POST(request: NextRequest) {
+  let reservationId: string | undefined;
   try {
+    const user = await requireUser(request);
     assertSameOrigin(request);
     requireLive();
     const input = await jsonBody(request, runInput);
-    const existing = request.cookies.get(OWNER_COOKIE)?.value;
-    const token =
-      existing && /^[a-f0-9]{64}$/.test(existing) ? existing : secret();
-    const created = await createRun(
-      input.scenario,
-      input.seed ?? Math.floor(Math.random() * 2_000_000_000) + 1,
-      digest(token),
-    );
+    const seed = input.seed ?? Math.floor(Math.random() * 2_000_000_000) + 1;
+    const reservation = await reserveAccess({
+      userId: user.id,
+      resource: "ai",
+      key: `legacy:${input.scenario}:${seed}`,
+    });
+    if (reservation.reused)
+      throw new ApiError(
+        409,
+        "This live attempt is already reserved. Open its retained run.",
+        "RUN_ALREADY_RESERVED",
+      );
+    reservationId = reservation.id;
+    const created = await createRun(input.scenario, seed, digest(user.id));
+    await bindReservationRun(reservation.id, created.run.id, user.id, "legacy");
     let run = created.run;
     try {
       await start(bootstrapRun, [run.id]);
@@ -50,15 +63,10 @@ export async function POST(request: NextRequest) {
         headers: { "cache-control": "no-store" },
       },
     );
-    response.cookies.set(OWNER_COOKIE, token, {
-      httpOnly: true,
-      secure: request.nextUrl.protocol === "https:",
-      sameSite: "strict",
-      path: "/",
-      maxAge: 60 * 60 * 24,
-    });
     return response;
   } catch (error) {
+    if (reservationId)
+      await finishAccess(reservationId, "failed").catch(() => undefined);
     return failure(error);
   }
 }

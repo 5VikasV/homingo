@@ -33,6 +33,11 @@ import { GET, POST } from "../src/app/api/paradox/sandbox/route";
 import type { SandboxVerification } from "../src/lib/paradox/isolation-types";
 import type { ParadoxReport } from "../src/lib/paradox/types";
 
+vi.mock("../src/server/access", async (original) => ({
+  ...(await original<typeof import("../src/server/access")>()),
+  requireUser: async () => ({ id: "isolated-reviewer", name: "Reviewer" }),
+}));
+
 const initialDate = new Date("2026-12-05T12:00:00.000Z");
 const key = (value: string) => value.repeat(64);
 const config: IsolationConfig = {

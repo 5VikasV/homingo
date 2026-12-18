@@ -1,0 +1,739 @@
+{
+  "name": "Nightshift \u00b7 AI repair controller",
+  "nodes": [
+    {
+      "id": "ai-trigger",
+      "name": "Receive AI investigation",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        360
+      ],
+      "webhookId": "SET_DURING_SETUP",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "SET_DURING_SETUP",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SET_DURING_SETUP",
+          "name": "Nightshift callback authentication"
+        }
+      }
+    },
+    {
+      "id": "ai-prepare",
+      "name": "Validate target and admission",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        360
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "APP_URL/api/ai-runs/internal/prepare",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { runId: $json.body.runId, revision: 0, executionId: $execution.id } }}",
+        "options": {
+          "timeout": 110000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SET_DURING_SETUP",
+          "name": "Nightshift callback authentication"
+        }
+      }
+    },
+    {
+      "id": "ai-route",
+      "name": "Route the actual next action",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        510,
+        360
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "route-baseline",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "baseline",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Execute submitted source"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "route-model",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "model",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Ask the repair agent"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "route-inspect",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "inspect",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Inspect observed evidence"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "route-experiment",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "experiment",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Run requested experiment"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "route-patch",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "patch",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Validate and test generated code"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "route-freeze",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "freeze",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Commit independent final corpus"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "route-certify",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "certify",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Verify the frozen candidate"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "route-finalize",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "finalize",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Save certificate and release resources"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "route-done",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "done",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Completed investigation"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      }
+    },
+    {
+      "id": "ai-baseline",
+      "name": "Execute submitted source",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        850,
+        80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "APP_URL/api/ai-runs/internal/baseline",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { runId: $json.runId, revision: $json.revision, executionId: $execution.id } }}",
+        "options": {
+          "timeout": 110000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SET_DURING_SETUP",
+          "name": "Nightshift callback authentication"
+        }
+      }
+    },
+    {
+      "id": "ai-model",
+      "name": "Ask the repair agent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        850,
+        250
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "APP_URL/api/ai-runs/internal/model",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { runId: $json.runId, revision: $json.revision, executionId: $execution.id } }}",
+        "options": {
+          "timeout": 110000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SET_DURING_SETUP",
+          "name": "Nightshift callback authentication"
+        }
+      }
+    },
+    {
+      "id": "ai-inspect",
+      "name": "Inspect observed evidence",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        850,
+        420
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "APP_URL/api/ai-runs/internal/inspect",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { runId: $json.runId, revision: $json.revision, executionId: $execution.id } }}",
+        "options": {
+          "timeout": 110000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SET_DURING_SETUP",
+          "name": "Nightshift callback authentication"
+        }
+      }
+    },
+    {
+      "id": "ai-experiment",
+      "name": "Run requested experiment",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        850,
+        590
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "APP_URL/api/ai-runs/internal/experiment",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { runId: $json.runId, revision: $json.revision, executionId: $execution.id } }}",
+        "options": {
+          "timeout": 110000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SET_DURING_SETUP",
+          "name": "Nightshift callback authentication"
+        }
+      }
+    },
+    {
+      "id": "ai-patch",
+      "name": "Validate and test generated code",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        850,
+        760
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "APP_URL/api/ai-runs/internal/patch",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { runId: $json.runId, revision: $json.revision, executionId: $execution.id } }}",
+        "options": {
+          "timeout": 110000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SET_DURING_SETUP",
+          "name": "Nightshift callback authentication"
+        }
+      }
+    },
+    {
+      "id": "ai-freeze",
+      "name": "Commit independent final corpus",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        850,
+        930
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "APP_URL/api/ai-runs/internal/freeze",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { runId: $json.runId, revision: $json.revision, executionId: $execution.id } }}",
+        "options": {
+          "timeout": 110000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SET_DURING_SETUP",
+          "name": "Nightshift callback authentication"
+        }
+      }
+    },
+    {
+      "id": "ai-certify",
+      "name": "Verify the frozen candidate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        850,
+        1100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "APP_URL/api/ai-runs/internal/certify",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { runId: $json.runId, revision: $json.revision, executionId: $execution.id } }}",
+        "options": {
+          "timeout": 110000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SET_DURING_SETUP",
+          "name": "Nightshift callback authentication"
+        }
+      }
+    },
+    {
+      "id": "ai-finalize",
+      "name": "Save certificate and release resources",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        850,
+        1270
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "APP_URL/api/ai-runs/internal/finalize",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { runId: $json.runId, revision: $json.revision, executionId: $execution.id } }}",
+        "options": {
+          "timeout": 110000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SET_DURING_SETUP",
+          "name": "Nightshift callback authentication"
+        }
+      }
+    },
+    {
+      "id": "ai-complete",
+      "name": "Return retained outcome",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        850,
+        1450
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ { runId: $json.runId, status: $json.status, revision: $json.revision } }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "ai-invalid",
+      "name": "Reject unknown workflow state",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        850,
+        1620
+      ],
+      "parameters": {
+        "errorMessage": "The AI repair workflow returned an unsupported next action."
+      }
+    }
+  ],
+  "connections": {
+    "Receive AI investigation": {
+      "main": [
+        [
+          {
+            "node": "Validate target and admission",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate target and admission": {
+      "main": [
+        [
+          {
+            "node": "Route the actual next action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute submitted source": {
+      "main": [
+        [
+          {
+            "node": "Route the actual next action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask the repair agent": {
+      "main": [
+        [
+          {
+            "node": "Route the actual next action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inspect observed evidence": {
+      "main": [
+        [
+          {
+            "node": "Route the actual next action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run requested experiment": {
+      "main": [
+        [
+          {
+            "node": "Route the actual next action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate and test generated code": {
+      "main": [
+        [
+          {
+            "node": "Route the actual next action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Commit independent final corpus": {
+      "main": [
+        [
+          {
+            "node": "Route the actual next action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify the frozen candidate": {
+      "main": [
+        [
+          {
+            "node": "Route the actual next action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save certificate and release resources": {
+      "main": [
+        [
+          {
+            "node": "Route the actual next action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route the actual next action": {
+      "main": [
+        [
+          {
+            "node": "Execute submitted source",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask the repair agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Inspect observed evidence",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Run requested experiment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Validate and test generated code",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Commit independent final corpus",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Verify the frozen candidate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save certificate and release resources",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return retained outcome",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject unknown workflow state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 600,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveExecutionProgress": true
+  }
+}

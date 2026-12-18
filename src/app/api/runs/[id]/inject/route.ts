@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireUser } from "@/server/access";
+import { digest } from "@/server/http";
 import { start } from "workflow/api";
 import { investigateRun } from "@/workflows/incident";
-import { assertSameOrigin, owner, failure } from "@/server/http";
+import { assertSameOrigin, failure } from "@/server/http";
 import {
   abortRun,
   assertNotExpired,
@@ -15,10 +17,11 @@ export async function POST(
   context: { params: Promise<{ id: string }> },
 ) {
   try {
+    const user = await requireUser(request);
     assertSameOrigin(request);
     requireLive();
     const { id } = await context.params,
-      stored = await ownedRun(id, owner(request));
+      stored = await ownedRun(id, digest(user.id));
     await assertNotExpired(stored);
     if (stored.run.phase === "escalated" || stored.run.phase === "expired")
       throw new ApiError(

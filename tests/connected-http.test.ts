@@ -2,7 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ConnectedInvestigation } from "../src/lib/connected/types";
 import { connectedConfig } from "../src/server/connected/config";
 import { investigationOwnerCookie } from "../src/server/connected/http";
-import { POST as startPublic } from "../src/app/api/investigations/route";
+import { ApiError } from "../src/server/config";
+import {
+  POST as startPublic,
+  GET as listPublic,
+} from "../src/app/api/investigations/route";
 import { POST as startPrivate } from "../src/app/api/investigations/internal/start/route";
 import { POST as callback } from "../src/app/api/investigations/internal/[stage]/route";
 import {
@@ -17,6 +21,21 @@ const methods = vi.hoisted(() => ({
   advance: vi.fn(),
   cancel: vi.fn(),
   list: vi.fn(),
+}));
+const account = vi.hoisted(() => ({ id: "account-one" as string | null }));
+vi.mock("../src/server/access", () => ({
+  requireUser: async () => {
+    if (!account.id)
+      throw new ApiError(401, "Sign in with GitHub.", "SIGN_IN_REQUIRED");
+    return { id: account.id, name: "Reviewer" };
+  },
+  requireRunOwner: async (_id: string, userId: string) => {
+    if (userId !== "account-one")
+      throw new ApiError(404, "Run not found.", "NOT_FOUND");
+  },
+  PUBLISHED_INVESTIGATION_IDS: new Set([
+    "dda0bb4a-4e06-4a29-aa83-df7e96d0464c",
+  ]),
 }));
 vi.mock("../src/server/connected/runtime", () => ({
   connectedService: () => methods,
@@ -46,6 +65,7 @@ const record = (): ConnectedInvestigation => ({
   updatedAt: "2026-12-05T12:00:00.000Z",
   runtimeVersion: "unit",
   orchestration: "n8n-cloud",
+  ownerId: "account-one",
   events: [],
 });
 const request = (
@@ -68,6 +88,7 @@ const request = (
   });
 
 beforeEach(() => {
+  account.id = "account-one";
   vi.clearAllMocks();
   for (const [key, value] of Object.entries(configValues))
     vi.stubEnv(key, value);
@@ -83,6 +104,7 @@ beforeEach(() => {
     status: "running",
   });
   methods.cancel.mockResolvedValue({ ...record(), status: "cancelled" });
+  methods.list.mockResolvedValue([record()]);
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -158,23 +180,27 @@ describe("Connected HTTP rollout and ownership", () => {
     ).toBe(404);
   });
 
-  it("gives a new browser a run-bound HttpOnly capability but never grants one for a reused run", async () => {
+  it("uses the verified account for new and reused runs instead of anonymous browser cookies", async () => {
     const response = await startPublic(request("/api/investigations"));
     expect(response.status).toBe(202);
     expect((await response.json()).canCancel).toBe(true);
-    expect(response.headers.get("Set-Cookie")).toContain("HttpOnly");
-    expect(response.headers.get("Set-Cookie")).toContain("SameSite=Lax");
+    expect(response.headers.get("Set-Cookie")).toBeNull();
+    expect(methods.create).toHaveBeenCalledWith(
+      "payments",
+      1842,
+      "account-one",
+    );
     methods.create.mockResolvedValue({
       id,
       reused: true,
       investigation: record(),
     });
     const reused = await startPublic(request("/api/investigations"));
-    expect((await reused.json()).canCancel).toBe(false);
+    expect((await reused.json()).canCancel).toBe(true);
     expect(reused.headers.get("Set-Cookie")).toBeNull();
   });
 
-  it("rejects cross-origin creation and cancellation from a different browser", async () => {
+  it("rejects cross-origin creation and cancellation from a different account", async () => {
     expect(
       (
         await startPublic(
@@ -183,10 +209,12 @@ describe("Connected HTTP rollout and ownership", () => {
       ).status,
     ).toBe(403);
     const context = { params: Promise.resolve({ id }) };
+    account.id = "other-account";
     expect(
       (await stop(request(`/api/investigations/${id}`), context)).status,
-    ).toBe(403);
+    ).toBe(404);
     expect(methods.cancel).not.toHaveBeenCalled();
+    account.id = "account-one";
     const cookie = investigationOwnerCookie(id, connectedConfig()).split(
       ";",
     )[0];
@@ -196,6 +224,62 @@ describe("Connected HTTP rollout and ownership", () => {
     );
     expect(response.status).toBe(200);
     expect((await response.json()).investigation.status).toBe("cancelled");
+  });
+
+  it("rejects anonymous creation before calling the investigation service", async () => {
+    account.id = null;
+    const result = await startPublic(request("/api/investigations"));
+    expect(result.status).toBe(401);
+    expect(methods.create).not.toHaveBeenCalled();
+  });
+
+  it("does not expose another account's private progress", async () => {
+    account.id = "other-account";
+    const response = await read(
+      new Request(`${origin}/api/investigations/${id}`),
+      { params: Promise.resolve({ id }) },
+    );
+    expect(response.status).toBe(404);
+  });
+
+  it("filters history through the authenticated account", async () => {
+    const response = await listPublic(
+      new Request(`${origin}/api/investigations`),
+    );
+    expect(response.status).toBe(200);
+    expect(methods.list).toHaveBeenCalledWith("account-one");
+  });
+
+  it("preserves only curated, completed, ownerless legacy receipts for public reading", async () => {
+    account.id = null;
+    const legacyId = "dda0bb4a-4e06-4a29-aa83-df7e96d0464c";
+    methods.get.mockResolvedValue({
+      ...record(),
+      id: legacyId,
+      status: "completed",
+      ownerId: undefined,
+    });
+    const context = { params: Promise.resolve({ id: legacyId }) };
+    const response = await read(
+      new Request(`${origin}/api/investigations/${legacyId}`),
+      context,
+    );
+    expect(response.status).toBe(200);
+    expect((await response.json()).canCancel).toBe(false);
+    methods.get.mockResolvedValue({
+      ...record(),
+      id: legacyId,
+      status: "running",
+      ownerId: undefined,
+    });
+    expect(
+      (
+        await read(
+          new Request(`${origin}/api/investigations/${legacyId}`),
+          context,
+        )
+      ).status,
+    ).toBe(404);
   });
 
   it("reports only configuration state from the public readiness endpoint", async () => {

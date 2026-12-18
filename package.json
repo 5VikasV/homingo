@@ -17,16 +17,21 @@
     "check:adversarial": "node --import tsx scripts/verify-adversarial.ts",
     "test:browser": "playwright test",
     "smoke:live": "node --import tsx scripts/smoke-live.ts",
-    "setup:connected": "tsx scripts/setup-connected.ts"
+    "setup:connected": "tsx scripts/setup-connected.ts",
+    "setup:ai": "node --import tsx scripts/setup-ai-repair.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",
     "@vercel/sandbox": "latest",
+    "acorn": "^8.19.2",
+    "better-auth": "^1.7.30",
     "lucide-react": "^0.468.0",
     "motion": "^12.23.24",
     "next": "latest",
+    "pg": "^8.23.1",
     "react": "latest",
     "react-dom": "latest",
+    "ses": "^2.4.1",
     "workflow": "latest",
     "zod": "^4.1.13"
   },
@@ -38,6 +43,7 @@
     "@playwright/test": "latest",
     "@tailwindcss/postcss": "^4.1.17",
     "@types/node": "latest",
+    "@types/pg": "^8.23.1",
     "@types/react": "latest",
     "@types/react-dom": "latest",
     "prettier": "^3.10.1",

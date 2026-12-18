@@ -236,7 +236,7 @@ test("an archived guided incident continues with its recorded v2 engine and expo
       events: [],
     },
   );
-  await page.goto("/workspace");
+  await page.goto("/workspace?view=checkout");
   await expect(page.getByTestId("workspace-phase")).toContainText(
     "Failure detected",
   );

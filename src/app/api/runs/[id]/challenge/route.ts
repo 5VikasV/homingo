@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { assertSameOrigin, owner, failure } from "@/server/http";
+import { requireUser } from "@/server/access";
+import { digest } from "@/server/http";
+import { assertSameOrigin, failure } from "@/server/http";
 import {
   assertNotExpired,
   claimOperation,
@@ -18,10 +20,11 @@ export async function POST(
   context: { params: Promise<{ id: string }> },
 ) {
   try {
+    const user = await requireUser(request);
     assertSameOrigin(request);
     requireLive();
     const { id } = await context.params,
-      stored = await ownedRun(id, owner(request));
+      stored = await ownedRun(id, digest(user.id));
     await assertNotExpired(stored);
     const run = stored.run;
     if (run.phase !== "verified" || !run.candidate || !run.verification?.passed)
@@ -49,7 +52,7 @@ export async function POST(
       true,
       `challenge-${run.challenges.length}`,
     );
-    const latest = await ownedRun(id, owner(request));
+    const latest = await ownedRun(id, digest(user.id));
     if (latest.run.phase !== "verified")
       throw new ApiError(
         410,

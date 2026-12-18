@@ -17,11 +17,17 @@ export default async function WorkspacePage({
       initialScenario={params.scenario === "cache" ? "cache" : "payments"}
       startIncident={params.start === "incident"}
       initialView={
-        params.view === "paradox"
-          ? "paradox"
-          : params.view === "simulation"
-            ? "simulation"
-            : "checkout"
+        params.view === "ai"
+          ? "ai"
+          : params.view === "paradox"
+            ? "paradox"
+            : params.view === "simulation"
+              ? "simulation"
+              : params.view === "connected"
+                ? "connected"
+                : params.view === "checkout" || params.scenario || params.start
+                  ? "checkout"
+                  : "ai"
       }
     />
   );

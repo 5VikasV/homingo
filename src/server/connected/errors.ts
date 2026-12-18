@@ -1,3 +1,5 @@
+import { ApiError } from "../config";
+
 export class ConnectedError extends Error {
   constructor(
     public status: number,
@@ -10,7 +12,7 @@ export class ConnectedError extends Error {
 }
 
 export function publicConnectedError(error: unknown) {
-  return error instanceof ConnectedError
+  return error instanceof ConnectedError || error instanceof ApiError
     ? { status: error.status, body: { error: error.message, code: error.code } }
     : {
         status: 502,

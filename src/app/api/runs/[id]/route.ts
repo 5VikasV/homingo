@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { owner, failure } from "@/server/http";
+import { requireUser } from "@/server/access";
+import { digest } from "@/server/http";
+import { failure } from "@/server/http";
 import { ownedRun } from "@/server/store";
 export const runtime = "nodejs";
 export async function GET(
@@ -7,8 +9,9 @@ export async function GET(
   context: { params: Promise<{ id: string }> },
 ) {
   try {
+    const user = await requireUser(request);
     const { id } = await context.params;
-    const { run } = await ownedRun(id, owner(request));
+    const { run } = await ownedRun(id, digest(user.id));
     return NextResponse.json(
       { run },
       { headers: { "cache-control": "no-store" } },

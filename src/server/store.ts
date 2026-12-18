@@ -107,6 +107,14 @@ export async function createRun(
 }
 export async function releaseRun(id: string) {
   await database()`UPDATE ns_quota SET active_run=NULL, active_until=NULL WHERE id='global' AND active_run=${id}`;
+  const { finishRunAccess } = await import("./access");
+  const stored = await readRun(id).catch(() => null);
+  await finishRunAccess(
+    id,
+    stored && ["verified", "expired"].includes(stored.run.phase)
+      ? "completed"
+      : "failed",
+  );
 }
 export async function abortRun(id: string, detail: string) {
   const { run } = await readRun(id);

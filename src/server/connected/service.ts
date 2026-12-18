@@ -32,6 +32,7 @@ import type {
   ReplayResult,
 } from "@/lib/verification/types";
 import { ConnectedError } from "./errors";
+import { reserveAccess, finishAccess, finishRunAccess } from "../access";
 import type { InvestigationStore, StoredInvestigation } from "./store";
 
 const MAX_DAILY_RUNS = 8;
@@ -378,6 +379,8 @@ export function createInvestigationService(
       message,
     );
     await store.replace(stored, failed);
+    if (stored.record.ownerId)
+      await finishRunAccess(stored.record.id, "failed");
   };
 
   async function get(id: string): Promise<ConnectedInvestigation> {
@@ -443,7 +446,7 @@ export function createInvestigationService(
     return record;
   }
 
-  async function create(scenario: ScenarioId, seed: number) {
+  async function create(scenario: ScenarioId, seed: number, ownerId?: string) {
     if (
       (scenario !== "payments" && scenario !== "cache") ||
       !Number.isSafeInteger(seed) ||
@@ -458,6 +461,7 @@ export function createInvestigationService(
     const today = await store.list(dayStart(now()));
     const reusable = today.find(
       (item) =>
+        item.record.ownerId === ownerId &&
         item.record.scenario === scenario &&
         item.record.seed === seed &&
         item.record.runtimeVersion === RUNTIME_VERSION &&
@@ -478,11 +482,31 @@ export function createInvestigationService(
         "DAILY_LIMIT",
         "Today's connected investigation limit has been reached. Existing receipts remain available.",
       );
+    const runId = makeId();
+    const reservation = ownerId
+      ? await reserveAccess({
+          userId: ownerId,
+          resource: "connected",
+          key: `${scenario}:${seed}:${RUNTIME_VERSION}`,
+          runId,
+        })
+      : undefined;
+    if (reservation?.reused) {
+      if (reservation.runId) {
+        const investigation = await get(reservation.runId);
+        return { id: investigation.id, reused: true, investigation };
+      }
+      throw new ConnectedError(
+        409,
+        "RESERVATION_PENDING",
+        "This investigation is already reserved. Open its existing progress.",
+      );
+    }
     const at = now().toISOString();
     const record = event(
       {
         version: 1,
-        id: makeId(),
+        id: runId,
         scenario,
         seed,
         stage: "queued",
@@ -493,12 +517,19 @@ export function createInvestigationService(
         runtimeVersion: RUNTIME_VERSION,
         explorationVersion: 1,
         orchestration,
+        ...(ownerId ? { ownerId, accessReservationId: reservation!.id } : {}),
       },
       "queued",
       "started",
       "The server saved this request before starting its workflow.",
     );
-    const stored = await store.insert(record);
+    let stored: StoredInvestigation;
+    try {
+      stored = await store.insert(record);
+    } catch (error) {
+      if (reservation) await finishAccess(reservation.id, "failed");
+      throw error;
+    }
     // Reserve capacity durably before any workflow or billable research request.
     const reserved = await store.list(dayStart(now()));
     const ordered = [...reserved].sort(
@@ -791,6 +822,8 @@ export function createInvestigationService(
           "STAGE_CHANGED",
           "This investigation changed before the result could be saved.",
         );
+      if (saved.record.ownerId && step === "complete")
+        await finishRunAccess(id, "completed");
       return saved.record;
     } catch (error) {
       const latest = await load(id);
@@ -815,6 +848,7 @@ export function createInvestigationService(
       "The owner stopped the investigation. Later workflow results will not be accepted.",
     );
     await store.replace(current, cancelled);
+    if (current.record.ownerId) await finishRunAccess(id, "cancelled");
     return get(id);
   }
 
@@ -823,10 +857,11 @@ export function createInvestigationService(
     get,
     advance,
     cancel,
-    list: async () =>
+    list: async (ownerId?: string) =>
       Promise.all(
         (await store.list(dayStart(new Date(now().getTime() - 6 * 86_400_000))))
           .filter((item) => item.record.orchestration === "n8n-cloud")
+          .filter((item) => item.record.ownerId === ownerId)
           .slice(0, 8)
           .map((item) => validateSavedProof(item.record)),
       ),

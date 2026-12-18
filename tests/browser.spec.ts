@@ -62,7 +62,7 @@ async function strengthen(page: Page) {
   await expect(map.locator('button[data-status="failed"]')).toHaveCount(0);
 }
 
-test("landing explains the product and opens a real payment incident", async ({
+test("landing explains the product, opens AI Repair and preserves reference incidents", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -105,7 +105,9 @@ test("landing explains the product and opens a real payment incident", async ({
     .getByRole("link", { name: "Start Investigation", exact: true })
     .first()
     .click();
-  await expect(page).toHaveURL(/\/workspace/);
+  await expect(page).toHaveURL(/\/workspace\?view=ai/);
+  await expect(page.getByTestId("ai-repair-workspace")).toBeVisible();
+  await openIncident(page);
   await expect(page.getByTestId("workspace-phase")).toContainText(
     "Failure detected",
   );
@@ -283,6 +285,8 @@ test("phone and tablet layouts retain readable controls without document overflo
     .getByRole("link", { name: "Start Investigation", exact: true })
     .first()
     .click();
+  await expect(page.getByTestId("ai-repair-workspace")).toBeVisible();
+  await openIncident(page);
   await expect(page.getByTestId("workspace-phase")).toContainText(
     "Failure detected",
   );
@@ -385,6 +389,8 @@ test("reduced motion and unavailable WebGL preserve the full entry flow", async 
     .first();
   await launch.focus();
   await page.keyboard.press("Enter");
+  await expect(page.getByTestId("ai-repair-workspace")).toBeVisible();
+  await openIncident(page);
   await expect(page.getByTestId("workspace-phase")).toContainText(
     "Failure detected",
   );
@@ -455,6 +461,8 @@ test("records the failure-to-regression showcase @showcase", async ({
     .getByRole("link", { name: "Start Investigation", exact: true })
     .first()
     .click();
+  await expect(page.getByTestId("ai-repair-workspace")).toBeVisible();
+  await openIncident(page);
   await expect(page.getByTestId("workspace-phase")).toContainText(
     "Failure detected",
   );

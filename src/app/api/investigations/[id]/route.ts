@@ -8,12 +8,15 @@ import {
 import {
   connectedFailure,
   connectedJson,
-  isInvestigationOwner,
   parseInvestigationId,
-  requireInvestigationOwner,
 } from "@/server/connected/http";
 import { connectedService } from "@/server/connected/runtime";
 import { ConnectedError } from "@/server/connected/errors";
+import {
+  requireUser,
+  requireRunOwner,
+  PUBLISHED_INVESTIGATION_IDS,
+} from "@/server/access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,7 +31,27 @@ export async function GET(request: Request, context: Context) {
       requireConnectedConfiguration(config);
     } else requireConnected(config);
     const id = parseInvestigationId((await context.params).id);
+    const internal = request.headers.has("x-nightshift-secret");
+    const user =
+      internal || PUBLISHED_INVESTIGATION_IDS.has(id)
+        ? null
+        : await requireUser(request);
+    if (user) await requireRunOwner(id, user.id);
     const investigation = await connectedService(config).get(id);
+    if (
+      !internal &&
+      !(
+        PUBLISHED_INVESTIGATION_IDS.has(id) &&
+        investigation.status === "completed" &&
+        !investigation.ownerId
+      ) &&
+      (!user || investigation.ownerId !== user.id)
+    )
+      throw new ConnectedError(
+        404,
+        "INVESTIGATION_NOT_FOUND",
+        "This investigation could not be found.",
+      );
     if (
       !request.headers.has("x-nightshift-secret") &&
       investigation.orchestration !== "n8n-cloud"
@@ -42,7 +65,7 @@ export async function GET(request: Request, context: Context) {
       investigation,
       canCancel:
         !["completed", "failed", "cancelled"].includes(investigation.status) &&
-        isInvestigationOwner(request, id, config),
+        Boolean(user && investigation.ownerId === user.id),
     });
   } catch (error) {
     return connectedFailure(error);
@@ -51,10 +74,18 @@ export async function GET(request: Request, context: Context) {
 
 export async function DELETE(request: Request, context: Context) {
   try {
+    const user = await requireUser(request);
     const config = requireConnected();
     assertConnectedOrigin(request, config);
     const id = parseInvestigationId((await context.params).id);
-    requireInvestigationOwner(request, id, config);
+    await requireRunOwner(id, user.id);
+    const existing = await connectedService(config).get(id);
+    if (existing.ownerId !== user.id)
+      throw new ConnectedError(
+        404,
+        "INVESTIGATION_NOT_FOUND",
+        "This investigation could not be found.",
+      );
     return connectedJson({
       investigation: await connectedService(config).cancel(id),
     });

@@ -56,6 +56,7 @@ import ConnectedInvestigationPanel from "./connected-investigation";
 import ExecutionLab from "./execution-lab";
 import ExecutionInspector from "./execution-inspector";
 import ParadoxWorkspace from "./paradox-workspace";
+import AIRepairWorkspace from "./ai-repair-workspace";
 import { HowTo, StepTag } from "./ui";
 import ui from "./ui.module.css";
 import styles from "./workspace.module.css";
@@ -104,10 +105,18 @@ const story = {
 };
 const modes = [
   {
+    id: "ai",
+    label: "AI Repair",
+    caption:
+      "Submit code. Inspect a model-written repair and independent proof.",
+    badge: "Start here",
+    Icon: Code2,
+  },
+  {
     id: "checkout",
     label: "Checkout workspace",
     caption: "Guided repair: five steps from failure to verified fix.",
-    badge: "Start here",
+    badge: "Reference checkout",
     Icon: FlaskConical,
   },
   {
@@ -135,7 +144,11 @@ const modes = [
 const journey = [
   { title: "Reproduce", caption: "Watch the failure happen", Icon: Activity },
   { title: "Repair", caption: "Find a fix that passes", Icon: GitBranch },
-  { title: "Challenge", caption: "Attack it with 32 conditions", Icon: ScanLine },
+  {
+    title: "Challenge",
+    caption: "Attack it with 32 conditions",
+    Icon: ScanLine,
+  },
   {
     title: "Strengthen",
     caption: "Fix what the challenge found",
@@ -249,11 +262,11 @@ function reportHTML(session: IncidentSession) {
 export default function ProductWorkspace({
   initialScenario = "payments",
   startIncident = false,
-  initialView = "checkout",
+  initialView = "ai",
 }: {
   initialScenario?: ScenarioId;
   startIncident?: boolean;
-  initialView?: "checkout" | "simulation" | "paradox";
+  initialView?: "ai" | "checkout" | "simulation" | "paradox" | "connected";
 }) {
   const control = useIncidentSession(initialScenario, startIncident);
   const { session, busy, selectedCell, setSelectedCell } = control;
@@ -265,7 +278,7 @@ export default function ProductWorkspace({
   );
   const [toast, setToast] = useState("");
   const [workspaceView, setWorkspaceView] = useState<
-    "checkout" | "simulation" | "connected" | "paradox"
+    "ai" | "checkout" | "simulation" | "connected" | "paradox"
   >(startIncident ? "checkout" : initialView);
   const [exporting, setExporting] = useState(false);
   const [filter, setFilter] = useState("");
@@ -316,30 +329,7 @@ export default function ProductWorkspace({
   );
 
   useEffect(() => {
-    try {
-      if (
-        startIncident ||
-        initialView === "simulation" ||
-        initialView === "paradox"
-      )
-        sessionStorage.setItem(
-          "nightshift:workspace:view:v1",
-          startIncident ? "checkout" : initialView,
-        );
-      else {
-        const savedView = sessionStorage.getItem(
-          "nightshift:workspace:view:v1",
-        );
-        if (
-          savedView === "connected" ||
-          savedView === "simulation" ||
-          savedView === "paradox"
-        )
-          setWorkspaceView(savedView);
-      }
-    } catch {
-      // Switching views still works when browser storage is unavailable.
-    }
+    setWorkspaceView(startIncident ? "checkout" : initialView);
   }, [startIncident, initialView]);
   useEffect(() => {
     if (!toast) return;
@@ -360,13 +350,17 @@ export default function ProductWorkspace({
   }, [phase]);
 
   function changeWorkspaceView(
-    next: "checkout" | "simulation" | "connected" | "paradox",
+    next: "ai" | "checkout" | "simulation" | "connected" | "paradox",
   ) {
     setWorkspaceView(next);
     setPanel(null);
     setToast("");
     try {
       sessionStorage.setItem("nightshift:workspace:view:v1", next);
+      const url = new URL(window.location.href);
+      url.searchParams.set("view", next);
+      url.searchParams.delete("start");
+      window.history.replaceState(null, "", url);
     } catch {
       /* The view remains usable without persistence. */
     }
@@ -607,7 +601,12 @@ export default function ProductWorkspace({
               </>
             ) : (
               <span className={styles.modeBadge}>
-                {workspaceView === "connected" ? (
+                {workspaceView === "ai" ? (
+                  <>
+                    <Code2 size={16} />
+                    Model + independent verification
+                  </>
+                ) : workspaceView === "connected" ? (
                   <>
                     <Globe2 size={16} />
                     n8n + Olostep
@@ -658,6 +657,7 @@ export default function ProductWorkspace({
                   return;
                 event.preventDefault();
                 const views = [
+                  "ai",
                   "checkout",
                   "simulation",
                   "paradox",
@@ -699,7 +699,10 @@ export default function ProductWorkspace({
             </button>
           ))}
         </div>
-        <div className={styles.incidentBar}>
+        <div
+          className={styles.incidentBar}
+          style={workspaceView === "ai" ? { display: "none" } : undefined}
+        >
           <div className={styles.incidentIntro}>
             <span className={styles.eyebrow}>
               <span className={styles.liveDot} />
@@ -782,6 +785,15 @@ export default function ProductWorkspace({
         </div>
 
         <section
+          id="workspace-panel-ai"
+          role="tabpanel"
+          aria-labelledby="workspace-view-ai"
+          hidden={workspaceView !== "ai"}
+        >
+          {workspaceView === "ai" && <AIRepairWorkspace active />}
+        </section>
+
+        <section
           id="workspace-panel-connected"
           role="tabpanel"
           aria-labelledby="workspace-view-connected"
@@ -852,7 +864,9 @@ export default function ProductWorkspace({
                   {phaseLabels[phase]}
                 </span>
                 <strong>
-                  {complete ? "All five steps complete" : `Step ${activeStep + 1} of 5`}
+                  {complete
+                    ? "All five steps complete"
+                    : `Step ${activeStep + 1} of 5`}
                 </strong>
                 <span className={styles.segments} aria-hidden="true">
                   {journey.map(({ title }, index) => (
@@ -1846,40 +1860,69 @@ export default function ProductWorkspace({
           onClose={() => setPanel(null)}
         >
           <div className={styles.methodSteps}>
-            {[
-              {
-                Icon: Activity,
-                title: "Reproduce the customer failure",
-                text:
-                  workspaceView === "connected"
-                    ? "An n8n workflow runs the reference checkout on the server. Requests execute against its payment ledger or customer catalog, with a fixed fault still active."
-                    : "A reference checkout runs in your browser. Requests execute against its payment ledger or customer catalog, while a fixed fault remains active.",
-              },
-              ...(workspaceView === "connected"
-                ? [
-                    {
-                      Icon: Globe2,
-                      title: "Ground the investigation in cited evidence",
-                      text: "Olostep retrieves relevant documentation and supplies an investigation with source links. External context explains the observed behavior; independent checks determine the repair's result.",
-                    },
-                  ]
-                : []),
-              {
-                Icon: GitBranch,
-                title: "Compare executable repair strategies",
-                text: "A bounded search checks declared identity and retry policies against the same requests. A candidate must pass ordinary business checks first.",
-              },
-              {
-                Icon: ScanLine,
-                title: "Look for the failure it missed",
-                text: "Generated workloads vary retries, concurrency, customer identity, currency, and cache conditions. Failed conditions are reduced while preserving their initial state and fault.",
-              },
-              {
-                Icon: ShieldCheck,
-                title: "Keep the evidence and regression",
-                text: "The stronger repair must pass the retained failure and the entire challenge. Export the check to rerun it independently with Node.",
-              },
-            ].map(({ Icon, title, text }) => (
+            {(workspaceView === "ai"
+              ? [
+                  {
+                    Icon: Lock,
+                    title: "Reserve a private investigation",
+                    text: "Email sign-in and an approved invitation identify the account. The server reserves its execution and inference allowance before starting provider work.",
+                  },
+                  {
+                    Icon: Code2,
+                    title: "Investigate your actual source",
+                    text: "The model inspects the submitted JavaScript handler, diagnostic examples and independent execution observations. It writes a new candidate rather than selecting a reference policy.",
+                  },
+                  {
+                    Icon: ScanLine,
+                    title: "Execute and challenge the candidate",
+                    text: "The installed source hash, process result, generated fixtures and independently checked business records determine whether the candidate passes.",
+                  },
+                  {
+                    Icon: ShieldCheck,
+                    title: "Certify a frozen repair",
+                    text: "After the source is frozen, independent final fixtures challenge its business behavior. Custom handlers are verified only against their declared examples and relationships.",
+                  },
+                  {
+                    Icon: FileCheck2,
+                    title: "Keep the evidence",
+                    text: "A private investigation record retains actual model provenance, rejected candidates and execution receipts. The Repair Passport lets the evidence leave the website.",
+                  },
+                ]
+              : [
+                  {
+                    Icon: Activity,
+                    title: "Reproduce the customer failure",
+                    text:
+                      workspaceView === "connected"
+                        ? "An n8n workflow runs the reference checkout on the server. Requests execute against its payment ledger or customer catalog, with a fixed fault still active."
+                        : "A reference checkout runs in your browser. Requests execute against its payment ledger or customer catalog, while a fixed fault remains active.",
+                  },
+                  ...(workspaceView === "connected"
+                    ? [
+                        {
+                          Icon: Globe2,
+                          title: "Ground the investigation in cited evidence",
+                          text: "Olostep retrieves relevant documentation and supplies an investigation with source links. External context explains the observed behavior; independent checks determine the repair's result.",
+                        },
+                      ]
+                    : []),
+                  {
+                    Icon: GitBranch,
+                    title: "Compare executable repair strategies",
+                    text: "A bounded search checks declared identity and retry policies against the same requests. A candidate must pass ordinary business checks first.",
+                  },
+                  {
+                    Icon: ScanLine,
+                    title: "Look for the failure it missed",
+                    text: "Generated workloads vary retries, concurrency, customer identity, currency, and cache conditions. Failed conditions are reduced while preserving their initial state and fault.",
+                  },
+                  {
+                    Icon: ShieldCheck,
+                    title: "Keep the evidence and regression",
+                    text: "The stronger repair must pass the retained failure and the entire challenge. Export the check to rerun it independently with Node.",
+                  },
+                ]
+            ).map(({ Icon, title, text }) => (
               <div key={title}>
                 <span>
                   <Icon size={21} />
@@ -1894,9 +1937,9 @@ export default function ProductWorkspace({
           <div className={styles.methodNote}>
             <Fingerprint size={19} />
             <p>
-              Policy and runtime fingerprints tie the outcome to the source that
-              was tested. Displayed application delays are logical timings;
-              execution duration measures computation.
+              {workspaceView === "ai"
+                ? "Source and fixture hashes bind the receipt to the exact candidate and executed corpus. A configured provider does not establish that an investigation has run."
+                : "Policy and runtime fingerprints tie the outcome to the source that was tested. Displayed application delays are logical timings; execution duration measures computation."}
             </p>
           </div>
           <Link href="/#how-it-works" className="ns-btn ns-btn-secondary">

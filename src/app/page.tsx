@@ -14,7 +14,7 @@ import hero from "@/components/landing/hero.module.css";
 import HowItWorks from "@/components/landing/how-it-works";
 import styles from "@/components/landing/nightshift-home.module.css";
 
-const investigation = "/workspace?scenario=payments&start=incident";
+const investigation = "/workspace?view=ai";
 const simulation = "/workspace?scenario=payments&view=simulation";
 
 export default function Home() {
@@ -28,7 +28,7 @@ export default function Home() {
           <a href="#the-difference">The approach</a>
           <a href="#how-it-works">How it works</a>
           <Link href={simulation}>Simulation</Link>
-          <Link href="/workspace?view=paradox">PARADOX</Link>
+          <Link href="/workspace?view=ai">AI Repair</Link>
         </nav>
         <Link href="/workspace" className={styles.headerAction}>
           Open workspace <ArrowRight size={15} />
@@ -56,9 +56,9 @@ export default function Home() {
                 </span>
               </h1>
               <p className={hero.description}>
-                Discover the failures hiding inside seemingly successful fixes.
-                Challenge repairs, isolate bugs, and verify recovery with
-                reproducible evidence.
+                Submit your code. Let an AI investigator write a repair, then
+                challenge its actual source with independent business checks.
+                Keep the evidence that proves what survived.
               </p>
               <div className={hero.actions}>
                 <Link
@@ -91,8 +91,8 @@ export default function Home() {
                   <span>simulated downstream services</span>
                 </li>
                 <li>
-                  <strong>0</strong>
-                  <span>accounts or API keys needed</span>
+                  <strong>AI</strong>
+                  <span>new source, independently verified</span>
                 </li>
               </ul>
             </div>
