@@ -100,6 +100,10 @@ it("exports and independently executes actual source after frozen fixture keys c
       certification: final,
     },
   ];
+  const mixed = structuredClone(record);
+  mixed.run.baseline!.execution.receipt.runtimeVersion =
+    "nightshift-source-execution/1.0.0";
+  await expect(aiPassport(mixed)).rejects.toThrow("mixed execution runtimes");
   const archive = await aiPassport(persistedKeyOrder(record)),
     view = new DataView(archive.buffer, archive.byteOffset, archive.byteLength),
     decoder = new TextDecoder(),

@@ -276,7 +276,11 @@ export function generateFixtures(
   contractId: ContractId,
   seed: number,
   examples?: RepairExample[],
-  options: { count?: number; provenance?: RepairFixture["provenance"] } = {},
+  options: {
+    count?: number;
+    provenance?: RepairFixture["provenance"];
+    version?: 1 | 2;
+  } = {},
 ): RepairFixture[] {
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff)
     throw new Error("Use an unsigned integer fixture seed.");
@@ -286,7 +290,14 @@ export function generateFixtures(
   for (let i = 0; i < count; i++) {
     const n = Math.floor(random() * 9000),
       tenant = i % 2 ? `org:${seed}` : `org-${seed}`,
-      amount = 100 + n;
+      amount =
+        contractId === "payments" && options.version !== 1
+          ? i % 4 === 0
+            ? 1
+            : i % 4 === 2
+              ? 999_999_999
+              : 100 + n
+          : 100 + n;
     let input: JsonValue;
     if (contractId === "payments")
       input = {
@@ -431,6 +442,17 @@ export function generateFixtures(
         provenance: options.provenance ?? "generated",
       });
       continue;
+    }
+    if (contractId === "payments" && options.version !== 1 && i % 4 !== 0) {
+      const payment = input as { events: { [key: string]: JsonValue }[] };
+      payment.events = payment.events.map((event, index) => ({
+        ...event,
+        concurrentGroup: "checkout-wave",
+        loseAck: i % 4 === 2 ? false : event.loseAck,
+        // Deterministically vary arrival order as well as lost acknowledgements.
+        ...(index === 1 && i % 4 === 3 ? { loseAck: true } : {}),
+      }));
+      if (i % 4 === 3) payment.events.reverse();
     }
     result.push({
       id: `generated-${seed}-${i}`,

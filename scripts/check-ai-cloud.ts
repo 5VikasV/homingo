@@ -66,6 +66,17 @@ export function cloudCanaryInput(
         },
       ],
       relations: ["order-independent"],
+      validationExamples: [
+        {
+          input: {
+            items: [
+              { unitPriceCents: 100, quantity: 0 },
+              { unitPriceCents: 37, quantity: 4 },
+            ],
+          },
+          expected: { totalCents: 148 },
+        },
+      ],
     };
   check(contractId === "payments");
   const target = targetContract("payments");

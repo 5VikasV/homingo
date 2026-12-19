@@ -292,6 +292,9 @@ test("custom source and relationships reach the authenticated API and a mismatch
     contractId: "custom-json",
     source: run.originalSource,
     relations: ["order-independent"],
+    validationExamples: [
+      { input: { items: [8, -2, 3] }, expected: { total: 9 } },
+    ],
   });
   await page
     .getByRole("tab", { name: "Source comparison", exact: true })

@@ -97,7 +97,26 @@ export async function aiPassport(
     throw new Error(
       "A matching final verified candidate is required for a Passport.",
     );
-  const files = await portableRuntimeFiles();
+  const runtimeVersion = run.finalVerification.execution.receipt.runtimeVersion;
+  const retainedExecutions = [
+    run.baseline,
+    run.finalVerification,
+    ...run.candidates.flatMap((candidate) => [
+      candidate.verification,
+      candidate.certification,
+    ]),
+  ];
+  if (
+    retainedExecutions.some(
+      (execution) =>
+        execution &&
+        execution.execution.receipt.runtimeVersion !== runtimeVersion,
+    )
+  )
+    throw new Error(
+      "The investigation contains mixed execution runtimes. Start a fresh investigation for a reproducible Passport.",
+    );
+  const files = await portableRuntimeFiles(runtimeVersion);
   files.set(
     "canonical.mjs",
     "export const canonicalJson = " + canonicalJson.toString() + ";\n",
@@ -175,7 +194,11 @@ export async function aiPassport(
   );
   files.set(
     "README.txt",
-    "NIGHTSHIFT AI Repair Passport\nRun: node --test regression.test.mjs\nRequires Node.js 26; no accounts or package installation.\nThe included SES compartment restricts the submitted module. This executes controlled service models, not real merchant transactions.\nProvider response IDs and Sandbox receipts identify observed runs. Checksums are file integrity checks, not a signed provider attestation.\nPrior candidate regressions preserve their actual observed pass/fail outcomes. Prior certification inputs are regenerated only when the retained seed, committed hash and ordered execution IDs all match exactly.\nCustom JSON proof covers only the supplied examples and declared relationships.\n",
+    "NIGHTSHIFT AI Repair Passport\nRun: node --test regression.test.mjs\nRequires Node.js 26; no accounts or package installation.\nThe included SES compartment restricts the submitted module. This executes controlled service models, not real merchant transactions.\nProvider response IDs and Sandbox receipts identify observed runs. Checksums are file integrity checks, not a signed provider attestation.\nPrior candidate regressions preserve their actual observed pass/fail outcomes. Prior certification inputs are regenerated only when the retained seed, committed hash and ordered execution IDs all match exactly.\nCustom JSON proof covers only the supplied examples and declared relationships.\n" +
+      `Runtime: ${run.finalVerification.execution.receipt.runtimeVersion}\nScope: ${run.scope}\nCoverage: ${run.verificationScope ?? "archived; inspect retained fixtures"}\nFinite fixtures and seeds are retained in fixtures.json. Passing these checks does not guarantee correctness on untested inputs, schedules or production environments.\n` +
+      (run.finalVerification.execution.receipt.runtimeVersion.endsWith("/1.0.0")
+        ? "Archived v1: predates concurrent payment execution and stricter payment response ownership checks. Run a fresh investigation for current verification.\n"
+        : ""),
   );
   files.set(
     "SHA256SUMS.txt",

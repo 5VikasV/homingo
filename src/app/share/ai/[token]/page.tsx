@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Brand from "@/components/brand";
 import { aiStore } from "@/server/ai-repair/runtime";
 import { digest, publicAiRun } from "@/server/ai-repair/service";
+import { LEGACY_SOURCE_RUNTIME_VERSION } from "@/server/ai-repair/executor";
 export const dynamic = "force-dynamic";
 export const metadata = {
   title: "NIGHTSHIFT — Published repair evidence",
@@ -31,11 +32,28 @@ export default async function SharedProof({
           <Brand />
         </Link>
         <p className="ns-label">PUBLISHED REPAIR EVIDENCE · READ ONLY</p>
-        <h1>A generated repair. An independent check.</h1>
+        <h1>
+          {run.contractId === "custom-json"
+            ? "A repair checked against supplied examples."
+            : "A generated repair. An independent check."}
+        </h1>
         <p>
           {proof?.testsPassed} checks passed against a committed final corpus.{" "}
           {run.scope}
         </p>
+        <p>
+          Runtime: {proof?.execution.receipt.runtimeVersion}. Seed and exact
+          fixtures are included in the Repair Passport. These finite controlled
+          checks do not prove safety in every production environment.
+        </p>
+        {proof?.execution.receipt.runtimeVersion ===
+          LEGACY_SOURCE_RUNTIME_VERSION && (
+          <p role="note">
+            Archived runtime v1 evidence. This run predates concurrent payment
+            execution and stricter payment response ownership checks. Run a
+            fresh investigation for current verification.
+          </p>
+        )}
         <p>
           <strong>Executed source SHA-256</strong>
           <br />

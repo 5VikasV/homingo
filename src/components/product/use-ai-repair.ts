@@ -9,6 +9,7 @@ export interface RepairSubmission {
   source: string;
   description?: string;
   examples?: RepairExample[];
+  validationExamples?: RepairExample[];
   relations?: string[];
 }
 const isRunning = (run: AiRepairRun | null) =>

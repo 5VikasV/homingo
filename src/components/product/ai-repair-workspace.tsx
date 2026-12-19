@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { STARTER_TARGETS } from "@/lib/ai-repair/contracts";
+import { assertValidationExamples } from "@/lib/ai-repair/validation-examples";
 import type { ContractId } from "@/lib/ai-repair/types";
 import type { AiRepairRun } from "@/lib/ai-repair/run-types";
 import { Briefing, HowTo, StepTag } from "./ui";
@@ -58,6 +59,14 @@ const labels = {
   failed: "Investigation interrupted",
   cancelled: "Investigation cancelled",
 };
+const verificationLabel = (run: AiRepairRun) =>
+  run.status === "verified" && run.contractId === "custom-json"
+    ? run.verificationScope === "held-out-examples"
+      ? "Held-out examples verified"
+      : "Declared examples verified"
+    : labels[run.status];
+const defaultValidationExamples = () =>
+  json([{ input: { items: [8, -2, 3] }, expected: { total: 9 } }]);
 const date = (value: string) =>
   Number.isFinite(Date.parse(value))
     ? new Date(value).toLocaleString()
@@ -289,7 +298,7 @@ function RunEvidence({
   const visibleLabel =
     run.status === "verified" && !verified
       ? "Verification receipt needs review"
-      : labels[run.status];
+      : verificationLabel(run);
   async function passport() {
     if (exporting) return;
     const epoch = scopeEpoch.current,
@@ -415,7 +424,7 @@ function RunEvidence({
             {running(run)
               ? `Current stage: ${run.currentStage.replaceAll("-", " ")}`
               : verified
-                ? "The exact model-written source survived independent verification."
+                ? "The exact model-written source passed the retained checks."
                 : "The recorded outcome and its evidence remain available for inspection."}
           </p>
         </div>
@@ -447,6 +456,23 @@ function RunEvidence({
           {run.candidates.length === 1 ? "" : "s"}
         </span>
       </div>
+      <p className={styles.scope}>{run.scope}</p>
+      {run.finalVerification && (
+        <p className={styles.scope}>
+          Runtime: {run.finalVerification.execution.receipt.runtimeVersion}.
+          Final corpus: {run.finalVerification.execution.results.length}{" "}
+          fixtures. Exact inputs, seeds and conditions travel in the Repair
+          Passport.
+        </p>
+      )}
+      {run.finalVerification?.execution.receipt.runtimeVersion ===
+        "nightshift-source-execution/1.0.0" && (
+        <p className={styles.error} role="note">
+          Archived v1 evidence predates concurrent payment execution and
+          stricter payment ownership checks. Start a fresh investigation for
+          current verification.
+        </p>
+      )}
       {run.error && (
         <p className={styles.error} role="alert">
           <TriangleAlert size={17} />
@@ -756,6 +782,9 @@ export default function AIRepairWorkspace({
   const [examplesText, setExamplesText] = useState(
     json(STARTER_TARGETS[0].examples),
   );
+  const [validationText, setValidationText] = useState(
+    defaultValidationExamples,
+  );
   const [inputError, setInputError] = useState(""),
     [authError, setAuthError] = useState(""),
     [signingIn, setSigningIn] = useState(false);
@@ -766,6 +795,7 @@ export default function AIRepairWorkspace({
       setContractId(STARTER_TARGETS[0].id);
       setSource(STARTER_TARGETS[0].source);
       setExamplesText(json(STARTER_TARGETS[0].examples));
+      setValidationText(defaultValidationExamples());
       setDescription("");
       setInvitation("");
       setPassword("");
@@ -786,14 +816,15 @@ export default function AIRepairWorkspace({
     setContractId(value);
     setSource(next.source);
     setExamplesText(json(next.examples));
+    setValidationText(defaultValidationExamples());
     setInputError("");
   }
   async function upload(event: ChangeEvent<HTMLInputElement>) {
     const value = event.target.files?.[0];
     if (!value) return;
     try {
-      if (value.size > 32768)
-        throw new Error("Choose a single JavaScript handler below 32 KiB.");
+      if (value.size > 24576)
+        throw new Error("Choose a single JavaScript handler at most 24 KiB.");
       setSource(await value.text());
       setInputError("");
     } catch (cause) {
@@ -880,11 +911,38 @@ export default function AIRepairWorkspace({
         throw new Error(
           "Every custom example needs an expected output. Custom verification covers your declared examples.",
         );
+      let validationExamples: RepairSubmission["validationExamples"];
+      if (contractId === "custom-json") {
+        const parsed: unknown = JSON.parse(validationText);
+        if (
+          !Array.isArray(parsed) ||
+          parsed.some(
+            (e) =>
+              !e ||
+              typeof e !== "object" ||
+              !("input" in e) ||
+              !("expected" in e),
+          )
+        )
+          throw new Error(
+            "Provide held-out validation examples with input and expected fields.",
+          );
+        validationExamples = parsed;
+        assertValidationExamples({
+          contractId,
+          source,
+          examples: examples as RepairSubmission["examples"],
+          validationExamples,
+          relations: relations as AiRepairRun["relations"],
+        });
+      }
       await control.start({
         contractId,
         source,
         examples: examples as RepairSubmission["examples"],
-        ...(contractId === "custom-json" ? { relations } : {}),
+        ...(contractId === "custom-json"
+          ? { relations, validationExamples }
+          : {}),
         ...(description.trim() ? { description: description.trim() } : {}),
       });
     } catch (cause) {
@@ -1340,7 +1398,7 @@ export default function AIRepairWorkspace({
             <div className={styles.examplesHelp}>
               <p>
                 {contractId === "custom-json"
-                  ? "Custom handlers return your declared expected JSON. Their proof scope is limited to the submitted examples and declared relationships."
+                  ? "The repair agent sees these diagnostic examples. Final validation uses your separate held-out examples below. Checks cover only the supplied inputs and declared relationships."
                   : "Examples reproduce the incident. The server generates additional business checks independently of these examples."}
               </p>
               <textarea
@@ -1353,6 +1411,29 @@ export default function AIRepairWorkspace({
               />
             </div>
           </details>
+          {contractId === "custom-json" && (
+            <div className={styles.examplesHelp}>
+              <label htmlFor="ai-validation">
+                Held-out validation examples
+              </label>
+              <p>
+                Provide 1–8 different inputs and expected outputs. These stay
+                out of the repair agent’s context before certification. Changing
+                only item order does not add independent coverage. Include
+                boundary cases meaningful to your handler; passing is not a
+                guarantee for other inputs.
+              </p>
+              <textarea
+                id="ai-validation"
+                aria-label="Held-out validation examples"
+                spellCheck={false}
+                className={styles.examples}
+                value={validationText}
+                onChange={(event) => setValidationText(event.target.value)}
+                disabled={control.busy}
+              />
+            </div>
+          )}
           {inputError && (
             <p className={styles.error} role="alert">
               {inputError}
@@ -1424,7 +1505,7 @@ export default function AIRepairWorkspace({
                             (target) => target.id === item.contractId,
                           )?.label ?? item.contractId}
                         </strong>
-                        <span>{labels[item.status]}</span>
+                        <span>{verificationLabel(item)}</span>
                         <small>{date(item.createdAt)}</small>
                       </button>
                     </li>
@@ -1462,8 +1543,10 @@ export default function AIRepairWorkspace({
       <p className={styles.scope}>
         Source runs in an isolated capability-restricted environment with
         controlled business APIs. Built-in contracts use generated business
-        fixtures; custom verification covers the declared examples. A verified
-        result establishes the recorded conditions.
+        fixtures; custom verification covers user-supplied diagnostic and
+        held-out examples and declared relationships. Passing establishes only
+        the recorded conditions, not correctness for every input or production
+        environment.
       </p>
     </section>
   );

@@ -26,7 +26,7 @@ it("the custom validation contract exposes the omitted weighted items and checks
   expect(broken.results).toHaveLength(4);
   const corrected = `export async function handle(event, state, api) { return { totalCents: event.items.reduce((sum, item) => sum + item.unitPriceCents * item.quantity, 0) }; }`;
   const final = finalFixtures(plan, 987654321);
-  expect(final).toHaveLength(8);
+  expect(final).toHaveLength(4);
   expect(final.every((fixture) => fixture.provenance === "withheld")).toBe(
     true,
   );
@@ -39,6 +39,6 @@ it("the custom validation contract exposes the omitted weighted items and checks
   expect(checked.passed).toBe(true);
   expect(checked.executionProvider).toBe("local-process");
   expect(plan.run.scope).toContain(
-    "Unspecified business behavior is outside this proof",
+    "does not establish correctness for unspecified inputs",
   );
 });

@@ -50,6 +50,7 @@ describe("AI target admission", () => {
       source,
       examples: [{ input: [1, 2], expected: 3 }],
       relations: ["order-independent"],
+      validationExamples: [{ input: [4, 5], expected: 9 }],
     };
     await expect(parseAiInput(request(target))).resolves.toEqual(target);
     await expect(

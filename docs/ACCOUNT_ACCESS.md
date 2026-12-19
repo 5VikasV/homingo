@@ -27,13 +27,15 @@ Postgres serializes admissions on one application-owned budget row. It checks th
 
 | Resource                | Per account / UTC day | Global / UTC day |
 | ----------------------- | --------------------: | ---------------: |
-| AI investigation        |                     1 |                8 |
+| AI investigation        |                     3 |                8 |
 | Connected investigation |                     2 |                8 |
-| Isolated execution      |                     1 |                2 |
+| Isolated execution      |                     3 |                3 |
 
 An AI investigation reserves **both AI and isolated-execution capacity** atomically because it launches a VM. Consequently, the shared isolated limit also bounds AI launches. Each account can have only one active expensive operation across resource types. AI and connected leases last ten minutes; standalone isolated leases last three minutes. The provider's own VM deadline is independently shorter.
 
-The deployment owner may explicitly set server-only `NIGHTSHIFT_SANDBOX_DAILY_LIMIT` to an integer from `2` through `8` to choose the shared VM admission ceiling. Its default is `2`; missing, malformed, fractional or out-of-range values retain that default. AI repairs and standalone isolated runs draw from the same ceiling in their admission transaction. Changing this setting never clears prior charges, changes the one-VM-per-account daily limit or active-operation limit, increases the independent eight-AI-per-day ceiling, or changes the $2 total model validation budget. It does not enable rollout. The sample environment retains `2`.
+The deployment owner may explicitly set server-only `NIGHTSHIFT_SANDBOX_DAILY_LIMIT` to an integer from `2` through `8` to choose the shared VM admission ceiling. Its default is `3`; missing, malformed, fractional or out-of-range values retain that default. AI repairs and standalone isolated runs draw from the same ceiling in their admission transaction. Changing this setting never clears prior charges, changes the three-VM-per-account daily limit or active-operation limit, increases the independent eight-AI-per-day ceiling, or changes the $2 total model validation budget. It does not enable rollout. The sample environment uses `3`. An explicit lower shared ceiling, or usage by other accounts, can prevent an account from using its full personal allowance.
+
+Three daily AI starts allow payment and pricing investigations plus one retry. They reserve at most $0.54 of model allowance at six requests of $0.03 each per run; the configured per-run ceiling remains $0.20, or $0.60 across three runs. These are conservative application allowances rather than measured provider invoices. The $2 shared initial-validation model budget is cumulative and does not reset daily. Sandbox and n8n provider allowances also apply. A standalone isolated execution consumes one of the account's three shared VM admissions, reducing its available AI starts. Daily account counters use UTC and reset at 05:30 IST; increasing a cap preserves existing usage, including failed and cancelled attempts.
 
 Idempotency is scoped to the authenticated account, resource, request key and UTC day. Repeated starts reuse the original reservation rather than spending again; a reused failed attempt is returned as failed rather than rerun automatically. Charged attempts remain charged after errors, cancellation and expiry. Completion releases the active lease, and late callbacks cannot reactivate it. AI model spending has an additional independent budget enforced by the AI adapter.
 

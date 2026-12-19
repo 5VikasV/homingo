@@ -29,6 +29,7 @@ import {
   executeSource,
   fixtureHash,
   sourceHash,
+  SOURCE_RUNTIME_VERSION,
   validateSource,
 } from "./executor";
 export const digest = (value: string) =>
@@ -130,6 +131,10 @@ export function newAiRun(
       training: initialFixtures({ ...input, examples }),
       finalFixtures: [],
       conversation: [],
+      fixtureGeneratorVersion: 2,
+      ...(input.contractId === "custom-json" && input.validationExamples?.length
+        ? { validationExamples: structuredClone(input.validationExamples) }
+        : {}),
     },
     run: {
       version: 1,
@@ -143,13 +148,21 @@ export function newAiRun(
       originalSource: input.source,
       examples,
       relations: input.relations ?? [],
+      verificationScope:
+        input.contractId !== "custom-json"
+          ? "generated-business-fixtures"
+          : input.validationExamples?.length
+            ? "held-out-examples"
+            : "declared-examples",
       events: [],
       candidates: [],
       modelAttempts: [],
       experiments: [],
       scope:
         input.contractId === "custom-json"
-          ? "User-supplied source verified against declared examples and relationships. Unspecified business behavior is outside this proof."
+          ? input.validationExamples?.length
+            ? "Checked against user-supplied diagnostic and held-out validation examples and declared relationships. Validation examples are withheld from model context before certification. This finite check does not establish correctness for unspecified inputs or production environments."
+            : "Checked only against declared examples and their transformations. No independent input coverage; unspecified business behavior is outside this proof."
           : "Generated JavaScript executed against controlled business services and independently checked records. This is not an arbitrary production repair.",
       providerEvidence: "none",
       usage: {
@@ -201,7 +214,11 @@ export function finalFixtures(
     return generateFixtures(record.run.contractId, seed, undefined, {
       count: 16,
       provenance: "withheld",
+      version: record.private.fixtureGeneratorVersion ?? 1,
     });
+  const examples = record.private.validationExamples?.length
+    ? record.private.validationExamples
+    : record.run.examples;
   let s = seed >>> 0;
   const random = () => {
     s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
@@ -210,9 +227,9 @@ export function finalFixtures(
   // Retain every declared example while staying inside the executor's 24-fixture budget.
   const repeatsPerExample = Math.max(
     1,
-    Math.min(4, Math.floor(24 / record.run.examples.length)),
+    Math.min(4, Math.floor(24 / examples.length)),
   );
-  return record.run.examples.flatMap((example, i) =>
+  return examples.flatMap((example, i) =>
     Array.from({ length: repeatsPerExample }, (_, j) => ({
       id: `withheld-${seed}-${i}-${j}`,
       seed,
@@ -242,7 +259,11 @@ export function experimentFixtures(
     record.run.contractId,
     args.seed,
     record.run.examples,
-    { count: 3, provenance: "generated" },
+    {
+      count: 3,
+      provenance: "generated",
+      version: record.private.fixtureGeneratorVersion ?? 1,
+    },
   );
   if (record.run.contractId === "custom-json" && args.kind === "retry") {
     if (!record.run.relations.includes("retry-idempotency"))
@@ -260,7 +281,13 @@ export function experimentFixtures(
     }));
   }
   if (record.run.contractId === "custom-json" && args.kind === "reverse")
-    fixtures = finalFixtures(record, args.seed)
+    fixtures = finalFixtures(
+      {
+        ...record,
+        private: { ...record.private, validationExamples: undefined },
+      },
+      args.seed,
+    )
       .slice(0, 3)
       .map((fixture) => ({ ...fixture, provenance: "generated" }));
   return fixtures;
@@ -330,43 +357,59 @@ export class AiRepairService {
     source: string,
     fixtures: RepairFixture[],
   ) {
+    if (
+      record.run.baseline &&
+      record.run.baseline.execution.receipt.runtimeVersion !==
+        SOURCE_RUNTIME_VERSION
+    )
+      throw new AiRepairError(
+        409,
+        "The execution runtime changed. Start a fresh investigation so all evidence uses the same checks.",
+        "RUNTIME_CHANGED",
+      );
     const session = await this.session({
       runId: record.run.id,
       ...(record.private.sandboxId
         ? { sandboxId: record.private.sandboxId }
         : {}),
     });
-    if (!record.private.sandboxId) {
-      record.private.sandboxId = session.sandboxId;
-      if (
-        !(await this.d.store.rememberSandbox(record.run.id, session.sandboxId))
-      ) {
-        await session.stop();
+    try {
+      if (!record.private.sandboxId) {
+        record.private.sandboxId = session.sandboxId;
+        if (
+          !(await this.d.store.rememberSandbox(
+            record.run.id,
+            session.sandboxId,
+          ))
+        ) {
+          throw new AiRepairError(
+            409,
+            "The investigation stopped before its execution session was registered.",
+            "RUN_STOPPED",
+          );
+        }
+      }
+      const current = await this.d.store.read(record.run.id);
+      if (["cancelled", "failed"].includes(current.run.status)) {
         throw new AiRepairError(
           409,
-          "The investigation stopped before its execution session was registered.",
+          "The investigation has stopped.",
           "RUN_STOPPED",
         );
       }
+      const execution = await this.execute({
+        source,
+        contractId: record.run.contractId,
+        fixtures,
+        runner: session.runner,
+      });
+      if (execution.executionProvider === "Vercel Sandbox")
+        record.run.providerEvidence = "observed";
+      return verification(execution);
+    } catch (error) {
+      await session.stop().catch(() => undefined);
+      throw error;
     }
-    const current = await this.d.store.read(record.run.id);
-    if (["cancelled", "failed"].includes(current.run.status)) {
-      await session.stop();
-      throw new AiRepairError(
-        409,
-        "The investigation has stopped.",
-        "RUN_STOPPED",
-      );
-    }
-    const execution = await this.execute({
-      source,
-      contractId: record.run.contractId,
-      fixtures,
-      runner: session.runner,
-    });
-    if (execution.executionProvider === "Vercel Sandbox")
-      record.run.providerEvidence = "observed";
-    return verification(execution);
   }
   async stop(record: StoredAiRun) {
     if (record.private.sandboxId) {
@@ -736,7 +779,10 @@ export class AiRepairService {
           if (candidate.certification.passed) {
             record.run.finalVerification = candidate.certification;
             record.private.nextAction = "finalize";
-          } else if (record.run.candidates.length < AI_LIMITS.revisions) {
+          } else if (
+            record.run.contractId !== "custom-json" &&
+            record.run.candidates.length < AI_LIMITS.revisions
+          ) {
             record.private.conversation.push({
               action: "bounded-counterexample",
               checks: candidate.certification.checks

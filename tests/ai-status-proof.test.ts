@@ -148,6 +148,23 @@ it("adds a same-origin unexpired proof after checking stored source/corpus/model
   expect(response.headers.get("cache-control")).toBe("no-store");
 });
 
+it("does not promote archived runtime proof as evidence for current readiness", async () => {
+  const archived = structuredClone(valid);
+  for (const verification of [
+    archived.run.baseline,
+    archived.run.finalVerification,
+    ...archived.run.candidates.flatMap((c) => [
+      c.verification,
+      c.certification,
+    ]),
+  ])
+    if (verification)
+      verification.execution.receipt.runtimeVersion =
+        "nightshift-source-execution/1.0.0";
+  shared.mockResolvedValueOnce(archived);
+  expect(await (await GET()).json()).toEqual(aiReadiness());
+});
+
 it("omits absent, off-origin, malformed and credential-bearing links without querying storage", async () => {
   for (const value of [
     undefined,

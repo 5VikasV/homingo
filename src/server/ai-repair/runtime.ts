@@ -4,6 +4,7 @@ import { AiRepairService, newAiRun, publicAiRun, digest } from "./service";
 import { finishAccess, reserveAccess } from "../access";
 import { AiRepairError } from "./config";
 import type { AiRepairInput } from "@/lib/ai-repair/run-types";
+import { assertValidationExamples } from "@/lib/ai-repair/validation-examples";
 export const aiStore = new AiRunStore();
 export const aiService = new AiRepairService({
   store: aiStore,
@@ -14,6 +15,15 @@ export async function startAiRun(
   userId: string,
   key: string,
 ) {
+  try {
+    assertValidationExamples(input);
+  } catch (error) {
+    throw new AiRepairError(
+      400,
+      (error as Error).message,
+      "CUSTOM_VALIDATION_REQUIRED",
+    );
+  }
   const runId = randomUUID();
   const reserved = await reserveAccess({ userId, resource: "ai", key, runId });
   if (reserved.reused) {

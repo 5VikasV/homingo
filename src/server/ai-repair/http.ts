@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { CONTRACT_IDS } from "@/lib/ai-repair/types";
 import { AI_LIMITS, AiRepairError } from "./config";
+import { assertValidationExamples } from "@/lib/ai-repair/validation-examples";
 const jsonValue: z.ZodType<import("@/lib/ai-repair/types").JsonValue> = z.lazy(
   () =>
     z.union([
@@ -26,6 +27,11 @@ export const aiInputSchema = z
     relations: z
       .array(z.enum(["equal", "retry-idempotency", "order-independent"]))
       .max(3)
+      .optional(),
+    validationExamples: z
+      .array(z.object({ input: jsonValue, expected: jsonValue }).strict())
+      .min(1)
+      .max(8)
       .optional(),
   })
   .strict();
@@ -129,6 +135,15 @@ export async function parseAiInput(request: Request) {
       "Custom JSON targets need expected outputs and at least one declared relationship.",
       "CUSTOM_CONTRACT_REQUIRED",
     );
+  try {
+    assertValidationExamples(parsed.data);
+  } catch (error) {
+    throw new AiRepairError(
+      400,
+      (error as Error).message,
+      "CUSTOM_VALIDATION_REQUIRED",
+    );
+  }
   return parsed.data;
 }
 export function idempotencyKey(request: Request) {

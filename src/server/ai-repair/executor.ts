@@ -16,26 +16,45 @@ import type {
   TrustedRunnerResult,
 } from "@/lib/ai-repair/types";
 
-export const SOURCE_RUNTIME_VERSION = "nightshift-source-execution/1.0.0";
+export const SOURCE_RUNTIME_VERSION = "nightshift-source-execution/2.0.0";
+export const LEGACY_SOURCE_RUNTIME_VERSION =
+  "nightshift-source-execution/1.0.0";
+export const supportedSourceRuntime = (version: string) =>
+  [SOURCE_RUNTIME_VERSION, LEGACY_SOURCE_RUNTIME_VERSION].includes(version);
 const digest = (value: string | Buffer) =>
   createHash("sha256").update(value).digest("hex");
 export const sourceHash = (source: string) => digest(source);
 export const fixtureHash = (fixtures: RepairFixture[]) =>
   digest(canonicalJson(fixtures));
 export { validateSource };
-export async function portableRuntimeFiles(): Promise<Map<string, string>> {
+export async function portableRuntimeFiles(
+  version = SOURCE_RUNTIME_VERSION,
+): Promise<Map<string, string>> {
+  if (!supportedSourceRuntime(version))
+    throw new Error("Unsupported source execution runtime.");
+  const legacy = version === LEGACY_SOURCE_RUNTIME_VERSION;
   // Keep every resource read statically bounded. A computed path in a loop
   // makes production tracing include unrelated workspace/private files.
   const [runner, oracle, ses, acorn, sesLicense, acornLicense] =
     await Promise.all([
-      readFile(
-        resolve(process.cwd(), "public/ai-repair-runner-v1.mjs"),
-        "utf8",
-      ),
-      readFile(
-        resolve(process.cwd(), "public/ai-repair-oracle-v1.mjs"),
-        "utf8",
-      ),
+      legacy
+        ? readFile(
+            resolve(process.cwd(), "public/ai-repair-runner-v1.mjs"),
+            "utf8",
+          )
+        : readFile(
+            resolve(process.cwd(), "public/ai-repair-runner-v2.mjs"),
+            "utf8",
+          ),
+      legacy
+        ? readFile(
+            resolve(process.cwd(), "public/ai-repair-oracle-v1.mjs"),
+            "utf8",
+          )
+        : readFile(
+            resolve(process.cwd(), "public/ai-repair-oracle-v2.mjs"),
+            "utf8",
+          ),
       readFile(resolve(process.cwd(), "node_modules/ses/dist/ses.cjs"), "utf8"),
       readFile(
         resolve(process.cwd(), "node_modules/acorn/dist/acorn.mjs"),
@@ -273,13 +292,20 @@ export async function createSourceSession(
         timeout: 480_000,
         signal: options.signal,
       });
-  const runtime = await portableRuntimeFiles();
-  await sandbox.writeFiles(
-    [...runtime]
-      .filter(([name]) => name !== "oracle.mjs")
-      .map(([path, content]) => ({ path, content: Buffer.from(content) })),
-    { signal: options.signal },
-  );
+  try {
+    const runtime = await portableRuntimeFiles();
+    await sandbox.writeFiles(
+      [...runtime]
+        .filter(([name]) => name !== "oracle.mjs")
+        .map(([path, content]) => ({ path, content: Buffer.from(content) })),
+      { signal: options.signal },
+    );
+  } catch (error) {
+    // Installation failure makes either a new or attached execution unusable.
+    // Stop directly: the caller may not have received or persisted its identity.
+    await sandbox.stop().catch(() => undefined);
+    throw error;
+  }
   const runner: SourceRunner = async (input) => {
     const suffix = randomUUID().replaceAll("-", ""),
       sourceFile = `candidate-${suffix}.mjs`,

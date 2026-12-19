@@ -192,9 +192,9 @@ describe("transactional account admission", () => {
       "eight",
     ])
       expect(sandboxDailyLimit({ NIGHTSHIFT_SANDBOX_DAILY_LIMIT: value })).toBe(
-        2,
+        3,
       );
-    expect(sandboxDailyLimit({})).toBe(2);
+    expect(sandboxDailyLimit({})).toBe(3);
   });
   it("atomically admits eight distinct approved AI users at an explicit ceiling of eight and rejects a ninth VM", async () => {
     vi.stubEnv("NIGHTSHIFT_SANDBOX_DAILY_LIMIT", "8");
@@ -231,25 +231,95 @@ describe("transactional account admission", () => {
     ).rejects.toMatchObject({ code: "GLOBAL_DAILY_LIMIT" });
     expect(db.charges).toHaveLength(16);
   });
-  it("keeps the account's one-AI/VM daily limit when the owner raises shared capacity", async () => {
+  it("permits three charged AI starts per account and rejects a fourth even with spare shared capacity", async () => {
     vi.stubEnv("NIGHTSHIFT_SANDBOX_DAILY_LIMIT", "8");
+    const db = new Database(),
+      ledger = db.ledger();
+    for (const [index, status] of [
+      "completed",
+      "failed",
+      "cancelled",
+    ].entries()) {
+      const admitted = await ledger.reserve({
+        userId: "a",
+        resource: "ai",
+        key: `attempt-${index}`,
+      });
+      await ledger.finish(
+        admitted.id,
+        status as Exclude<AccessStatus, "active">,
+      );
+    }
+    for (const resource of ["ai", "sandbox"] as const)
+      await expect(
+        ledger.reserve({ userId: "a", resource, key: `fourth-${resource}` }),
+      ).rejects.toMatchObject({ code: "USER_DAILY_LIMIT" });
+    expect(db.rows).toHaveLength(3);
+    expect(db.charges.map((charge) => charge.resource).sort()).toEqual([
+      "ai",
+      "ai",
+      "ai",
+      "sandbox",
+      "sandbox",
+      "sandbox",
+    ]);
+  });
+  it("reports two remaining AI starts after one already charged investigation", async () => {
     const db = new Database(),
       ledger = db.ledger();
     const first = await ledger.reserve({
       userId: "a",
       resource: "ai",
-      key: "first",
+      key: "already-charged",
     });
     await ledger.finish(first.id, "completed");
-    for (const resource of ["ai", "sandbox"] as const)
-      await expect(
-        ledger.reserve({ userId: "a", resource, key: `second-${resource}` }),
-      ).rejects.toMatchObject({ code: "USER_DAILY_LIMIT" });
-    expect(db.rows).toHaveLength(1);
-    expect(db.charges.map((charge) => charge.resource).sort()).toEqual([
-      "ai",
-      "sandbox",
-    ]);
+    expect(await ledger.summary("a")).toMatchObject({
+      limits: { ai: 3, connected: 2, sandbox: 3 },
+      used: { ai: 1, connected: 0, sandbox: 1 },
+      remaining: { ai: 2, connected: 2, sandbox: 2 },
+    });
+    expect(
+      await ledger.reserve({
+        userId: "a",
+        resource: "ai",
+        key: "already-charged",
+      }),
+    ).toMatchObject({ reused: true, id: first.id });
+    expect(db.charges).toHaveLength(2);
+  });
+  it("admits only one racing start into the account's last available slot", async () => {
+    vi.stubEnv("NIGHTSHIFT_SANDBOX_DAILY_LIMIT", "8");
+    const db = new Database(),
+      ledger = db.ledger();
+    for (const key of ["first", "second"]) {
+      const admitted = await ledger.reserve({
+        userId: "a",
+        resource: "ai",
+        key,
+      });
+      await ledger.finish(admitted.id, "completed");
+    }
+    const outcomes = await Promise.allSettled(
+      ["third-a", "third-b"].map((key) =>
+        ledger.reserve({ userId: "a", resource: "ai", key }),
+      ),
+    );
+    const admitted = outcomes.filter(
+      (outcome) => outcome.status === "fulfilled",
+    );
+    expect(admitted).toHaveLength(1);
+    expect(
+      outcomes.filter((outcome) => outcome.status === "rejected"),
+    ).toHaveLength(1);
+    await ledger.finish(
+      (admitted[0] as PromiseFulfilledResult<{ id: string }>).value.id,
+      "completed",
+    );
+    await expect(
+      ledger.reserve({ userId: "a", resource: "ai", key: "fourth" }),
+    ).rejects.toMatchObject({ code: "USER_DAILY_LIMIT" });
+    expect(db.rows).toHaveLength(3);
+    expect(db.charges).toHaveLength(6);
   });
   it("serializes racing duplicate starts and charges the user once", async () => {
     const db = new Database(),
@@ -301,14 +371,17 @@ describe("transactional account admission", () => {
     });
     expect(db.charges.map((x) => x.resource).sort()).toEqual(["ai", "sandbox"]);
     await ledger.finish(first.id, "completed");
+    const separate = await ledger.reserve({
+      userId: "a",
+      resource: "sandbox",
+      key: "separate",
+    });
+    await ledger.finish(separate.id, "completed");
+    await ledger.reserve({ userId: "b", resource: "sandbox", key: "third" });
     await expect(
-      ledger.reserve({ userId: "a", resource: "sandbox", key: "separate" }),
-    ).rejects.toMatchObject({ code: "USER_DAILY_LIMIT" });
-    await ledger.reserve({ userId: "b", resource: "sandbox", key: "second" });
-    await expect(
-      ledger.reserve({ userId: "c", resource: "ai", key: "third" }),
+      ledger.reserve({ userId: "c", resource: "ai", key: "fourth" }),
     ).rejects.toMatchObject({ code: "GLOBAL_DAILY_LIMIT" });
-    expect(db.rows).toHaveLength(2);
+    expect(db.rows).toHaveLength(3);
     expect(db.charges.filter((x) => x.resource === "ai")).toHaveLength(1);
   });
   it("retains charged failures, permits next-day admission and prevents late resurrection", async () => {
@@ -385,12 +458,14 @@ describe("transactional account admission", () => {
   it("reports AI unavailable after the account's isolated allowance is spent", async () => {
     const db = new Database(),
       ledger = db.ledger();
-    const result = await ledger.reserve({
-      userId: "a",
-      resource: "sandbox",
-      key: "vm",
-    });
-    await ledger.finish(result.id, "completed");
+    for (const key of ["vm-1", "vm-2", "vm-3"]) {
+      const result = await ledger.reserve({
+        userId: "a",
+        resource: "sandbox",
+        key,
+      });
+      await ledger.finish(result.id, "completed");
+    }
     expect((await ledger.summary("a")).remaining).toEqual({
       ai: 0,
       connected: 2,

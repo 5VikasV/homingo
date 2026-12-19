@@ -13,9 +13,9 @@ export type AccessUser = {
 export type AccessResource = "ai" | "connected" | "sandbox";
 export type AccessStatus = "active" | "completed" | "failed" | "cancelled";
 export const ACCESS_LIMITS = {
-  ai: { user: 1, global: 8, leaseMs: 10 * 60_000 },
+  ai: { user: 3, global: 8, leaseMs: 10 * 60_000 },
   connected: { user: 2, global: 8, leaseMs: 10 * 60_000 },
-  sandbox: { user: 1, global: 2, leaseMs: 3 * 60_000 },
+  sandbox: { user: 3, global: 3, leaseMs: 3 * 60_000 },
 } as const;
 
 /** Deployment-owner setting only. Invalid values preserve the conservative default. */
@@ -23,7 +23,9 @@ export function sandboxDailyLimit(
   env: Record<string, string | undefined> = process.env,
 ): number {
   const value = env.NIGHTSHIFT_SANDBOX_DAILY_LIMIT;
-  return value && /^[2-8]$/.test(value) ? Number(value) : 2;
+  return value && /^[2-8]$/.test(value)
+    ? Number(value)
+    : ACCESS_LIMITS.sandbox.global;
 }
 
 export async function getAccessUser(

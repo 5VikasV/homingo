@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { accessPool, initializeAccessDatabase } from "../access-db";
 import { AI_LIMITS, AI_MODEL, AiRepairError } from "./config";
 import type { AiRepairRun, AiModelAttempt } from "@/lib/ai-repair/run-types";
-import type { RepairFixture } from "@/lib/ai-repair/types";
+import type { RepairExample, RepairFixture } from "@/lib/ai-repair/types";
 export type AiAction =
   | "prepare"
   | "baseline"
@@ -29,6 +29,8 @@ export interface StoredAiRun {
     inputHash?: string;
     nextAction: AiAction;
     training: RepairFixture[];
+    validationExamples?: RepairExample[];
+    fixtureGeneratorVersion?: 1 | 2;
     finalFixtures: RepairFixture[];
     conversation: Record<string, unknown>[];
     pendingTool?: {

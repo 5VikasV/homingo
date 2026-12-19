@@ -1,7 +1,7 @@
 import {
   evaluateFixture as evaluate,
   ORACLE_VERSION,
-} from "../../../public/ai-repair-oracle-v1.mjs";
+} from "../../../public/ai-repair-oracle-v2.mjs";
 import type {
   ContractId,
   FixtureExecution,

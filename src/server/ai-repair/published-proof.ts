@@ -1,6 +1,11 @@
 import { aiStore } from "./runtime";
 import { digest } from "./service";
-import { fixtureHash, sourceHash, SOURCE_RUNTIME_VERSION } from "./executor";
+import {
+  fixtureHash,
+  sourceHash,
+  supportedSourceRuntime,
+  SOURCE_RUNTIME_VERSION,
+} from "./executor";
 import { AI_MODEL } from "./config";
 import type { StoredAiRun } from "./store";
 import type { AiRepairVerification } from "@/lib/ai-repair/run-types";
@@ -29,7 +34,7 @@ function validExecution(
     !value.complete ||
     !receipt.completed ||
     receipt.exitCode !== 0 ||
-    receipt.runtimeVersion !== SOURCE_RUNTIME_VERSION ||
+    !supportedSourceRuntime(receipt.runtimeVersion) ||
     !/^[a-f0-9]{64}$/.test(receipt.runnerHash) ||
     [
       value.sourceHash,
@@ -161,7 +166,11 @@ export async function publishedProofUrl(): Promise<string | undefined> {
     const match = /^\/share\/ai\/([A-Za-z0-9_-]{43})$/.exec(proof.pathname);
     if (!match) return undefined;
     const record = await aiStore.shared(digest(match[1]));
-    return hasPublishedProofEvidence(record) ? proof.href : undefined;
+    return hasPublishedProofEvidence(record) &&
+      record.run.finalVerification?.execution.receipt.runtimeVersion ===
+        SOURCE_RUNTIME_VERSION
+      ? proof.href
+      : undefined;
   } catch {
     // Expired/revoked shares, missing setup and database errors must not affect readiness.
     return undefined;

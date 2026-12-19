@@ -19,6 +19,8 @@ const config: NextConfig = {
     "/api/ai-runs/**": [
       "./public/ai-repair-runner-v1.mjs",
       "./public/ai-repair-oracle-v1.mjs",
+      "./public/ai-repair-runner-v2.mjs",
+      "./public/ai-repair-oracle-v2.mjs",
       "./node_modules/ses/dist/ses.cjs",
       "./node_modules/acorn/dist/acorn.mjs",
       "./node_modules/ses/LICENSE",

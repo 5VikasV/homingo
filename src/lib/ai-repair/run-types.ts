@@ -86,6 +86,8 @@ export interface AiRepairRun {
   }[];
   error?: string;
   scope: string;
+  verificationScope?:
+    "declared-examples" | "held-out-examples" | "generated-business-fixtures";
   providerEvidence: "none" | "observed";
   usage: { spentMicros: number; remainingMicros: number; attempts: number };
 }
@@ -111,6 +113,7 @@ export interface AiRepairInput {
   contractId: ContractId;
   source: string;
   examples?: RepairExample[];
+  validationExamples?: RepairExample[];
   relations?: string[];
   description?: string;
 }
